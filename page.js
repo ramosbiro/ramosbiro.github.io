@@ -69,3 +69,16 @@ const play = () => { root.classList.toggle('still', !moving); if (moving || !$('
 $('#motion').onclick = () => { moving = !moving; keep('motion', moving ? 'on' : 'off'); play() }
 
 speak(); paint(); root.classList.add('js'); drawAll(); play(); document.fonts?.ready.then(() => { if (!moving) drawAll() })
+
+/* A page left open, or kept by the phone, fetches the new version by itself */
+const version = t => t.match(/page\.js\?v=([0-9a-f]+)/)?.[1], mine = version(document.querySelector('script[type=module]').src)
+let asked = 0
+async function renew() {
+  if (document.hidden || Date.now() - asked < 60000) return
+  asked = Date.now()
+  try {
+    const now = version(await (await fetch('./?' + asked, { cache: 'no-store' })).text())
+    if (now && now !== mine && sessionStorage.getItem('renewed') !== now) { sessionStorage.setItem('renewed', now); await fetch(location.href.split('#')[0], { cache: 'reload' }); location.reload() }
+  } catch {}
+}
+renew(); document.addEventListener('visibilitychange', renew); addEventListener('pageshow', renew); setInterval(renew, 300000)
