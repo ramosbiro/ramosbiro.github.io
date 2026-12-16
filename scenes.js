@@ -170,15 +170,22 @@ function clima(svg) {
 
 /* Vrumbi Treino: laps on a track, with the heart beating below. */
 function treino(svg) {
-  const track = k => `M${170} ${40 + k * 22}H450a${108 - k * 22} ${108 - k * 22} 0 0 1 0 ${216 - k * 44}H170a${108 - k * 22} ${108 - k * 22} 0 0 1 0-${216 - k * 44}z`, beat = x => { x = (x % 1 + 1) % 1; return x < .1 ? sin(x * 31.400) * 5 : x < .16 ? 0 : x < .2 ? -(x - .16) * 250 : x < .26 ? -10 + (x - .2) * 1100 : x < .32 ? 56 - (x - .26) * 1250 : x < .36 ? -19 + (x - .32) * 475 : x < .6 && x > .42 ? sin((x - .42) * 17.400) * 9 : 0 }
+  const track = k => `M${170} ${40 + k * 22}H450a${108 - k * 22} ${108 - k * 22} 0 0 1 0 ${216 - k * 44}H170a${108 - k * 22} ${108 - k * 22} 0 0 1 0-${216 - k * 44}z`
+  // one heartbeat: [moment, height] of each corner; the line is made of these corners, never of fixed steps of the screen
+  const wave = (a, b, h, n) => range(n + 1).map(i => [mix(a, b, i / n), h * sin(i / n * PI)]), BEAT = [...wave(0, .12, 5, 8), [.17, 0], [.2, -9], [.26, 56], [.32, -18], [.36, 0], ...wave(.43, .62, 9, 10), [1, 0]]
+  const height = v => { const x = (v % 1 + 1) % 1, i = BEAT.findIndex(q => q[0] > x), a = BEAT[i - 1], b = BEAT[i]; return mix(a[1], b[1], (x - a[0]) / (b[0] - a[0])) }
   const lane = 'M310 62H450a86 86 0 0 1 0 172H170a86 86 0 0 1 0-172H310'
   svg.innerHTML = `${range(3).map(k => `<path d="${track(k)}" class="lane"/>`).join('')}<path data-r="done" d="${lane}" class="ran"/><path data-r="run" d="${lane}" class="ran" pathLength="1"/><path d="M310 34v56" class="finish"/><circle data-r="halo" r="20" class="hl" opacity=".3"/><circle data-r="dot" r="11" class="hl dot"/>${txt(310, 152, 52, '', 'data-r="dist" text-anchor="middle" font-weight="800" letter-spacing="-1.500"')}${txt(310, 184, 23, '', 'data-r="pace" text-anchor="middle"')}<path data-r="ecg" class="ecg"/><circle data-r="lead" r="7" class="hl"/><g transform="translate(30 326)"><path data-r="heart" d="M0 14C-26-4-16-24-2-16L0-13 2-16C16-24 26-4 0 14z" class="hl"/></g>${txt(60, 336, 30, '', 'data-r="bpm" font-weight="700"')}`
   const r = refs(svg), total = r.run.getTotalLength()
   return (t, p, lang) => {
-    const lap = t / 14 % 1, at = r.run.getPointAtLength(lap * total), km = 1 + (t / 14 % 12) * .4, sec = 322 + Math.round(6 * sin(t * .6)), rate = 148 + Math.round(5 * sin(t * .35)), k = t * 2.450, N = 110
+    const lap = t / 14 % 1, at = r.run.getPointAtLength(lap * total), km = 1 + (t / 14 % 12) * .4, sec = 322 + Math.round(6 * sin(t * .6)), rate = 148 + Math.round(5 * sin(t * .35)), k = t * 2.450, WIDE = 396, PACE = 124
     set(r.dot, { cx: at.x, cy: at.y }); set(r.halo, { cx: at.x, cy: at.y, r: 18 + 7 * abs(sin(t * 5)) }); r.run.setAttribute('stroke-dasharray', `${max(.0001, lap)} 2`); r.done.setAttribute('opacity', t > 14 ? .55 * (1 - ease(lap * 9)) : 0)
     const num = (v, d) => lang === 'pt' ? v.toFixed(d).replace('.', ',') : v.toFixed(d); say(r.dist, `${num(km, 2)} km`); say(r.pace, `${floor(sec / 60)}:${String(sec % 60).padStart(2, '0')} /km`); say(r.bpm, `${rate} bpm`)
-    const pts = range(N).map(i => [204 + i * 3.600, 336 - beat(k - (N - i) * .03)]); r.ecg.setAttribute('d', line(pts)); set(r.lead, { cx: pts[N - 1][0], cy: pts[N - 1][1] }); r.heart.setAttribute('transform', `scale(${(1.100 + .25 * max(0, 1 - ((k % 1 + 1) % 1) * 4)).toFixed(3)})`)
+    const first = k - WIDE / PACE, at2 = v => [600 - (k - v) * PACE, 336 - height(v)], pts = [at2(first)]
+    for (let b = floor(first); b <= k; b++) for (const q of BEAT) { const v = b + q[0]; if (q[0] < 1 && v > first && v < k) pts.push([600 - (k - v) * PACE, 336 - q[1]]) }
+    pts.push(at2(k)); r.ecg.setAttribute('d', 'M' + pts.map(q => q[0].toFixed(2) + ' ' + q[1].toFixed(2)).join('L')); set(r.lead, { cx: 600, cy: pts.at(-1)[1].toFixed(2) })
+    // the heart swells when the peak comes in, and settles
+    const since = ((k - .22) % 1 + 1) % 1, pulse = since < .1 ? ease(since / .1) : 1 - ease((since - .1) / .45); r.heart.setAttribute('transform', `scale(${(1.080 + .24 * max(0, pulse)).toFixed(3)})`)
   }
 }
 
