@@ -14,7 +14,7 @@
 <link rel="icon" href="icones/lr.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light dark">
 <script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
-<link rel="stylesheet" href="style.css?v=307597b0">
+<link rel="stylesheet" href="style.css?v=aa446e1c">
 <link rel="preload" href="fonte.woff2" as="font" type="font/woff2" crossorigin>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Leandro Ramos","url":"https://ramosbiro.github.io/","jobTitle":"Senior Full Stack Developer","sameAs":["https://github.com/ramosbiro","https://www.linkedin.com/in/ramosbiro"]}</script>
 </head>
@@ -22,67 +22,99 @@
 <header id="top">
   <nav><a class="name" href="#top">Leandro Ramos</a><a href="#tuxkeys" data-pt="Projetos">Projects</a><a href="#work" data-pt="No trabalho">At work</a><a href="#contact" data-pt="Contato">Contact</a></nav>
   <h1>Leandro Ramos</h1>
-  <p class="role" data-pt="Desenvolvedor full stack sênior, especialista em infraestrutura e redes. Há 14 anos construo os sistemas internos da Polícia Militar do Estado de São Paulo. O que está abaixo eu faço por conta própria, do desenho à publicação.">Senior full stack developer, network and infrastructure specialist. For 14 years I have built the internal systems of the São Paulo State Military Police. What follows I make on my own, from the drawing to the release.</p>
-  <p class="links"><a class="go" href="https://github.com/ramosbiro/ramosbiro/raw/main/Resume-Leandro-Ramos-FullStack-2026-EN-US.pdf" data-cv data-pt="Currículo em PDF">Resume in PDF</a><a href="https://www.linkedin.com/in/ramosbiro">LinkedIn</a><a href="https://github.com/ramosbiro">GitHub</a></p>
-  <ul class="index" id="index"></ul>
+  <div class="intro">
+    <div>
+      <p class="role" data-pt="Desenvolvedor full stack sênior, especialista em infraestrutura e redes. Há 14 anos construo os sistemas internos da Polícia Militar do Estado de São Paulo. O que está abaixo eu faço por conta própria, do desenho à publicação.">Senior full stack developer, network and infrastructure specialist. For 14 years I have built the internal systems of the São Paulo State Military Police. What follows I make on my own, from the drawing to the release.</p>
+      <p class="actions">
+        <a class="main" href="https://github.com/ramosbiro/ramosbiro/raw/main/Resume-Leandro-Ramos-FullStack-2026-EN-US.pdf" data-cv><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.500-4.500M12 15l4.500-4.500M5 20h14"/></svg><span data-pt="Currículo em PDF">Resume in PDF</span></a>
+        <a href="https://www.linkedin.com/in/ramosbiro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10v9M5 5.200v.1M10 19v-9m0 4c0-5 8-5.500 8 0v5"/></svg><span>LinkedIn</span></a>
+        <a href="https://github.com/ramosbiro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.200-4-2-6-2.500M15 21v-3.500c0-1 .1-1.400-.5-2 2.800-.3 5.500-1.400 5.500-6a4.600 4.600 0 0 0-1.300-3.200 4.200 4.200 0 0 0-.1-3.200s-1.100-.3-3.500 1.300a12 12 0 0 0-6.200 0C6.500 2.800 5.400 3.100 5.400 3.100a4.200 4.200 0 0 0-.1 3.200A4.600 4.600 0 0 0 4 9.500c0 4.600 2.700 5.700 5.500 6-.6.6-.6 1.200-.5 2V21"/></svg><span>GitHub</span></a>
+      </p>
+    </div>
+    <ul class="apps" id="index"></ul>
+  </div>
 </header>
 <main>
-<article class="folder" id="tuxkeys" style="--bg:light-dark(#c6d4ff,#14275a);--ink:light-dark(#0f1f4d,#f5f7fb);--ac:light-dark(#14275a,#ffcb57);--on:light-dark(#ffffff,#14275a);--hl:light-dark(#e08a00,#ffcb57);--i:0">
-  <h2><a href="#tuxkeys"><img src="icones/tuxkeys.svg" alt="" width="30" height="30">TuxKeys</a><span data-pt="Código aberto · Linux">Open source · Linux</span></h2>
-  <div class="inside">
-    <div class="words"><p data-pt="Teclado completo na tela para Linux com toque. Cerca de 600 layouts, sugestão de palavras em 40 idiomas sem internet, emojis, área de transferência, modo dividido para os dois polegares e modo jogo (0,27 ms do toque à tecla). A interface fala 81 idiomas.">A full on-screen keyboard for touch Linux. About 600 layouts, word suggestions in 40 languages with no internet, emoji, clipboard history, a split mode for two thumbs and a game mode (0.27 ms from touch to key). The interface speaks 81 languages.</p><h3 data-pt="Feito com">Made with</h3><ul class="tech"><li>Python</li><li>GTK 3</li><li>Cairo</li><li>Wayland</li><li>XKB</li><li>uinput</li><li>D-Bus</li><li>GitHub Actions</li></ul><p class="links"><a class="go" href="https://ramosbiro.github.io/tuxkeys/" data-site data-pt="Abrir o site">Open the website</a><a href="https://github.com/ramosbiro/tuxkeys" data-pt="Código no GitHub">Code on GitHub</a></p></div>
-    <svg class="scene-art" data-scene="tuxkeys" viewBox="0 0 620 420" aria-hidden="true"></svg>
+<article class="card" id="tuxkeys" style="--bg:light-dark(#c6d4ff,#14275a);--ink:light-dark(#0f1f4d,#f5f7fb);--ac:light-dark(#14275a,#ffcb57);--on:light-dark(#ffffff,#14275a);--hl:light-dark(#e08a00,#ffcb57);"><div class="face">
+  <div class="words">
+    <h2><img src="icones/tuxkeys.svg" alt="" width="52" height="52">TuxKeys</h2>
+    <p class="status" data-pt="Código aberto · Linux">Open source · Linux</p>
+    <p class="what" data-pt="Teclado completo na tela para Linux com toque. Cerca de 600 layouts, sugestão de palavras em 40 idiomas sem internet, emojis, área de transferência, modo dividido para os dois polegares e modo jogo (0,27 ms do toque à tecla). A interface fala 81 idiomas.">A full on-screen keyboard for touch Linux. About 600 layouts, word suggestions in 40 languages with no internet, emoji, clipboard history, a split mode for two thumbs and a game mode (0.27 ms from touch to key). The interface speaks 81 languages.</p>
+    <h3 data-pt="Feito com">Made with</h3><ul class="tech"><li>Python</li><li>GTK 3</li><li>Cairo</li><li>Wayland</li><li>XKB</li><li>uinput</li><li>D-Bus</li><li>GitHub Actions</li></ul>
+    <p class="links"><a class="go" href="https://ramosbiro.github.io/tuxkeys/" data-site data-pt="Abrir o site">Open the website</a><a href="https://github.com/ramosbiro/tuxkeys" data-pt="Código no GitHub">Code on GitHub</a></p>
   </div>
-</article>
-<article class="folder" id="vrumbi" style="--bg:light-dark(#ffb391,#7d2707);--ink:light-dark(#3a1303,#fff1e9);--ac:light-dark(#3a1303,#ffa070);--on:light-dark(#ffffff,#3a1303);--hl:light-dark(#f04e12,#ff7a3d);--i:1">
-  <h2><a href="#vrumbi"><img src="icones/vrumbi.svg" alt="" width="30" height="30">Vrumbi</a><span data-pt="Android e Wear OS">Android and Wear OS</span></h2>
-  <div class="inside">
-    <div class="words"><p data-pt="O GPS que continua quando a internet acaba: mapas offline de 217 países, rotas calculadas no próprio celular, navegação 3D com voz e faixas, modo caminhão e diagnóstico do carro. Mais de 280 versões.">A GPS that keeps going when the internet stops: offline maps of 217 countries, routes calculated on the phone, 3D navigation with voice and lane guidance, truck mode and car diagnostics. Over 280 releases.</p><h3 data-pt="Feito com">Made with</h3><ul class="tech"><li>JavaScript</li><li>Capacitor</li><li>Java</li><li>Kotlin</li><li>MapLibre GL</li><li>BRouter</li><li>Cloudflare Workers</li></ul><p class="links"><a class="go" href="https://ramosbiro.github.io/vrumbi/" data-site data-pt="Abrir o site">Open the website</a><a href="https://github.com/ramosbiro/vrumbi" data-pt="Versões no GitHub">Releases on GitHub</a></p></div>
-    <svg class="scene-art" data-scene="vrumbi" viewBox="0 0 620 420" aria-hidden="true"></svg>
+  <svg class="scene-art" data-scene="tuxkeys" viewBox="0 0 620 420" aria-hidden="true"></svg>
+</div></article>
+<article class="card" id="vrumbi" style="--bg:light-dark(#ffb391,#7d2707);--ink:light-dark(#3a1303,#fff1e9);--ac:light-dark(#3a1303,#ffa070);--on:light-dark(#ffffff,#3a1303);--hl:light-dark(#f04e12,#ff7a3d);"><div class="face">
+  <div class="words">
+    <h2><img src="icones/vrumbi.svg" alt="" width="52" height="52">Vrumbi</h2>
+    <p class="status" data-pt="Android e Wear OS">Android and Wear OS</p>
+    <p class="what" data-pt="O GPS que continua quando a internet acaba: mapas offline de 217 países, rotas calculadas no próprio celular, navegação 3D com voz e faixas, modo caminhão e diagnóstico do carro. Mais de 280 versões.">A GPS that keeps going when the internet stops: offline maps of 217 countries, routes calculated on the phone, 3D navigation with voice and lane guidance, truck mode and car diagnostics. Over 280 releases.</p>
+    <h3 data-pt="Feito com">Made with</h3><ul class="tech"><li>JavaScript</li><li>Capacitor</li><li>Java</li><li>Kotlin</li><li>MapLibre GL</li><li>BRouter</li><li>Cloudflare Workers</li></ul>
+    <p class="links"><a class="go" href="https://ramosbiro.github.io/vrumbi/" data-site data-pt="Abrir o site">Open the website</a><a href="https://github.com/ramosbiro/vrumbi" data-pt="Versões no GitHub">Releases on GitHub</a></p>
   </div>
-</article>
-<article class="folder" id="tuxgrip" style="--bg:light-dark(#f5c9d4,#40152f);--ink:light-dark(#40152f,#fbf3f0);--ac:light-dark(#40152f,#ff9270);--on:light-dark(#ffffff,#40152f);--hl:light-dark(#d9432b,#ff9270);--i:2">
-  <h2><a href="#tuxgrip"><img src="icones/tuxgrip.svg" alt="" width="30" height="30">TuxGrip</a><span data-pt="Código aberto · Linux · beta">Open source · Linux · beta</span></h2>
-  <div class="inside">
-    <div class="words"><p data-pt="Os controles dos portáteis de jogos no Linux: teste ao vivo no desenho do aparelho, luzes, vibração, giroscópio e calibração. Começa pelo Legion Go.">The controllers of gaming handhelds on Linux: a live test on a drawing of the device, lights, vibration, gyroscope and calibration. It starts with the Legion Go.</p><h3 data-pt="Feito com">Made with</h3><ul class="tech"><li>Python</li><li>hidraw</li><li>sysfs</li><li>polkit</li><li>JavaScript</li><li>SVG</li><li>WebKitGTK</li></ul><p class="links"><a class="go" href="https://ramosbiro.github.io/tuxgrip/" data-site data-pt="Abrir o site">Open the website</a><a href="https://github.com/ramosbiro/tuxgrip" data-pt="Código no GitHub">Code on GitHub</a></p></div>
-    <svg class="scene-art" data-scene="tuxgrip" viewBox="0 0 620 420" aria-hidden="true"></svg>
+  <svg class="scene-art" data-scene="vrumbi" viewBox="0 0 620 420" aria-hidden="true"></svg>
+</div></article>
+<article class="card" id="tuxgrip" style="--bg:light-dark(#f5c9d4,#40152f);--ink:light-dark(#40152f,#fbf3f0);--ac:light-dark(#40152f,#ff9270);--on:light-dark(#ffffff,#40152f);--hl:light-dark(#d9432b,#ff9270);"><div class="face">
+  <div class="words">
+    <h2><img src="icones/tuxgrip.svg" alt="" width="52" height="52">TuxGrip</h2>
+    <p class="status" data-pt="Código aberto · Linux · beta">Open source · Linux · beta</p>
+    <p class="what" data-pt="Os controles dos portáteis de jogos no Linux: teste ao vivo no desenho do aparelho, luzes, vibração, giroscópio e calibração. Começa pelo Legion Go.">The controllers of gaming handhelds on Linux: a live test on a drawing of the device, lights, vibration, gyroscope and calibration. It starts with the Legion Go.</p>
+    <h3 data-pt="Feito com">Made with</h3><ul class="tech"><li>Python</li><li>hidraw</li><li>sysfs</li><li>polkit</li><li>JavaScript</li><li>SVG</li><li>WebKitGTK</li></ul>
+    <p class="links"><a class="go" href="https://ramosbiro.github.io/tuxgrip/" data-site data-pt="Abrir o site">Open the website</a><a href="https://github.com/ramosbiro/tuxgrip" data-pt="Código no GitHub">Code on GitHub</a></p>
   </div>
-</article>
-<article class="folder" id="wakedrim" style="--bg:light-dark(#ffdf9e,#1b1d4c);--ink:light-dark(#2b1c4a,#f3ead6);--ac:light-dark(#2b1c4a,#ffa552);--on:light-dark(#ffffff,#14163a);--hl:light-dark(#c94a1e,#ffa552);--i:3">
-  <h2><a href="#wakedrim"><img src="icones/wakedrim.svg" alt="" width="30" height="30">Wakedrim</a><span data-pt="Android e Wear OS · beta">Android and Wear OS · beta</span></h2>
-  <div class="inside">
-    <div class="words"><p data-pt="Despertador que toca mesmo depois de reiniciar, com grupos de alarmes, widgets, o tempo de verdade na tela do alarme e aplicativo para relógio. 52 idiomas.">An alarm clock that rings even after a restart, with alarm groups, widgets, the real weather on the alarm screen and a watch app. 52 languages.</p><h3 data-pt="Feito com">Made with</h3><ul class="tech"><li>Kotlin Multiplatform</li><li>Compose</li><li>Wear OS</li></ul><p class="links"><a class="go" href="https://ramosbiro.github.io/wakedrim/" data-site data-pt="Abrir o site">Open the website</a><a href="https://github.com/ramosbiro/wakedrim" data-pt="Versões no GitHub">Releases on GitHub</a></p></div>
-    <svg class="scene-art" data-scene="wakedrim" viewBox="0 0 620 420" aria-hidden="true"></svg>
+  <svg class="scene-art" data-scene="tuxgrip" viewBox="0 0 620 420" aria-hidden="true"></svg>
+</div></article>
+<article class="card" id="wakedrim" style="--bg:light-dark(#ffdf9e,#1b1d4c);--ink:light-dark(#2b1c4a,#f3ead6);--ac:light-dark(#2b1c4a,#ffa552);--on:light-dark(#ffffff,#14163a);--hl:light-dark(#c94a1e,#ffa552);"><div class="face">
+  <div class="words">
+    <h2><img src="icones/wakedrim.svg" alt="" width="52" height="52">Wakedrim</h2>
+    <p class="status" data-pt="Android e Wear OS · beta">Android and Wear OS · beta</p>
+    <p class="what" data-pt="Despertador que toca mesmo depois de reiniciar, com grupos de alarmes, widgets, o tempo de verdade na tela do alarme e aplicativo para relógio. 52 idiomas.">An alarm clock that rings even after a restart, with alarm groups, widgets, the real weather on the alarm screen and a watch app. 52 languages.</p>
+    <h3 data-pt="Feito com">Made with</h3><ul class="tech"><li>Kotlin Multiplatform</li><li>Compose</li><li>Wear OS</li></ul>
+    <p class="links"><a class="go" href="https://ramosbiro.github.io/wakedrim/" data-site data-pt="Abrir o site">Open the website</a><a href="https://github.com/ramosbiro/wakedrim" data-pt="Versões no GitHub">Releases on GitHub</a></p>
   </div>
-</article>
-<article class="folder" id="urnapad" style="--bg:light-dark(#a9e3d3,#0a5a4e);--ink:light-dark(#063e35,#effaf6);--ac:light-dark(#07594c,#9be8d6);--on:light-dark(#ffffff,#06332c);--hl:light-dark(#0c7c6b,#9be8d6);--i:4">
-  <h2><a href="#urnapad"><img src="icones/urnapad.svg" alt="" width="30" height="30">Urnapad</a><span data-pt="Android · beta">Android · beta</span></h2>
-  <div class="inside">
-    <div class="words"><p data-pt="Anote seus votos na ordem da urna. Reconhece o país de quem usa: 79 países, 73 idiomas e seis formas de votar, offline e sem coletar dados.">Write down your votes in the order of the ballot. It recognizes the country of the user: 79 countries, 73 languages and six ways of voting, offline and with no data collection.</p><h3 data-pt="Feito com">Made with</h3><ul class="tech"><li>JavaScript</li><li>Capacitor</li><li>Python</li></ul><p class="links"><a class="go" href="https://ramosbiro.github.io/urnapad/" data-site data-pt="Abrir o site">Open the website</a><a href="https://github.com/ramosbiro/urnapad" data-pt="Código no GitHub">Code on GitHub</a></p></div>
-    <svg class="scene-art" data-scene="urnapad" viewBox="0 0 620 420" aria-hidden="true"></svg>
+  <svg class="scene-art" data-scene="wakedrim" viewBox="0 0 620 420" aria-hidden="true"></svg>
+</div></article>
+<article class="card" id="urnapad" style="--bg:light-dark(#a9e3d3,#0a5a4e);--ink:light-dark(#063e35,#effaf6);--ac:light-dark(#07594c,#9be8d6);--on:light-dark(#ffffff,#06332c);--hl:light-dark(#0c7c6b,#9be8d6);"><div class="face">
+  <div class="words">
+    <h2><img src="icones/urnapad.svg" alt="" width="52" height="52">Urnapad</h2>
+    <p class="status" data-pt="Android · beta">Android · beta</p>
+    <p class="what" data-pt="Anote seus votos na ordem da urna. Reconhece o país de quem usa: 79 países, 73 idiomas e seis formas de votar, offline e sem coletar dados.">Write down your votes in the order of the ballot. It recognizes the country of the user: 79 countries, 73 languages and six ways of voting, offline and with no data collection.</p>
+    <h3 data-pt="Feito com">Made with</h3><ul class="tech"><li>JavaScript</li><li>Capacitor</li><li>Python</li></ul>
+    <p class="links"><a class="go" href="https://ramosbiro.github.io/urnapad/" data-site data-pt="Abrir o site">Open the website</a><a href="https://github.com/ramosbiro/urnapad" data-pt="Código no GitHub">Code on GitHub</a></p>
   </div>
-</article>
-<article class="folder" id="tuxvolt" style="--bg:light-dark(#d7e39a,#07343a);--ink:light-dark(#05262b,#eef5f1);--ac:light-dark(#05262b,#f0a35a);--on:light-dark(#ffffff,#05262b);--hl:light-dark(#c2500a,#f0a35a);--i:5">
-  <h2><a href="#tuxvolt"><img src="icones/tuxvolt.svg" alt="" width="30" height="30">TuxVolt</a><span data-pt="Código aberto · Linux · em desenvolvimento">Open source · Linux · in development</span></h2>
-  <div class="inside">
-    <div class="words"><p data-pt="Central de controle do hardware de qualquer PC com Linux: desempenho, ventoinhas, energia e iluminação, com um módulo para cada marca.">A control center for the hardware of any Linux PC: performance, fans, power and lighting, with one module for each brand.</p><h3 data-pt="Feito com">Made with</h3><ul class="tech"><li>sysfs</li><li>hwmon</li><li>D-Bus</li></ul><p class="links"><a class="go" href="https://ramosbiro.github.io/tuxvolt/" data-site data-pt="Abrir o site">Open the website</a><a href="https://github.com/ramosbiro/tuxvolt" data-pt="Código no GitHub">Code on GitHub</a></p></div>
-    <svg class="scene-art" data-scene="tuxvolt" viewBox="0 0 620 420" aria-hidden="true"></svg>
+  <svg class="scene-art" data-scene="urnapad" viewBox="0 0 620 420" aria-hidden="true"></svg>
+</div></article>
+<article class="card" id="tuxvolt" style="--bg:light-dark(#d7e39a,#07343a);--ink:light-dark(#05262b,#eef5f1);--ac:light-dark(#05262b,#f0a35a);--on:light-dark(#ffffff,#05262b);--hl:light-dark(#c2500a,#f0a35a);"><div class="face">
+  <div class="words">
+    <h2><img src="icones/tuxvolt.svg" alt="" width="52" height="52">TuxVolt</h2>
+    <p class="status" data-pt="Código aberto · Linux · em desenvolvimento">Open source · Linux · in development</p>
+    <p class="what" data-pt="Central de controle do hardware de qualquer PC com Linux: desempenho, ventoinhas, energia e iluminação, com um módulo para cada marca.">A control center for the hardware of any Linux PC: performance, fans, power and lighting, with one module for each brand.</p>
+    <h3 data-pt="Feito com">Made with</h3><ul class="tech"><li>sysfs</li><li>hwmon</li><li>D-Bus</li></ul>
+    <p class="links"><a class="go" href="https://ramosbiro.github.io/tuxvolt/" data-site data-pt="Abrir o site">Open the website</a><a href="https://github.com/ramosbiro/tuxvolt" data-pt="Código no GitHub">Code on GitHub</a></p>
   </div>
-</article>
-<article class="folder" id="vrumbi-clima" style="--bg:light-dark(#b9dcf5,#1a4d80);--ink:light-dark(#0b2d52,#ffffff);--ac:light-dark(#0b2d52,#ffd25a);--on:light-dark(#ffffff,#0b2d52);--hl:light-dark(#1f5c97,#ffd25a);--i:6">
-  <h2><a href="#vrumbi-clima"><img src="icones/vrumbi-clima.svg" alt="" width="30" height="30">Vrumbi Clima</a><span data-pt="Android · em preparação">Android · in preparation</span></h2>
-  <div class="inside">
-    <div class="words"><p data-pt="A previsão que você enxerga: média de seis modelos, radar de chuva, avisos oficiais e widgets.">The weather you can see: the average of six models, rain radar, official warnings and widgets.</p><h3 data-pt="Feito com">Made with</h3><ul class="tech"><li>JavaScript</li><li>Capacitor</li><li>Java</li></ul><p class="links"><a class="go" href="https://ramosbiro.github.io/vrumbi-clima/" data-site data-pt="Abrir o site">Open the website</a></p></div>
-    <svg class="scene-art" data-scene="vrumbi-clima" viewBox="0 0 620 420" aria-hidden="true"></svg>
+  <svg class="scene-art" data-scene="tuxvolt" viewBox="0 0 620 420" aria-hidden="true"></svg>
+</div></article>
+<article class="card" id="vrumbi-clima" style="--bg:light-dark(#b9dcf5,#1a4d80);--ink:light-dark(#0b2d52,#ffffff);--ac:light-dark(#0b2d52,#ffd25a);--on:light-dark(#ffffff,#0b2d52);--hl:light-dark(#1f5c97,#ffd25a);"><div class="face">
+  <div class="words">
+    <h2><img src="icones/vrumbi-clima.svg" alt="" width="52" height="52">Vrumbi Clima</h2>
+    <p class="status" data-pt="Android · em preparação">Android · in preparation</p>
+    <p class="what" data-pt="A previsão que você enxerga: média de seis modelos, radar de chuva, avisos oficiais e widgets.">The weather you can see: the average of six models, rain radar, official warnings and widgets.</p>
+    <h3 data-pt="Feito com">Made with</h3><ul class="tech"><li>JavaScript</li><li>Capacitor</li><li>Java</li></ul>
+    <p class="links"><a class="go" href="https://ramosbiro.github.io/vrumbi-clima/" data-site data-pt="Abrir o site">Open the website</a></p>
   </div>
-</article>
-<article class="folder" id="vrumbi-treino" style="--bg:light-dark(#ffbfae,#8a2a1d);--ink:light-dark(#4a120a,#fff6ea);--ac:light-dark(#7d2114,#ffd23f);--on:light-dark(#ffffff,#4a120a);--hl:light-dark(#b23a2a,#ffd23f);--i:7">
-  <h2><a href="#vrumbi-treino"><img src="icones/vrumbi-treino.svg" alt="" width="30" height="30">Vrumbi Treino</a><span data-pt="Android e Wear OS · em preparação">Android and Wear OS · in preparation</span></h2>
-  <div class="inside">
-    <div class="words"><p data-pt="Treinos com GPS, plano de corrida e os batimentos do relógio.">Workouts with GPS, a running plan and the heart rate of the watch.</p><h3 data-pt="Feito com">Made with</h3><ul class="tech"><li>JavaScript</li><li>Capacitor</li><li>Kotlin</li><li>Wear OS</li><li>Health Connect</li></ul><p class="links"><a class="go" href="https://ramosbiro.github.io/vrumbi-treino/" data-site data-pt="Abrir o site">Open the website</a></p></div>
-    <svg class="scene-art" data-scene="vrumbi-treino" viewBox="0 0 620 420" aria-hidden="true"></svg>
+  <svg class="scene-art" data-scene="vrumbi-clima" viewBox="0 0 620 420" aria-hidden="true"></svg>
+</div></article>
+<article class="card" id="vrumbi-treino" style="--bg:light-dark(#ffbfae,#8a2a1d);--ink:light-dark(#4a120a,#fff6ea);--ac:light-dark(#7d2114,#ffd23f);--on:light-dark(#ffffff,#4a120a);--hl:light-dark(#b23a2a,#ffd23f);"><div class="face">
+  <div class="words">
+    <h2><img src="icones/vrumbi-treino.svg" alt="" width="52" height="52">Vrumbi Treino</h2>
+    <p class="status" data-pt="Android e Wear OS · em preparação">Android and Wear OS · in preparation</p>
+    <p class="what" data-pt="Treinos com GPS, plano de corrida e os batimentos do relógio.">Workouts with GPS, a running plan and the heart rate of the watch.</p>
+    <h3 data-pt="Feito com">Made with</h3><ul class="tech"><li>JavaScript</li><li>Capacitor</li><li>Kotlin</li><li>Wear OS</li><li>Health Connect</li></ul>
+    <p class="links"><a class="go" href="https://ramosbiro.github.io/vrumbi-treino/" data-site data-pt="Abrir o site">Open the website</a></p>
   </div>
-</article>
+  <svg class="scene-art" data-scene="vrumbi-treino" viewBox="0 0 620 420" aria-hidden="true"></svg>
+</div></article>
 </main>
 <section class="work" id="work">
   <h2 data-pt="No trabalho">At work</h2>
@@ -100,6 +132,6 @@
   <button type="button" id="theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/><g class="sun"><circle cx="12" cy="12" r="4.500"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10l2 2M19 5l-2 2M7 17l-2 2"/></g></svg></button>
   <button type="button" id="motion"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M8.500 5v14M15.500 5v14"/><path class="play" d="M8 5l11 7-11 7z"/></svg></button>
 </div>
-<script type="module" src="page.js?v=307597b0"></script>
+<script type="module" src="page.js?v=aa446e1c"></script>
 </body>
 </html>

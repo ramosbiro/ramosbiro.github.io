@@ -55,22 +55,25 @@ def both(tag, pair, attributes=""):
     return f'<{tag}{attributes} data-pt="{html.escape(pair[1])}">{html.escape(pair[0])}</{tag}>'
 
 
-NAMES = ("bg", "ink", "ac", "on", "hl")   # folder, text, button, text of the button, highlight of the drawing
+NAMES = ("bg", "ink", "ac", "on", "hl")   # card, text, button, text of the button, highlight of the drawing
 
 
-def project(index, entry):
+def project(entry):
     key, name, light, dark, status, what, tech, code = entry
     colors = "".join(f"--{n}:light-dark({a},{b});" for n, a, b in zip(NAMES, light.split(), dark.split()))
     site = f"https://ramosbiro.github.io/{key}/"
     links = f'<a class="go" href="{site}" data-site data-pt="Abrir o site">Open the website</a>' + (f'<a href="https://github.com/ramosbiro/{code}" ' + ('data-pt="Código no GitHub">Code on GitHub</a>' if key in OPEN else 'data-pt="Versões no GitHub">Releases on GitHub</a>') if code else "")
     chips = "".join(f"<li>{html.escape(t)}</li>" for t in tech.split(" · "))
-    return f'''<article class="folder" id="{key}" style="{colors}--i:{index}">
-  <h2><a href="#{key}"><img src="icones/{key}.svg" alt="" width="30" height="30">{name}</a>{both("span", status)}</h2>
-  <div class="inside">
-    <div class="words">{both("p", what)}<h3 data-pt="Feito com">Made with</h3><ul class="tech">{chips}</ul><p class="links">{links}</p></div>
-    <svg class="scene-art" data-scene="{key}" viewBox="0 0 620 420" aria-hidden="true"></svg>
+    return f'''<article class="card" id="{key}" style="{colors}"><div class="face">
+  <div class="words">
+    <h2><img src="icones/{key}.svg" alt="" width="52" height="52">{name}</h2>
+    {both("p", status, ' class="status"')}
+    {both("p", what, ' class="what"')}
+    <h3 data-pt="Feito com">Made with</h3><ul class="tech">{chips}</ul>
+    <p class="links">{links}</p>
   </div>
-</article>'''
+  <svg class="scene-art" data-scene="{key}" viewBox="0 0 620 420" aria-hidden="true"></svg>
+</div></article>'''
 
 
 with open("page.html", encoding="utf-8") as file:
@@ -78,4 +81,4 @@ with open("page.html", encoding="utf-8") as file:
 # a new address for each change, so that nobody gets a new page with an old style
 page = re.sub(r'(?<=")(style\.css|page\.js)(?=")', lambda m: m[1] + "?v=" + hashlib.sha256(b"".join(pathlib.Path(n).read_bytes() for n in ("style.css", "page.js", "scenes.js"))).hexdigest()[:8], page)
 with open("index.html", "w", encoding="utf-8") as file:
-    file.write(page.replace("<!-- projects -->", "\n".join(project(i, p) for i, p in enumerate(PROJECTS))))
+    file.write(page.replace("<!-- projects -->", "\n".join(map(project, PROJECTS))))

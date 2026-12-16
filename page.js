@@ -1,8 +1,8 @@
-import { scenes } from './scenes.js?v=2'
-const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], root = document.documentElement, folders = $$('.folder')
+import { scenes } from './scenes.js?v=3'
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], root = document.documentElement, cards = $$('.card')
 const keep = (k, v) => { try { localStorage.setItem(k, v) } catch {} }, kept = k => { try { return localStorage.getItem(k) } catch { return null } }
 
-$('#index').append(...folders.map(f => { const li = document.createElement('li'), a = document.createElement('a'); a.href = '#' + f.id; a.textContent = f.querySelector('h2 a').textContent; a.style.cssText = f.style.cssText; li.append(a); return li }))
+$('#index').append(...cards.map(c => { const li = document.createElement('li'), a = document.createElement('a'), tile = document.createElement('i'); a.href = '#' + c.id; a.style.cssText = c.style.cssText; tile.append(c.querySelector('h2 img').cloneNode()); a.append(tile, c.querySelector('h2').textContent); li.append(a); return li }))
 
 /* Language */
 let lang = (new URLSearchParams(location.search).get('lang') || navigator.language).startsWith('pt') ? 'pt' : 'en'
@@ -34,20 +34,23 @@ $('#theme').onclick = e => {
 /* Drawings: only the ones on the screen move */
 let moving = kept('motion') ? kept('motion') === 'on' : !calm.matches
 const arts = $$('[data-scene]').map(svg => {
-  const art = { svg, draw: scenes[svg.dataset.scene](svg), t: 3.200, pointer: null, seen: false, folder: svg.closest('.folder') }
+  const art = { svg, draw: scenes[svg.dataset.scene](svg), t: 3.200, pointer: null, seen: false, card: svg.closest('.card') }
   const move = e => { const b = svg.getBoundingClientRect(); art.pointer = { x: (e.clientX - b.x) / b.width, y: (e.clientY - b.y) / b.height }; if (!moving) draw(art, true) }
   svg.addEventListener('pointermove', move); svg.addEventListener('pointerdown', move)
   for (const n of ['pointerleave', 'pointercancel']) svg.addEventListener(n, () => { art.pointer = null })
   return art
 })
 const draw = (art, still) => art.draw(art.t, art.pointer, lang, still), drawAll = () => arts.forEach(a => draw(a, true))
-const watch = new IntersectionObserver(list => list.forEach(e => { const a = arts.find(a => a.svg === e.target); a.seen = e.isIntersecting; if (a.seen) a.folder.classList.add('open') }), { threshold: .12 })
+const watch = new IntersectionObserver(list => list.forEach(e => { const a = arts.find(a => a.svg === e.target); a.seen = e.isIntersecting }), { rootMargin: '80px' })
 arts.forEach(a => watch.observe(a.svg))
-const covered = (a, i) => { const next = folders[i + 1]; return next && next.getBoundingClientRect().top < a.svg.getBoundingClientRect().top + 30 }
-let last = 0, frame = 0
+
+/* Cards land while the page scrolls, once each */
+const land = new IntersectionObserver(list => list.forEach(e => { if (e.isIntersecting || e.boundingClientRect.top < 0) { e.target.classList.add('open'); land.unobserve(e.target) } }), { rootMargin: '0px 0px -6% 0px' })
+cards.forEach(c => { c.querySelectorAll('.tech li').forEach((li, k) => li.style.setProperty('--k', k)); land.observe(c) })
+let last = 0
 function tick(now) {
-  const dt = Math.min(.05, (now - last) / 1000); last = now; frame++
-  arts.forEach((a, i) => { if (frame % 12 === 0 || a.hidden === undefined) a.hidden = !a.seen || covered(a, i); if (!a.hidden) { a.t += dt; draw(a) } })
+  const dt = Math.min(.05, (now - last) / 1000); last = now
+  arts.forEach(a => { if (a.seen) { a.t += dt; draw(a) } })
   if (moving) requestAnimationFrame(tick)
 }
 const play = () => { root.classList.toggle('still', !moving); label(); if (moving) requestAnimationFrame(n => { last = n; tick(n) }) }
