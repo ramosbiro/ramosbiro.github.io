@@ -1,11 +1,56 @@
-const $$ = s => document.querySelectorAll(s), button = document.querySelector('.lang')
-document.getElementById('index').append(...[...$$('.folder')].map(f => { const li = document.createElement('li'), a = document.createElement('a'); a.href = '#' + f.id; a.textContent = f.querySelector('h2 a').textContent; a.style.cssText = f.style.cssText; li.append(a); return li }))
-function speak(pt) {
-  const l = pt ? 'pt' : 'en'; document.documentElement.lang = pt ? 'pt-BR' : 'en'; button.textContent = pt ? 'EN' : 'PT'; button.ariaLabel = pt ? 'English' : 'Português'
-  document.title = pt ? 'Leandro Ramos, desenvolvedor full stack' : 'Leandro Ramos, full stack developer'
+import { scenes } from './scenes.js?v=2'
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], root = document.documentElement, folders = $$('.folder')
+const keep = (k, v) => { try { localStorage.setItem(k, v) } catch {} }, kept = k => { try { return localStorage.getItem(k) } catch { return null } }
+
+$('#index').append(...folders.map(f => { const li = document.createElement('li'), a = document.createElement('a'); a.href = '#' + f.id; a.textContent = f.querySelector('h2 a').textContent; a.style.cssText = f.style.cssText; li.append(a); return li }))
+
+/* Language */
+let lang = (new URLSearchParams(location.search).get('lang') || navigator.language).startsWith('pt') ? 'pt' : 'en'
+function speak() {
+  const pt = lang === 'pt'; root.lang = pt ? 'pt-BR' : 'en'; document.title = pt ? 'Leandro Ramos, desenvolvedor full stack' : 'Leandro Ramos, full stack developer'
   $$('[data-pt]').forEach(e => { e.dataset.en ??= e.innerHTML; e.innerHTML = pt ? e.dataset.pt : e.dataset.en })
-  $$('[data-img]').forEach(i => { i.src = `${i.dataset.img}-${l}.webp` }); $$('[data-site]').forEach(a => { a.href = a.href.split('?')[0] + '?lang=' + l })
+  $$('[data-site]').forEach(a => { a.href = a.href.split('?')[0] + '?lang=' + lang })
   $$('[data-cv]').forEach(a => { a.href = 'https://github.com/ramosbiro/ramosbiro/raw/main/' + (pt ? 'Curriculo-Leandro-Ramos-FullStack-2026-PT-BR.pdf' : 'Resume-Leandro-Ramos-FullStack-2026-EN-US.pdf') })
+  $('#lang').textContent = pt ? 'EN' : 'PT'; label()
 }
-let pt = (new URLSearchParams(location.search).get('lang') || navigator.language).startsWith('pt'); speak(pt)
-button.onclick = () => { speak(pt = !pt); history.replaceState(null, '', (pt ? '?lang=pt' : '?lang=en') + location.hash) }
+function label() {
+  const pt = lang === 'pt', name = (id, text) => { $(id).ariaLabel = $(id).title = text }
+  name('#lang', pt ? 'English' : 'Português'); name('#theme', dark() ? (pt ? 'Tema claro' : 'Light theme') : pt ? 'Tema escuro' : 'Dark theme'); name('#motion', moving ? (pt ? 'Parar os desenhos' : 'Stop the drawings') : pt ? 'Mover os desenhos' : 'Play the drawings')
+}
+$('#lang').onclick = () => { lang = lang === 'pt' ? 'en' : 'pt'; speak(); drawAll(); history.replaceState(null, '', '?lang=' + lang + location.hash) }
+
+/* Theme: the one of the system until the visitor picks one */
+const system = matchMedia('(prefers-color-scheme: dark)'), calm = matchMedia('(prefers-reduced-motion: reduce)')
+const dark = () => root.dataset.theme ? root.dataset.theme === 'dark' : system.matches
+const paint = () => { root.classList.toggle('dark', dark()); label() }
+system.onchange = paint
+$('#theme').onclick = e => {
+  const next = dark() ? 'light' : 'dark', change = () => { root.dataset.theme = next; keep('theme', next); paint() }
+  if (!document.startViewTransition || calm.matches) return change()
+  const b = e.currentTarget.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2
+  document.startViewTransition(change).ready.then(() => root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px at ${x}px ${y}px)`] }, { duration: 550, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {})
+}
+
+/* Drawings: only the ones on the screen move */
+let moving = kept('motion') ? kept('motion') === 'on' : !calm.matches
+const arts = $$('[data-scene]').map(svg => {
+  const art = { svg, draw: scenes[svg.dataset.scene](svg), t: 3.200, pointer: null, seen: false, folder: svg.closest('.folder') }
+  const move = e => { const b = svg.getBoundingClientRect(); art.pointer = { x: (e.clientX - b.x) / b.width, y: (e.clientY - b.y) / b.height }; if (!moving) draw(art, true) }
+  svg.addEventListener('pointermove', move); svg.addEventListener('pointerdown', move)
+  for (const n of ['pointerleave', 'pointercancel']) svg.addEventListener(n, () => { art.pointer = null })
+  return art
+})
+const draw = (art, still) => art.draw(art.t, art.pointer, lang, still), drawAll = () => arts.forEach(a => draw(a, true))
+const watch = new IntersectionObserver(list => list.forEach(e => { const a = arts.find(a => a.svg === e.target); a.seen = e.isIntersecting; if (a.seen) a.folder.classList.add('open') }), { threshold: .12 })
+arts.forEach(a => watch.observe(a.svg))
+const covered = (a, i) => { const next = folders[i + 1]; return next && next.getBoundingClientRect().top < a.svg.getBoundingClientRect().top + 30 }
+let last = 0, frame = 0
+function tick(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now; frame++
+  arts.forEach((a, i) => { if (frame % 12 === 0 || a.hidden === undefined) a.hidden = !a.seen || covered(a, i); if (!a.hidden) { a.t += dt; draw(a) } })
+  if (moving) requestAnimationFrame(tick)
+}
+const play = () => { root.classList.toggle('still', !moving); label(); if (moving) requestAnimationFrame(n => { last = n; tick(n) }) }
+$('#motion').onclick = () => { moving = !moving; keep('motion', moving ? 'on' : 'off'); play() }
+
+speak(); paint(); root.classList.add('js'); drawAll(); play(); document.fonts?.ready.then(() => { if (!moving) drawAll() })
