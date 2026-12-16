@@ -146,5 +146,45 @@ function treino(svg) {
   }
 }
 
+/* At work, elections: two rounds, each place turning from pending to done. */
+function missions(svg) {
+  const N = 60, order = range(N).map(i => (i * 37 + 11) % N), side = k => range(N).map(i => box(k * 324 + (i % 10) * 29.600, 92 + floor(i / 10) * 33, 24, 27, 7, 'soft', `data-c="${k},${i}"`)).join('')
+  svg.innerHTML = [0, 1].map(k => side(k) + txt(k * 324, 34, 24, '', `data-r="name${k}" font-weight="700"`) + txt(k * 324 + 290, 34, 24, '', `data-r="sum${k}" text-anchor="end" font-weight="700"`) + box(k * 324, 52, 290, 12, 6) + `<rect data-r="bar${k}" x="${k * 324}" y="52" height="12" rx="6" class="hl"/>`).join('')
+  const r = refs(svg), cells = [0, 1].map(k => [...svg.querySelectorAll(`[data-c^="${k},"]`)])
+  return (t, p, lang) => {
+    const s = (t + 1) % 12
+    range(2).forEach(k => { const v = ease((s - k * 4.600 - .3) / 4.200) * (1 - ease((s - 11.300) / .6)), n = Math.round(v * N); cells[k].forEach((e, i) => { const o = order[i]; e.setAttribute('class', o < n ? 'hl' : o < n + 4 && v > 0 && v < 1 ? 'mid' : 'soft') }); r['bar' + k].setAttribute('width', max(.01, v * 290)); say(r['sum' + k], `${Math.round(v * 100)}%`); say(r['name' + k], (lang === 'pt' ? ['1º turno', '2º turno'] : ['First round', 'Runoff'])[k]) })
+  }
+}
+
+/* At work, map: sheets of official data that rise over the base map. */
+function layers(svg) {
+  const at = (x, y, z) => [210 + (x - y) * 1.250, 150 + (x + y) * .5 - z], sheet = (z, s = 78) => line([at(-s, -s, z), at(s, -s, z), at(s, s, z), at(-s, s, z)]) + 'Z'
+  svg.innerHTML = range(4).map(k => `<g data-r="g${k}"><path data-r="s${k}" class="sheet"/><path data-r="d${k}" class="${k === 3 ? 'hl' : 'trail'}"/></g>`).join('') + range(4).map(k => `<path data-r="lead${k}" class="ring2"/>` + txt(470, 0, 22, '', `data-r="t${k}" font-weight="600"`)).join('')
+  const r = refs(svg), names = { pt: ['Mapa-base', 'Transporte', 'Clima', 'Áreas de risco'], en: ['Base map', 'Transport', 'Weather', 'Risk areas'] }
+  const ring = (x, y, z, q) => line(range(25).map(i => at(x + cos(i / 24 * TAU) * q, y + sin(i / 24 * TAU) * q, z)))
+  return (t, p, lang) => {
+    const lift = p ? clamp(1.200 - p.y, .62, 1.080) : .85 + .2 * sin(t * .8), on = floor(t / 1.600) % 4
+    range(4).forEach(k => {
+      const z = -62 + k * 54 * lift + (k === on ? 5 : 0), c = at(78, -78, z); r['s' + k].setAttribute('d', sheet(z)); r['g' + k].setAttribute('class', k === on ? 'now' : '')
+      const draw = [() => [-45, -8, 34].map(v => line([at(v, -78, z), at(v, 78, z)]) + line([at(-78, v, z), at(78, v, z)])).join(''), () => line([[-70, -50], [-20, -42], [0, 5], [42, 18], [66, 64]].map(q => at(...q, z))) + ring(0, 5, z, 7) + ring(42, 18, z, 7), () => [0, 1, 2].map(i => ring(-8, 6, z, (t * 14 + i * 20) % 60 + 4)).join(''), () => line([[-48, -30], [-8, -54], [22, -22], [4, 14], [-38, 10]].map(q => at(...q, z))) + 'Z' + line([[26, 30], [58, 24], [62, 54], [34, 60]].map(q => at(...q, z))) + 'Z'][k]
+      r['d' + k].setAttribute('d', draw()); const y = c[1] + 2; r['lead' + k].setAttribute('d', `M${c[0] + 8} ${c[1]}H456`); r['t' + k].setAttribute('y', y + 5); say(r['t' + k], names[lang][k]); r['t' + k].setAttribute('opacity', k === on ? 1 : .62)
+    })
+  }
+}
+
+/* At work, network: traffic crosses the firewall; what should not come in stops there. */
+function network(svg) {
+  const wall = [196, 165], core = [330, 165], out = [52, 165], ends = [[520, 45], [520, 125], [520, 205], [520, 285]], rack = ([x, y]) => `${box(x, y - 28, 96, 56, 12, 'shell')}<path d="M${x + 16} ${y - 9}h36M${x + 16} ${y + 9}h36" class="ring"/><circle cx="${x + 76}" cy="${y - 9}" r="5" class="hl"/><circle cx="${x + 76}" cy="${y + 9}" r="5" class="mid"/>`
+  svg.innerHTML = `<path d="M${out}L${core}${ends.map(e => `M${core}C430 ${core[1]} 420 ${e[1]} ${e}`).join('')}M${core}V${core[1]}" class="ring"/><g data-r="dots"></g><circle cx="${out[0]}" cy="${out[1]}" r="38" class="plate"/><path d="M14 165h76M52 127c-24 22-24 54 0 76M52 127c24 22 24 54 0 76" class="ring"/><circle cx="52" cy="165" r="38" class="ring"/>
+    <g data-r="wall"><rect x="176" y="112" width="40" height="106" rx="9" class="hl"/><path d="M176 138h40M176 165h40M176 192h40M196 112v26M188 138v27M204 165v27M196 192v26" class="brick"/></g><rect x="286" y="137" width="88" height="56" rx="13" class="ink"/>${range(4).map(i => `<circle data-r="port${i}" cx="${303 + i * 18}" cy="165" r="5" class="hl"/>`).join('')}${ends.map(rack).join('')}${txt(196, 246, 20, 'Firewall', 'text-anchor="middle" font-weight="600"')}${txt(330, 222, 20, 'Switch', 'text-anchor="middle" font-weight="600"')}${txt(52, 232, 20, 'Internet', 'text-anchor="middle" font-weight="600"')}`
+  const r = refs(svg), P = 9; r.dots.innerHTML = range(P).map(() => '<circle r="7"/>').join(''); const dots = [...r.dots.children], curve = (e, u) => { const a = 1 - u, b = [core, [430, core[1]], [420, e[1]], e]; return [0, 1].map(i => a ** 3 * b[0][i] + 3 * a * a * u * b[1][i] + 3 * a * u * u * b[2][i] + u ** 3 * b[3][i]) }
+  return t => {
+    let hit = 0
+    dots.forEach((e, i) => { const bad = i % 4 === 3, u = (t * .23 + i / P) % 1; let x, y, o = 1; if (bad) { const q = u * 2.600; x = min(90 + q * 90, 168); y = 165; if (q > .87) { const b = clamp((q - .87) / .5); x = 168 - b * 34; y = 165 + (i > 4 ? -1 : 1) * b * 60; o = 1 - b; hit = max(hit, 1 - b) } } else if (u < .45) { x = mix(90, 330, u / .45); y = 165 } else { [x, y] = curve(ends[(i * 3 + floor(t * .23 + i / P)) % 4], (u - .45) / .55) } set(e, { cx: x, cy: y, opacity: o, class: bad ? 'bad' : 'hl' }) })
+    r.wall.setAttribute('transform', `translate(${(hit * sin(t * 60) * 2.500).toFixed(1)} 0)`); range(4).forEach(i => r['port' + i].setAttribute('opacity', sin(t * 9 + i * 1.900) > 0 ? 1 : .3))
+  }
+}
+
 const refs = svg => Object.fromEntries([...svg.querySelectorAll('[data-r]')].map(e => [e.dataset.r, e]))
-export const scenes = { tuxkeys, vrumbi, tuxgrip, wakedrim, urnapad, tuxvolt, 'vrumbi-clima': clima, 'vrumbi-treino': treino }
+export const scenes = { tuxkeys, vrumbi, tuxgrip, wakedrim, urnapad, tuxvolt, 'vrumbi-clima': clima, 'vrumbi-treino': treino, missions, layers, network }

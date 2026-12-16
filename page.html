@@ -38,15 +38,53 @@
 <!-- projects -->
 </main>
 <section class="work" id="work">
-  <h2 data-pt="No trabalho">At work</h2>
-  <div>
-    <p data-pt="Plataforma de gestão pública com mais de 120 módulos e 200 telas, portal institucional com mapa operacional e o sistema das Eleições 2026, do 1º ao 2º turno: locais de votação, escala do efetivo, painéis e acompanhamento das missões. São sistemas internos, por isso não há o que mostrar aqui.">A public management platform with over 120 modules and 200 screens, an institutional portal with an operational map and the 2026 Elections system, from the first round to the runoff: polling places, duty rosters, dashboards and mission tracking. These are internal systems, so there is nothing to show here.</p>
-    <dl><dt data-pt="Interface">Interface</dt><dd>Vue · Inertia</dd><dt data-pt="Servidor">Server</dt><dd>Laravel · PHP · Redis</dd><dt data-pt="Dados">Data</dt><dd>MariaDB</dd><dt data-pt="Infraestrutura">Infrastructure</dt><dd>Docker · CI/CD · Linux · Active Directory</dd></dl>
+  <div class="lead"><h2 data-pt="No trabalho">At work</h2><p data-pt="Há 14 anos construo e mantenho no ar os sistemas internos da Polícia Militar do Estado de São Paulo. Eles não são abertos ao público, então mostro aqui como são feitos.">For 14 years I have built and kept running the internal systems of the São Paulo State Military Police. They are not open to the public, so here is how they are made.</p></div>
+  <div class="board">
+  <article class="job half"><ul class="stack"><li><b>V</b>Vue</li><li><b>I</b>Inertia</li><li><b>L</b>Laravel</li><li><b>T</b>Tailwind</li></ul>
+    <h3 data-pt="Plataforma de gestão, padrão VILT">Management platform, VILT stack</h3>
+    <p data-pt="Mais de 120 módulos e 200 telas para pessoal, escalas, planejamento, grandes eventos e resultados, com acesso por perfil, unidade e hierarquia.">Over 120 modules and 200 screens for personnel, duty rosters, planning, major events and results, with access by role, unit and hierarchy.</p>
+    <ul class="tech"><li data-pt="PHP">PHP</li><li data-pt="JavaScript">JavaScript</li><li data-pt="Vite">Vite</li><li data-pt="SSR">SSR</li><li data-pt="MariaDB">MariaDB</li><li data-pt="Redis">Redis</li><li data-pt="Horizon">Horizon</li><li data-pt="FullCalendar">FullCalendar</li><li data-pt="Relatórios em Excel e PDF">Excel and PDF reports</li></ul></article>
+  <article class="job half"><ul class="stack"><li><b>T</b>Tailwind</li><li><b>A</b>Alpine</li><li><b>L</b>Laravel</li><li><b>L</b>Livewire</li></ul>
+    <h3 data-pt="Portal da intranet, padrão TALL">Intranet portal, TALL stack</h3>
+    <p data-pt="Gerenciador de conteúdo feito do zero: páginas editáveis, versões, auditoria e lixeira que traz tudo de volta.">A content manager made from scratch: editable pages, versions, auditing and a recycle bin that brings everything back.</p>
+    <ul class="tech"><li data-pt="PHP">PHP</li><li data-pt="JavaScript">JavaScript</li><li data-pt="Vite">Vite</li><li data-pt="MySQL">MySQL</li><li data-pt="WebSockets">WebSockets</li><li data-pt="ApexCharts">ApexCharts</li><li data-pt="Three.js">Three.js</li><li data-pt="Backups automáticos">Automatic backups</li><li data-pt="Alertas">Alerts</li></ul></article>
+  <article class="job wide dark"><h3 data-pt="CI/CD: do pull request à produção">CI/CD: from the pull request to production</h3>
+    <ol class="line"><li style="--s:0"><i></i><b data-pt="Pull request">Pull request</b><span data-pt="Toda mudança começa aqui">Every change starts here</span></li><li style="--s:1"><i></i><b data-pt="Verificação">Checks</b><span data-pt="Sintaxe, rotas e dependências">Syntax, routes and dependencies</span></li><li style="--s:2"><i></i><b data-pt="Build">Build</b><span data-pt="Front-end, cliente e servidor">Front end, client and server</span></li><li style="--s:3"><i></i><b data-pt="Homologação">Staging</b><span data-pt="Conferência antes de publicar">Reviewed before the release</span></li><li style="--s:4"><i></i><b data-pt="Produção">Production</b><span data-pt="Publicação automática">Automatic release</span></li></ol>
+    <ul class="tech"><li data-pt="GitHub Actions">GitHub Actions</li><li data-pt="Docker">Docker</li><li data-pt="Linux">Linux</li><li data-pt="Nginx">Nginx</li><li data-pt="Composer">Composer</li><li data-pt="npm">npm</li><li data-pt="Git com revisão de código">Git flow with review</li></ul></article>
+  <article class="job half"><svg class="scene-art" data-scene="missions" viewBox="0 0 620 300" aria-hidden="true"></svg>
+    <h3 data-pt="Eleições 2026, 1º e 2º turno">2026 Elections, first round and runoff</h3>
+    <p data-pt="Locais de votação, inscrição e escala do efetivo, painéis e comparativo entre os turnos. O acompanhamento das missões foi feito em dias.">Polling places, personnel enrollment and duty rosters, dashboards and a comparison between rounds. The mission tracking was built in days.</p>
+    <ul class="tech"><li data-pt="Painéis em tempo real">Real-time dashboards</li><li data-pt="Filas">Queues</li><li data-pt="Cache">Cache</li><li data-pt="Auditoria">Auditing</li><li data-pt="BI">BI</li></ul></article>
+  <article class="job half"><svg class="scene-art" data-scene="layers" viewBox="0 0 620 300" aria-hidden="true"></svg>
+    <h3 data-pt="Mapa operacional">Operational map</h3>
+    <p data-pt="Dados oficiais em camadas sobre mapas vetoriais: transporte, clima, áreas de risco, saúde, educação e censo.">Official data in layers over vector maps: transport, weather, risk areas, health, education and census.</p>
+    <ul class="tech"><li data-pt="MapLibre GL">MapLibre GL</li><li data-pt="PMTiles">PMTiles</li><li data-pt="Leaflet">Leaflet</li><li data-pt="OpenStreetMap">OpenStreetMap</li><li data-pt="Python">Python</li><li data-pt="Geoprocessamento">Geoprocessing</li></ul></article>
+  <article class="job half tall"><svg class="scene-art" data-scene="network" viewBox="0 0 620 330" aria-hidden="true"></svg>
+    <h3 data-pt="Redes e servidores">Networks and servers</h3>
+    <p data-pt="Projeto físico e lógico de redes de alta disponibilidade, do cabo ao protocolo, com servidores Linux e Windows.">Physical and logical design of high-availability networks, from the cable to the protocol, with Linux and Windows servers.</p>
+    <ul class="tech"><li data-pt="Roteamento">Routing</li><li data-pt="Firewall">Firewall</li><li data-pt="VPN">VPN</li><li data-pt="Active Directory">Active Directory</li><li data-pt="GPO">GPO</li><li data-pt="Windows Server">Windows Server</li><li data-pt="Linux">Linux</li><li data-pt="Nginx">Nginx</li><li data-pt="Apache">Apache</li><li data-pt="Cabeamento estruturado">Structured cabling</li></ul></article>
+  <div class="pile"><article class="job "><h3 data-pt="Linguagens">Languages</h3>
+    <ul class="tech"><li data-pt="PHP">PHP</li><li data-pt="JavaScript">JavaScript</li><li data-pt="TypeScript">TypeScript</li><li data-pt="SQL">SQL</li><li data-pt="Python">Python</li><li data-pt="Bash">Bash</li><li data-pt="HTML">HTML</li><li data-pt="CSS">CSS</li></ul></article>
+    <article class="job "><h3 data-pt="Dados">Data</h3>
+    <ul class="tech"><li data-pt="MariaDB">MariaDB</li><li data-pt="MySQL">MySQL</li><li data-pt="PostgreSQL">PostgreSQL</li><li data-pt="SQL Server">SQL Server</li><li data-pt="Redis">Redis</li><li data-pt="Modelagem">Modeling</li><li data-pt="Otimização">Tuning</li></ul></article>
+    <article class="job "><h3 data-pt="Segurança defensiva">Defensive security</h3>
+    <ul class="tech"><li data-pt="Hardening">Hardening</li><li data-pt="Monitoramento">Monitoring</li><li data-pt="Correção de vulnerabilidades">Vulnerability fixing</li><li data-pt="Trilha de auditoria">Audit trail</li><li data-pt="Acesso por perfil">Access by role</li></ul></article>
+    <article class="job "><h3 data-pt="Reconhecimento">Recognition</h3>
+    <p data-pt="Láurea de Mérito Pessoal em 1º Grau, o mais alto da honraria, e homenagem da Comandante-Geral, ambas em novembro de 2026.">Personal Merit Award, 1st Degree, its highest level, and a certificate of honor from the Commander-General, both in November 2026.</p></article></div>
   </div>
 </section>
 <footer id="contact">
-  <h2 data-pt="Vamos conversar">Let’s talk</h2>
-  <p class="links"><a class="go" href="mailto:ramosbiro@gmail.com">ramosbiro@gmail.com</a><a href="https://www.linkedin.com/in/ramosbiro">LinkedIn</a><a href="https://github.com/ramosbiro/ramosbiro/raw/main/Resume-Leandro-Ramos-FullStack-2026-EN-US.pdf" data-cv data-pt="Currículo em PDF">Resume in PDF</a></p>
+  <div class="contact job">
+    <div class="say"><h2 data-pt="Vamos conversar">Let’s talk</h2><p data-pt="Tem um sistema para construir, uma rede para resolver ou um aplicativo na cabeça? Escreva para mim.">Have a system to build, a network to fix or an app in mind? Write to me.</p><p class="place" data-pt="Mogi das Cruzes, São Paulo, Brasil">Mogi das Cruzes, São Paulo, Brazil</p></div>
+    <ul class="ways">
+      <li class="mail"><a href="mailto:ramosbiro@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.500"/><path d="M3.500 7l8.500 6.500L20.500 7"/></svg><span><b>E-mail</b>ramosbiro@gmail.com</span></a><button type="button" id="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.500"/><path d="M16 8V6.500A2.500 2.500 0 0 0 13.500 4h-7A2.500 2.500 0 0 0 4 6.500v7A2.500 2.500 0 0 0 6.500 16H8"/></svg><span data-pt="Copiar">Copy</span></button></li>
+      <li><a href="https://github.com/ramosbiro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.200-4-2-6-2.500M15 21v-3.500c0-1 .1-1.400-.5-2 2.800-.3 5.500-1.400 5.500-6a4.600 4.600 0 0 0-1.300-3.200 4.200 4.200 0 0 0-.1-3.200s-1.100-.3-3.500 1.300a12 12 0 0 0-6.200 0C6.500 2.800 5.400 3.100 5.400 3.100a4.200 4.200 0 0 0-.1 3.200A4.600 4.600 0 0 0 4 9.500c0 4.600 2.700 5.700 5.500 6-.6.6-.6 1.200-.5 2V21"/></svg><span><b>GitHub</b><small data-pt="Códigos e versões">Code and releases</small></span></a></li>
+      <li><a href="https://www.linkedin.com/in/ramosbiro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10v9M5 5.200v.1M10 19v-9m0 4c0-5 8-5.500 8 0v5"/></svg><span><b>LinkedIn</b><small data-pt="Experiência e cursos">Experience and courses</small></span></a></li>
+      <li><a href="https://github.com/ramosbiro/ramosbiro/raw/main/Resume-Leandro-Ramos-FullStack-2026-EN-US.pdf" data-cv><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.500-4.500M12 15l4.500-4.500M5 20h14"/></svg><span><b data-pt="Currículo">Resume</b><small data-pt="PDF, duas páginas">PDF, two pages</small></span></a></li>
+    </ul>
+    <div class="drive" aria-hidden="true"><img src="icones/vrumbi.svg" alt="" width="84" height="56"></div>
+  </div>
+  <p class="made"><span data-pt="Esta página é HTML, CSS e JavaScript, sem framework.">This page is HTML, CSS and JavaScript, with no framework.</span> <a href="https://github.com/ramosbiro/ramosbiro.github.io" data-pt="Veja o código">See the code</a></p>
 </footer>
 <div class="dock">
   <button type="button" id="lang"></button>

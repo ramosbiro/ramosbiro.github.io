@@ -1,4 +1,4 @@
-import { scenes } from './scenes.js?v=3'
+import { scenes } from './scenes.js?v=4'
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], root = document.documentElement, cards = $$('.card')
 const keep = (k, v) => { try { localStorage.setItem(k, v) } catch {} }, kept = k => { try { return localStorage.getItem(k) } catch { return null } }
 
@@ -44,9 +44,15 @@ const draw = (art, still) => art.draw(art.t, art.pointer, lang, still), drawAll 
 const watch = new IntersectionObserver(list => list.forEach(e => { const a = arts.find(a => a.svg === e.target); a.seen = e.isIntersecting }), { rootMargin: '80px' })
 arts.forEach(a => watch.observe(a.svg))
 
+$('#copy').onclick = async e => {
+  const word = e.currentTarget.querySelector('span'), say = t => { word.textContent = t }
+  try { await navigator.clipboard.writeText('ramosbiro@gmail.com'); say(lang === 'pt' ? 'Copiado' : 'Copied') } catch { say('ramosbiro@gmail.com') }
+  setTimeout(() => say(lang === 'pt' ? word.dataset.pt : word.dataset.en), 2000)
+}
+
 /* Cards land while the page scrolls, once each */
 const land = new IntersectionObserver(list => list.forEach(e => { if (e.isIntersecting || e.boundingClientRect.top < 0) { e.target.classList.add('open'); land.unobserve(e.target) } }), { rootMargin: '0px 0px -6% 0px' })
-cards.forEach(c => { c.querySelectorAll('.tech li').forEach((li, k) => li.style.setProperty('--k', k)); land.observe(c) })
+cards.concat($$('.job')).forEach(c => { c.querySelectorAll('.tech li').forEach((li, k) => li.style.setProperty('--k', k)); land.observe(c) })
 let last = 0
 function tick(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now
