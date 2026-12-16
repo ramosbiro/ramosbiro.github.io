@@ -229,5 +229,92 @@ function network(svg) {
   }
 }
 
+/* Several small drawings taking turns in the same frame: [draw, seconds]. Each one keeps its own clock. */
+const series = parts => svg => {
+  svg.innerHTML = parts.map(() => '<g></g>').join(''); const frames = [...svg.children], draws = parts.map(([make], i) => make(frames[i])), total = parts.reduce((a, [, s]) => a + s, 0)
+  return (t, p, lang, still) => {
+    let s = t % total, i = 0; while (s >= parts[i][1]) s -= parts[i++][1]
+    const length = parts[i][1], out = ease((s - length + .4) / .4), come = 1 - ease(s / .45), first = t < length && i === 0
+    frames.forEach((f, k) => f.setAttribute('display', k === i ? '' : 'none')); frames[i].setAttribute('opacity', still || first && s < length / 2 ? 1 : (1 - max(come, out)).toFixed(3)); frames[i].setAttribute('transform', still || first && s < length / 2 ? '' : `translate(0 ${(come * 26 - out * 26).toFixed(1)})`)
+    draws[i](floor(t / total) * length + s, p, lang, still)
+  }
+}
+
+/* TuxKeys, gamepad: the stick on the screen flies the ship and A shoots. */
+function gamepad(svg) {
+  const L = [98, 316], B = [522, 316], face = [['Y', 0, -42, '#ffd25a'], ['X', -42, 0, '#6aa8ff'], ['B', 42, 0, '#ff7d6b'], ['A', 0, 42, '#63d695']], stars = range(40).map(i => [(i * 137) % 620, (i * 71) % 420, 1 + i % 3 * .7]), glass = 'fill="#fff" fill-opacity=".16" stroke="#fff" stroke-opacity=".45" stroke-width="2.5"'
+  svg.innerHTML = `<defs><clipPath id="kg"><rect width="620" height="420" rx="24"/></clipPath><linearGradient id="ks" x2="0" y2="1"><stop stop-color="#0a1030"/><stop offset="1" stop-color="#2b2a6b"/></linearGradient></defs><g clip-path="url(#kg)"><rect width="620" height="420" fill="url(#ks)"/><g data-r="stars" fill="#fff">${stars.map(s => `<circle cx="${s[0]}" r="${s[2]}" opacity=".7"/>`).join('')}</g>
+    <g data-r="rocks">${range(5).map(() => '<path d="M-24-6L-10-24 12-22 25-4 18 18-4 24-22 14z" fill="#8f86c9" stroke="#c9c2f2" stroke-width="3"/>').join('')}</g><g data-r="booms" fill="none" stroke="#ffcb57" stroke-width="5">${range(5).map(() => '<circle/>').join('')}</g><path data-r="shots" stroke="#ffcb57" stroke-width="5" stroke-linecap="round"/>
+    <g data-r="ship"><path data-r="flame" d="M-9 20L0 48 9 20z" fill="#ff9a3d"/><path d="M0-34L12-4 34 18 12 16 8 24H-8L-12 16-34 18-12-4z" fill="#e8ecff"/><path d="M0-20l6 16H-6z" fill="#3f6bff"/></g>
+    <g ${glass}><rect x="20" y="20" width="104" height="42" rx="14"/><rect x="496" y="20" width="104" height="42" rx="14"/><circle cx="${L[0]}" cy="${L[1]}" r="66"/></g>${txt(72, 48, 20, 'L1', 'fill="#fff" text-anchor="middle" font-weight="700"')}${txt(548, 48, 20, 'R1', 'fill="#fff" text-anchor="middle" font-weight="700"')}
+    <circle data-r="knob" r="32" fill="#fff" fill-opacity=".82"/>${face.map((f, i) => `<circle data-r="b${i}" cx="${B[0] + f[1]}" cy="${B[1] + f[2]}" r="25" ${glass}/>${txt(B[0] + f[1], B[1] + f[2] + 8, 23, f[0], `fill="${f[3]}" text-anchor="middle" font-weight="800"`)}`).join('')}
+    ${txt(310, 48, 26, '', 'data-r="score" fill="#fff" text-anchor="middle" font-weight="700" style="font-variant-numeric:tabular-nums"')}</g>`
+  const r = refs(svg), rocks = [...r.rocks.children], booms = [...r.booms.children], dots = [...r.stars.children], way = t => .62 * sin(t * 1.150) + .3 * sin(t * 2.300 + 1), SH = .62
+  return (t, p) => {
+    const x = 310 + way(t) * 135, dx = clamp((way(t + .12) - way(t - .05)) * 4.200, -1, 1), y = 300
+    r.ship.setAttribute('transform', `translate(${x.toFixed(1)} ${y}) rotate(${(dx * 16).toFixed(1)})`); r.flame.setAttribute('transform', `scale(1 ${(.8 + .35 * sin(t * 40)).toFixed(2)})`); set(r.knob, { cx: L[0] + dx * 34, cy: L[1] - 10 * abs(dx) })
+    dots.forEach((e, i) => e.setAttribute('cy', (stars[i][1] + t * (30 + i % 3 * 34)) % 420))
+    // a shot leaves every SH seconds from where the ship was; rock i is placed where shot i is going to pass
+    const now = floor(t / SH); let shots = ''
+    range(4).forEach(k => { const a = (now - k) * SH, age = t - a, sy = y - 40 - age * 330; if (a >= 0 && sy > (((now - k) % 2) ? -20 : 96)) shots += `M${(310 + way(a) * 135).toFixed(1)} ${sy.toFixed(1)}v-16` }); r.shots.setAttribute('d', shots || 'M0 0')
+    range(5).forEach(k => { const n = 2 * (floor((now + 8) / 2) - k), a = n * SH, hit = a + (y - 40 - 96) / 330, q = t - hit, rx = 310 + way(a) * 135, alive = q < 0; rocks[k].setAttribute('transform', `translate(${rx.toFixed(1)} ${(80 + q * 62).toFixed(1)}) rotate(${(t * 40 + n * 50).toFixed(1)})`); rocks[k].setAttribute('opacity', alive ? 1 : 0); set(booms[k], { cx: rx, cy: 80, r: 12 + clamp(q / .4) * 40, opacity: alive ? 0 : 1 - clamp(q / .4) }) })
+    const press = t % SH < .14; r.b3.setAttribute('fill-opacity', press ? .6 : .16); say(r.score, String(max(0, floor((now - 1) / 2)) * 50).padStart(4, '0'))
+  }
+}
+
+/* TuxKeys, voice: the words appear as they are spoken. */
+function voice(svg) {
+  const says = { pt: 'Chego em dez minutos, pode pedir a pizza.', en: 'I will be there in ten minutes, order the pizza.' }
+  svg.innerHTML = `${box(0, 24, 620, 150, 22)}${txt(30, 84, 30, '', 'data-r="one" font-weight="600"')}${txt(30, 130, 30, '', 'data-r="two" font-weight="600"')}<g data-r="bars">${range(31).map(() => '<rect width="9" rx="4.5" class="mid"/>').join('')}</g><circle data-r="halo" cx="310" cy="296" class="hl" opacity=".25"/><circle cx="310" cy="296" r="46" class="hl"/><path d="M310 268a11 11 0 0 1 11 11v16a11 11 0 0 1-22 0v-16a11 11 0 0 1 11-11zM290 292a20 20 0 0 0 40 0M310 313v11" class="turn" style="stroke:var(--bg)"/>${txt(310, 392, 20, '', 'data-r="note" text-anchor="middle"')}`
+  const r = refs(svg), bars = [...r.bars.children]
+  return (t, p, lang) => {
+    const s = t % 5.600, words = says[lang].split(' '), n = clamp(floor((s - .5) / .36), 0, words.length), half = Math.ceil(words.length / 2), loud = n < words.length ? .35 + .65 * abs(sin(t * 5.300) * sin(t * 2.100 + 1)) : .06
+    say(r.one, words.slice(0, min(n, half)).join(' ')); say(r.two, words.slice(half, max(half, n)).join(' ')); say(r.note, lang === 'pt' ? 'Sem internet: a voz não sai do computador' : 'No internet: the voice never leaves the computer')
+    bars.forEach((e, i) => { const h = 8 + 74 * loud * abs(sin(t * 9 + i * 1.700)) * (1 - abs(i - 15) / 22), side = abs(i - 15) < 4; set(e, { x: 310 + (i - 15) * 19 - 4.500, y: 296 - h / 2, height: h, opacity: side ? 0 : 1 }) }); r.halo.setAttribute('r', 46 + loud * 26)
+  }
+}
+
+/* Wakedrim, world clock: the bar moves the hour here and every city follows, with the sky of each place. */
+function world(svg) {
+  const cities = [['Nova York', 'New York', -2], ['Lisboa', 'Lisbon', 3], ['Tóquio', 'Tokyo', 12], ['Sydney', 'Sydney', 14]], skies = [[0, [43, 37, 102]], [5, [74, 60, 134]], [6.500, [232, 128, 106]], [9, [126, 190, 220]], [16, [126, 190, 220]], [18.300, [236, 138, 92]], [20, [88, 62, 140]], [24, [43, 37, 102]]]
+  const sky = h => { const k = skies.findIndex((s, i) => h >= s[0] && h <= skies[i + 1]?.[0]), [a, b] = [skies[k], skies[k + 1]]; return `rgb(${a[1].map((v, i) => Math.round(mix(v, b[1][i], (h - a[0]) / (b[0] - a[0]))))})` }, clock = h => { const m = Math.round(h * 4) * 15; return `${String(floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}` }
+  svg.innerHTML = `<rect width="620" height="420" rx="24" fill="#0b0a12"/><rect data-r="here" x="22" y="20" width="576" height="138" rx="22" fill-opacity=".55"/>${txt(46, 54, 20, 'São Paulo', 'fill="#fff" opacity=".8"')}${txt(44, 112, 62, '', 'data-r="time" fill="#fff" font-weight="700" letter-spacing="-2" style="font-variant-numeric:tabular-nums"')}<path d="M272 98h296" stroke="#fff" stroke-opacity=".25" stroke-width="10" stroke-linecap="round"/><path data-r="fill" stroke="#ffa552" stroke-width="10" stroke-linecap="round"/><circle data-r="thumb" cy="98" r="17" fill="#fff"/>${txt(568, 136, 18, '', 'data-r="shift" fill="#fff" opacity=".8" text-anchor="end"')}
+    ${cities.map((c, i) => `<g transform="translate(22 ${172 + i * 59})"><rect width="576" height="51" rx="15" fill="#1a1824"/><rect data-r="sky${i}" width="13" height="51" rx="6"/>${txt(34, 33, 22, '', `data-r="city${i}" fill="#fff" font-weight="600"`)}${txt(552, 36, 31, '', `data-r="hour${i}" fill="#fff" text-anchor="end" font-weight="600" style="font-variant-numeric:tabular-nums"`)}</g>`).join('')}`
+  const r = refs(svg)
+  return (t, p, lang) => {
+    const move = p ? clamp((p.x - .44) / .48) * 24 - 12 : 9.500 * sin(t * .95), q = Math.round(move * 4) / 4, day = h => ((h % 24) + 24) % 24, base = day(9 + q), x = 420 + move / 12 * 148
+    say(r.time, clock(base)); r.here.setAttribute('fill', sky(base)); r.thumb.setAttribute('cx', x); r.fill.setAttribute('d', `M272 98H${x.toFixed(1)}`); say(r.shift, `${q < 0 ? '−' : '+'}${floor(abs(q))}:${String(abs(q) % 1 * 60).padStart(2, '0')}`)
+    cities.forEach((c, i) => { const h = day(base + c[2]); say(r['city' + i], lang === 'pt' ? c[0] : c[1]); say(r['hour' + i], clock(h)); r['sky' + i].setAttribute('fill', sky(h)) })
+  }
+}
+
+/* Wakedrim, stopwatch and timers: the sun goes around once a minute (faster here) and three timers run at once. */
+function timers(svg) {
+  const C = [164, 210], R = 126, list = [['Macarrão', 'Pasta', 540], ['Chá', 'Tea', 180], ['Estudar', 'Study', 1500]], arc = (x, y, r, f) => { const a = clamp(f, .001, .999) * TAU; return `M${x} ${y - r}A${r} ${r} 0 ${a > PI ? 1 : 0} 1 ${(x + r * sin(a)).toFixed(2)} ${(y - r * cos(a)).toFixed(2)}` }, mmss = s => `${floor(s / 60)}:${String(floor(s % 60)).padStart(2, '0')}`
+  svg.innerHTML = `<rect width="620" height="420" rx="24" fill="#0b0a12"/><circle cx="${C[0]}" cy="${C[1]}" r="${R}" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="10"/><path data-r="ring" fill="none" stroke="#ffa552" stroke-width="10" stroke-linecap="round"/><circle data-r="halo" r="21" fill="#ffa552" opacity=".3"/><circle data-r="sun" r="13" fill="#ffa552"/>${txt(C[0], 216, 50, '', 'data-r="time" fill="#fff" text-anchor="middle" font-weight="600" letter-spacing="-1" style="font-variant-numeric:tabular-nums"')}${txt(C[0], 250, 19, '', 'data-r="lap" fill="#fff" opacity=".65" text-anchor="middle" style="font-variant-numeric:tabular-nums"')}
+    ${list.map((l, i) => `<g transform="translate(330 ${48 + i * 112})"><rect width="268" height="100" rx="20" fill="#1a1824"/><circle cx="52" cy="50" r="30" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="7"/><path data-r="r${i}" fill="none" stroke="#ffa552" stroke-width="7" stroke-linecap="round"/><path d="M46 40v20M58 40v20" stroke="#ffa552" stroke-width="5" stroke-linecap="round"/>${txt(102, 53, 33, '', `data-r="t${i}" fill="#fff" font-weight="600" style="font-variant-numeric:tabular-nums"`)}${txt(102, 78, 18, '', `data-r="n${i}" fill="#fff" opacity=".65"`)}</g>`).join('')}`
+  const r = refs(svg)
+  return (t, p, lang) => {
+    const v = t % 6.500 * 13, f = v % 60 / 60, a = f * TAU, at = { cx: C[0] + R * sin(a), cy: C[1] - R * cos(a) }, lap = floor(v / 24)
+    r.ring.setAttribute('d', arc(C[0], C[1], R, f)); set(r.sun, at); set(r.halo, at); say(r.time, `${mmss(v)}${lang === 'pt' ? ',' : '.'}${String(floor(v * 100) % 100).padStart(2, '0')}`); say(r.lap, `${lang === 'pt' ? 'Volta' : 'Lap'} ${lap + 1}  ${mmss(v - lap * 24)}`)
+    list.forEach((l, i) => { const left = l[2] * .7 - v; r['r' + i].setAttribute('d', arc(52, 50, 30, left / l[2])); say(r['t' + i], mmss(left)); say(r['n' + i], lang === 'pt' ? l[0] : l[1]) })
+  }
+}
+
+/* Vrumbi Clima, radar: the last two hours of rain cross the map. */
+function radar(svg) {
+  const cells = range(9).map(i => [(i * 211) % 560 - 150, 50 + (i * 97) % 270, 40 + i * 37 % 46, i % 3]), colors = [['#2a8fd0', 1], ['#f3c533', .46], ['#e2542f', .25]]
+  svg.innerHTML = `<defs><clipPath id="cr"><rect width="620" height="420" rx="24"/></clipPath><filter id="cf" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter></defs><g clip-path="url(#cr)"><rect width="620" height="420" fill="#16283c"/><path d="M-10 372q90-12 150-44t130-16 120 34 110-44 130-20v148H-10z" fill="#0c1826"/><g fill="none" stroke="#3b556f" stroke-width="3"><path d="M-10 250q120-60 300-50T630 90M290 200q-20-90 30-210M290 200q60 70 170 120M290 200Q160 190 110-10"/></g><g fill="none" stroke="#2c4359" stroke-width="2"><path d="M-10 130q160 30 300 70M290 200q150 20 340 10M200 -10q10 120 90 210"/></g>
+    <g filter="url(#cf)" opacity=".86">${colors.map((c, k) => `<g data-r="c${k}" fill="${c[0]}">${cells.map(() => '<ellipse/>').join('')}</g>`).join('')}</g><circle data-r="pulse" cx="290" cy="200" fill="#ff5b1f"/><circle cx="290" cy="200" r="13" fill="#ff5b1f" stroke="#fff" stroke-width="5"/>
+    <rect x="22" y="336" width="576" height="62" rx="20" fill="#0b1420" fill-opacity=".92"/><circle cx="56" cy="367" r="19" fill="none" stroke="#ff5b1f" stroke-width="2.5"/><path d="M50 358v18M62 358v18" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M96 367h376" stroke="#fff" stroke-opacity=".25" stroke-width="8" stroke-linecap="round"/><path data-r="fill" stroke="#ff5b1f" stroke-width="8" stroke-linecap="round"/><circle data-r="thumb" cy="367" r="12" fill="#ff5b1f"/>${txt(576, 375, 25, '', 'data-r="time" fill="#fff" text-anchor="end" font-weight="700" style="font-variant-numeric:tabular-nums"')}${txt(24, 48, 25, '', 'data-r="say" fill="#fff" font-weight="700"')}</g>`
+  const r = refs(svg), groups = colors.map((_, k) => [...r['c' + k].children])
+  return (t, p, lang) => {
+    const u = p ? clamp((p.x - .15) / .61) : clamp((t % 6.500 - .3) / 5.200), q = floor(u * 12) / 12 + ease(u * 12 % 1) / 12
+    groups.forEach((g, k) => g.forEach((e, i) => { const c = cells[i], size = c[2] * colors[k][1] * (1 + .25 * sin(q * 5 + i)) * (k && c[3] >= 3 - k ? 0 : 1); set(e, { cx: c[0] + q * 330 + k * 5, cy: c[1] + sin(q * 4 + i) * 12 - q * 24, rx: size * 1.350, ry: size }) }))
+    const wet = cells.some((c, i) => hypot((c[0] + q * 330 - 290) / 1.350, c[1] + sin(q * 4 + i) * 12 - q * 24 - 200) < c[2] * 1.050), x = 96 + q * 376, m = 1000 + Math.round(u * 12) * 10
+    r.fill.setAttribute('d', `M96 367H${x.toFixed(1)}`); r.thumb.setAttribute('cx', x); say(r.time, `${floor(m / 60)}:${String(m % 60).padStart(2, '0')}`); say(r.say, lang === 'pt' ? (wet ? 'Chovendo onde você está' : 'Chuva por perto') : wet ? 'Raining where you are' : 'Rain nearby'); const z = t * .8 % 1; set(r.pulse, { r: 13 + z * 34, opacity: .5 * (1 - z) })
+  }
+}
+
 const refs = svg => Object.fromEntries([...svg.querySelectorAll('[data-r]')].map(e => [e.dataset.r, e]))
-export const scenes = { tuxkeys, vrumbi, tuxgrip, wakedrim, urnapad, tuxvolt, 'vrumbi-clima': clima, 'vrumbi-treino': treino, missions, layers, network }
+export const scenes = { tuxkeys: series([[tuxkeys, 5.6], [gamepad, 8], [voice, 5.6]]), vrumbi, tuxgrip, wakedrim: series([[wakedrim, 12], [world, 6.6], [timers, 6.5]]), urnapad, tuxvolt, 'vrumbi-clima': series([[clima, 20], [radar, 6.5]]), 'vrumbi-treino': treino, missions, layers, network }
