@@ -1,8 +1,14 @@
-import { scenes } from './scenes.js?v=4'
+import { scenes } from './scenes.js?v=5'
+import { vrumbi, vrumbiShow } from './vrumbi.js?v=1'
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], root = document.documentElement, cards = $$('.card')
 const keep = (k, v) => { try { localStorage.setItem(k, v) } catch {} }, kept = k => { try { return localStorage.getItem(k) } catch { return null } }
 
 $('#index').append(...cards.map(c => { const li = document.createElement('li'), a = document.createElement('a'), tile = document.createElement('i'); a.href = '#' + c.id; a.style.cssText = c.style.cssText; tile.append(c.querySelector('h2 img').cloneNode()); a.append(tile, c.querySelector('h2').textContent); li.append(a); return li }))
+
+/* The character of Vrumbi is alive: in its icons, and on the road at the end, where it does all its tricks */
+$$('#vrumbi h2 img, .apps a[href="#vrumbi"] img').forEach(i => { i.outerHTML = vrumbi('feliz', { vivo: true, tamanho: 72 }) })
+let rest = null
+const perform = on => { rest?.(); rest = on ? vrumbiShow($('.driver'), { tamanho: 132, intervalo: 2000 }) : null }
 
 /* Language */
 let lang = (new URLSearchParams(location.search).get('lang') || navigator.language).startsWith('pt') ? 'pt' : 'en'
@@ -59,7 +65,7 @@ function tick(now) {
   arts.forEach(a => { if (a.seen) { a.t += dt; draw(a) } })
   if (moving) requestAnimationFrame(tick)
 }
-const play = () => { root.classList.toggle('still', !moving); label(); if (moving) requestAnimationFrame(n => { last = n; tick(n) }) }
+const play = () => { root.classList.toggle('still', !moving); if (moving || !$('.driver').firstChild) perform(true); if (!moving) perform(false); label(); if (moving) requestAnimationFrame(n => { last = n; tick(n) }) }
 $('#motion').onclick = () => { moving = !moving; keep('motion', moving ? 'on' : 'off'); play() }
 
 speak(); paint(); root.classList.add('js'); drawAll(); play(); document.fonts?.ready.then(() => { if (!moving) drawAll() })
