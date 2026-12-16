@@ -9,9 +9,9 @@ import re
 PROJECTS = [
     ("tuxkeys", "TuxKeys", "#c6d4ff #0f1f4d #14275a #ffffff #e08a00",
      "#14275a #f5f7fb #ffcb57 #14275a #ffcb57", ("Open source · Linux", "Código aberto · Linux"),
-     ("A full on-screen keyboard for touch Linux. About 600 layouts, word suggestions in 40 languages with no internet, emoji, clipboard history, a split mode for two thumbs and a game mode (0.27 ms from touch to key). The interface speaks 81 languages.",
-      "Teclado completo na tela para Linux com toque. Cerca de 600 layouts, sugestão de palavras em 40 idiomas sem internet, emojis, área de transferência, modo dividido para os dois polegares e modo jogo (0,27 ms do toque à tecla). A interface fala 81 idiomas."),
-     "Python · GTK 3 · Cairo · Wayland · XKB · uinput · D-Bus · GitHub Actions", "tuxkeys"),
+     ("A full on-screen keyboard for touch Linux. About 600 layouts, word suggestions in 40 languages with no internet, emoji, clipboard history, a touchpad with gestures, offline voice typing and a gamepad on the screen that games see as a real controller (0.24 ms from touch to button). The interface speaks 81 languages.",
+      "Teclado completo na tela para Linux com toque. Cerca de 600 layouts, sugestão de palavras em 40 idiomas sem internet, emojis, área de transferência, touchpad com gestos, ditado por voz sem internet e um joystick na tela que os jogos reconhecem como controle de verdade (0,24 ms do toque ao botão). A interface fala 81 idiomas."),
+     "Python · GTK 3 · Cairo · Wayland · XKB · uinput · libinput · Vosk · D-Bus · GitHub Actions", "tuxkeys"),
     ("vrumbi", "Vrumbi", "#ffb391 #3a1303 #3a1303 #ffffff #f04e12",
      "#7d2707 #fff1e9 #ffa070 #3a1303 #ff7a3d", ("Android and Wear OS", "Android e Wear OS"),
      ("A GPS that keeps going when the internet stops: offline maps of 217 countries, routes calculated on the phone, 3D navigation with voice and lane guidance, truck mode and car diagnostics. Over 280 releases.",
