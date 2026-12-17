@@ -42,9 +42,9 @@ PROJECTS = [
      ("The weather of Vrumbi in an app of its own, just 10 MB: the average of six models, animated rain radar, official warnings, Moon phases and widgets. 18 languages.", "O clima do Vrumbi num aplicativo só dele, de apenas 10 MB: média de seis modelos, radar de chuva animado, avisos oficiais, fases da Lua e widgets. 18 idiomas."),
      "JavaScript · Capacitor · Java · MapLibre GL", "vrumbi-clima"),
     ("vrumbi-treino", "Vrumbi Treino", "#ffbfae #4a120a #7d2114 #ffffff #b23a2a",
-     "#8a2a1d #fff6ea #ffd23f #4a120a #ffd23f", ("Android and Wear OS · in preparation", "Android e Wear OS · em preparação"),
-     ("Workouts with GPS, a running plan and the heart rate of the watch.", "Treinos com GPS, plano de corrida e os batimentos do relógio."),
-     "JavaScript · Capacitor · Kotlin · Wear OS · Health Connect", None),
+     "#8a2a1d #fff6ea #ffd23f #4a120a #ffd23f", ("Android · beta", "Android · beta"),
+     ("The workouts of Vrumbi in an app of their own, just 8 MB: 45 activities with GPS, a running plan, heart rate, goals, health and widgets. 18 languages.", "Os treinos do Vrumbi num aplicativo só deles, de apenas 8 MB: 45 atividades com GPS, plano de corrida, batimentos, metas, saúde e widgets. 18 idiomas."),
+     "JavaScript · Capacitor · Kotlin · Wear OS · Health Connect", "vrumbi-treino"),
 ]
 
 
