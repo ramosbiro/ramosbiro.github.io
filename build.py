@@ -37,6 +37,11 @@ PROJECTS = [
      ("A hardware control center for Linux, with the machine in 3D: its real parts, in the color of their temperature, and what the maker lets change. On a Lenovo Legion Go it draws the device itself, front and back, and controls the power limit (TDP), boost, fans, battery, the controllers (test, calibration and button changes) and the BIOS, by touch or with the controller, also in the game mode of Steam. Any other Linux PC gets its shape and its readings; ASUS machines, modes, fan curves and lights. 18 languages, automatic updates.",
       "Uma central de hardware para Linux, com a máquina em 3D: as peças reais, na cor da temperatura, e o que o fabricante deixa mudar. Num Lenovo Legion Go ele desenha o próprio aparelho, de frente e de costas, e controla o limite de potência (TDP), o reforço, as ventoinhas, a bateria, os controles (teste, calibração e troca de botões) e a BIOS, pelo toque ou pelo controle, também no modo game do Steam. Qualquer outro PC com Linux ganha o formato e as leituras dele; os ASUS, modos, curvas de ventoinha e luzes. 18 idiomas, atualização automática."),
      "Python · GTK · WebKit · WebGL · three.js · GLSL · sysfs · hwmon · D-Bus · InputPlumber · PowerStation · HID · GitHub Actions", "tuxvolt"),
+    ("tuxtiles", "TuxTiles", "#c9f3ea #04292e #04292e #f3fffb #128a7a",
+     "#04292e #f3fffb #2fe3c2 #04292e #2fe3c2", ("Open source · Linux · new", "Código aberto · Linux · novo"),
+     ("Snap layouts for KDE Plasma: drag a window to the top of the screen, a panel with nine layouts comes down, the place under the pointer lights up and the window snaps into it. With the mouse or with a finger, on one monitor or several.",
+      "Divisões de tela para o KDE Plasma: arraste a janela ao topo, desce um painel com nove divisões, o lugar sob o ponteiro acende e a janela encaixa nele. Com o mouse ou com o dedo, em um monitor ou em vários."),
+     "QML · JavaScript · KWin · KDE Plasma 6 · Wayland", "tuxtiles"),
     ("vrumbi-clima", "Vrumbi Clima", "#b9dcf5 #0b2d52 #0b2d52 #ffffff #1f5c97",
      "#1a4d80 #ffffff #ffd25a #0b2d52 #ffd25a", ("Android · beta", "Android · beta"),
      ("The weather of Vrumbi in an app of its own, just 10 MB: the average of six models, animated rain radar, official warnings, Moon phases and widgets. 18 languages.", "O clima do Vrumbi num aplicativo só dele, de apenas 10 MB: média de seis modelos, radar de chuva animado, avisos oficiais, fases da Lua e widgets. 18 idiomas."),
@@ -48,7 +53,7 @@ PROJECTS = [
 ]
 
 
-OPEN = ("tuxkeys", "tuxgrip", "tuxvolt", "urnapad")   # the code itself is public
+OPEN = ("tuxkeys", "tuxgrip", "tuxvolt", "urnapad", "tuxtiles")   # the code itself is public
 
 
 def both(tag, pair, attributes=""):

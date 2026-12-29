@@ -328,5 +328,34 @@ function radar(svg) {
   }
 }
 
+/* TuxTiles: a window goes to the top, the panel of layouts comes down, a place lights up and the window snaps into it. */
+function tuxtiles(svg) {
+  const lay = [[[0, 0, .5, 1], [.5, 0, .5, 1]], [[0, 0, .5, 1], [.5, 0, .5, .5], [.5, .5, .5, .5]], [[0, 0, .5, .5], [.5, 0, .5, .5], [0, .5, .5, .5], [.5, .5, .5, .5]], [[0, 0, 1 / 3, 1], [1 / 3, 0, 1 / 3, 1], [2 / 3, 0, 1 / 3, 1]], [[0, 0, .25, 1], [.25, 0, .5, 1], [.75, 0, .25, 1]]]
+  const D = [20, 20, 580, 360], P = [150, 34, 320, 56], cellAt = (d, c) => { const r = lay[d][c], w = 56, x0 = P[0] + 8 + d * 62, y0 = P[1] + 8; return [x0 + r[0] * w + 1.5, y0 + r[1] * 40 + 1.5, r[2] * w - 3, r[3] * 40 - 3] }
+  const plan = [[1, 0], [2, 3], [4, 1], [0, 1], [3, 2]]
+  let cells = ''; lay.forEach((l, d) => l.forEach((_, c) => { const [x, y, w, h] = cellAt(d, c); cells += `<rect data-c="${d}-${c}" x="${x.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="3"/>` }))
+  svg.innerHTML = box(...D, 16, 'scene') + box(30, 354, 560, 18, 4, 'soft', 'opacity=".18"') + `<rect data-r="ghost" rx="10" class="hl" opacity="0"/><rect data-r="mark" x="250" y="26" width="120" height="5" rx="2.5" class="soft"/><g data-r="panel"><rect x="${P[0]}" y="${P[1]}" width="${P[2]}" height="${P[3]}" rx="10" class="soft" opacity=".95"/><g class="mid">${cells}</g></g><g data-r="win"><rect data-r="wbox" rx="9" class="paper" stroke-width="2" style="stroke:var(--mid)"/><rect data-r="wbar" height="22" rx="9" class="soft"/>${range(4).map(i => `<rect data-line="${i}" height="6" rx="3" class="soft" opacity=".5"/>`).join('')}</g><circle data-r="tip" r="9" class="ac"/>` + txt(310, 410, 19, '', 'data-r="cap" text-anchor="middle" class="ink"')
+  const r = refs(svg), lines = [...svg.querySelectorAll('[data-line]')], all = [...svg.querySelectorAll('[data-c]')]
+  const free = [250, 170, 220, 150]
+  return (t, p, lang) => {
+    const L = 5.2, k = floor(t / L) % plan.length, s = t % L, [d, c] = plan[k], cell = cellAt(d, c)
+    const area = lay[d][c], goal = [D[0] + 10 + area[0] * (D[2] - 20) + 4, D[1] + 10 + area[1] * (D[3] - 36) + 4, area[2] * (D[2] - 20) - 8, area[3] * (D[3] - 36) - 8]
+    const go = ease((s - .3) / 1.1), open = ease((s - 1.1) / .35), aim = ease((s - 1.5) / .6), drop = ease((s - 2.5) / .35), back = ease((s - 4.5) / .5)
+    const tip = [mix(mix(free[0] + free[2] / 2, 310, go), cell[0] + cell[2] / 2, aim), mix(mix(free[1] + 11, 96, go), cell[1] + cell[3] / 2, aim)]
+    const mini = open * (1 - drop), sc = mix(1, .26, mini)
+    let w = [tip[0] - free[2] / 2 * sc, tip[1] - 11 * sc, free[2] * sc, free[3] * sc]
+    if (drop > 0) w = w.map((v, i) => mix(v, goal[i], drop))
+    if (back > 0) w = w.map((v, i) => mix(v, free[i], back))
+    set(r.wbox, { x: w[0], y: w[1], width: w[2], height: w[3] }); set(r.wbar, { x: w[0], y: w[1], width: w[2], height: min(22, w[3]) })
+    lines.forEach((e, i) => set(e, { x: w[0] + 14, y: w[1] + 34 + i * 16, width: max(0, w[2] * [.6, .45, .7, .3][i] - 14), opacity: w[3] > 34 + i * 16 + 8 ? .5 : 0 }))
+    set(r.panel, { transform: `translate(0 ${(-70 * (1 - open * (1 - drop))).toFixed(1)})`, opacity: open * (1 - drop) })
+    set(r.mark, { opacity: (go > 0 && drop < 1 ? .9 : 0) * (1 - open) })
+    const lit = aim > .9 && drop < 1; all.forEach(e => e.setAttribute('class', lit && e.dataset.c === `${d}-${c}` ? 'hl' : ''))
+    set(r.ghost, { x: goal[0], y: goal[1], width: goal[2], height: goal[3], opacity: lit ? .3 : 0 })
+    set(r.tip, { cx: tip[0], cy: tip[1], opacity: .7 * (go > 0 ? 1 : 0) * (1 - drop) })
+    say(r.cap, lang === 'pt' ? 'Arraste ao topo, escolha o lugar, solte' : 'Drag to the top, pick a place, let go')
+  }
+}
+
 const refs = svg => Object.fromEntries([...svg.querySelectorAll('[data-r]')].map(e => [e.dataset.r, e]))
-export const scenes = { tuxkeys: series([[tuxkeys, 5.6], [gamepad, 8], [voice, 5.6]]), vrumbi, tuxgrip, wakedrim: series([[wakedrim, 12], [world, 6.6], [timers, 6.5]]), urnapad, tuxvolt, 'vrumbi-clima': series([[clima, 20], [radar, 6.5]]), 'vrumbi-treino': treino, missions, layers, network }
+export const scenes = { tuxkeys: series([[tuxkeys, 5.6], [gamepad, 8], [voice, 5.6]]), vrumbi, tuxgrip, wakedrim: series([[wakedrim, 12], [world, 6.6], [timers, 6.5]]), urnapad, tuxvolt, 'vrumbi-clima': series([[clima, 20], [radar, 6.5]]), 'vrumbi-treino': treino, tuxtiles, missions, layers, network }
