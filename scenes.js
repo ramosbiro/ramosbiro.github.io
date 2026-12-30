@@ -71,6 +71,26 @@ function tuxgrip(svg) {
   }
 }
 
+/* TuxStyle: each color that is touched spreads over the whole desktop. */
+function tuxstyle(svg) {
+  const looks = [['#0d1512', '#22c55e', '#14532d'], ['#160f24', '#a855f7', '#3b1a63'], ['#fff7ed', '#ea580c', '#fed7aa'], ['#0c1420', '#3daee9', '#164a68'], ['#1f0d16', '#ec4899', '#6b1a42']]
+  const things = [(c, s) => `<path d="M4 18q0-9 9-9h12l8 8h18q9 0 9 9v24q0 9-9 9H13q-9 0-9-9z" fill="${s}" stroke="${c}" stroke-width="3.500"/><path d="M4 28h56" stroke="${c}" stroke-width="3.500"/>`,
+    (c, s) => `<path d="M12 12q0-8 8-8h18l14 14v34q0 8-8 8H20q-8 0-8-8z" fill="${s}" stroke="${c}" stroke-width="3.500"/><path d="M22 28h20M22 38h20M22 48h12" stroke="${c}" stroke-width="3.500" stroke-linecap="round"/>`,
+    (c, s) => `<rect x="4" y="8" width="56" height="48" rx="12" fill="${s}" stroke="${c}" stroke-width="3.500"/><circle cx="44" cy="22" r="5" fill="${c}"/><path d="M8 48l16-18 12 12 6-6 14 13" fill="none" stroke="${c}" stroke-width="3.500" stroke-linejoin="round"/>`,
+    (c, s) => `<rect x="4" y="8" width="56" height="48" rx="12" fill="${s}" stroke="${c}" stroke-width="3.500"/><path d="M16 24l9 8-9 8M32 42h14" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
+    (c, s) => `<circle cx="32" cy="32" r="28" fill="${s}" stroke="${c}" stroke-width="3.500"/><circle cx="32" cy="32" r="8" fill="${c}"/><path d="M14 26a19 19 0 0 1 12-12" fill="none" stroke="${c}" stroke-width="3.500" stroke-linecap="round"/>`,
+    (c, s) => `<path d="M14 22h36l5 30q1 8-8 8H17q-9 0-8-8z" fill="${s}" stroke="${c}" stroke-width="3.500" stroke-linejoin="round"/><path d="M22 28v-10a10 10 0 0 1 20 0v10" fill="none" stroke="${c}" stroke-width="3.500" stroke-linecap="round"/>`]
+  const desk = ([paper, c, s]) => `<rect width="620" height="420" fill="${s}"/><circle cx="520" cy="40" r="250" fill="${c}" opacity=".35"/><rect x="70" y="34" width="480" height="286" rx="20" fill="${paper}" stroke="${c}" stroke-width="3"/><path d="M70 82h480" stroke="${c}" stroke-opacity=".4" stroke-width="2"/><rect x="96" y="53" width="120" height="11" rx="5.500" fill="${c}" opacity=".6"/>${range(3).map(i => `<circle cx="${462 + i * 30}" cy="58" r="9" fill="${i === 2 ? c : 'none'}" stroke="${c}" stroke-width="3"/>`).join('')}${things.map((d, i) => `<g transform="translate(${128 + i % 3 * 150} ${104 + floor(i / 3) * 104})">${d(c, s)}</g>`).join('')}`
+  svg.innerHTML = `<defs><clipPath id="sty"><rect width="620" height="420" rx="24"/></clipPath><clipPath id="stw"><circle data-r="wave" r="0"/></clipPath></defs><g clip-path="url(#sty)"><g data-r="old"></g><g data-r="now" clip-path="url(#stw)"></g><rect x="145" y="344" width="330" height="60" rx="18" fill="#07090b"/>${looks.map((l, i) => `<rect x="${166 + i * 60}" y="355" width="38" height="38" rx="12" fill="${l[1]}"/>`).join('')}<rect data-r="pick" y="350" width="48" height="48" rx="16" fill="none" stroke="#fff" stroke-width="3"/></g>`
+  const r = refs(svg); let a = -1, b = -1
+  return (t, p, lang, still) => {
+    const n = floor(t / 2.600), u = still ? 1 : t / 2.600 % 1, to = n % looks.length, from = (n + looks.length - 1) % looks.length, x = 185 + to * 60
+    if (a !== from) { a = from; r.old.innerHTML = desk(looks[from]) }
+    if (b !== to) { b = to; r.now.innerHTML = desk(looks[to]) }
+    set(r.wave, { cx: x, cy: 374, r: ease(clamp((u - .12) / .45)) * 640 }); set(r.pick, { x: mix(161 + from * 60, 161 + to * 60, ease(clamp(u / .12))) })
+  }
+}
+
 /* Wakedrim: the night ends, the sun comes up and the alarm rings. */
 function wakedrim(svg) {
   const stars = range(34).map(i => [(i * 137) % 600 + 10, (i * 59) % 190 + 14, 1 + i % 3 * .6])
@@ -358,4 +378,4 @@ function tuxtiles(svg) {
 }
 
 const refs = svg => Object.fromEntries([...svg.querySelectorAll('[data-r]')].map(e => [e.dataset.r, e]))
-export const scenes = { tuxkeys: series([[tuxkeys, 5.6], [gamepad, 8], [voice, 5.6]]), vrumbi, tuxgrip, wakedrim: series([[wakedrim, 12], [world, 6.6], [timers, 6.5]]), urnapad, tuxvolt, 'vrumbi-clima': series([[clima, 20], [radar, 6.5]]), 'vrumbi-treino': treino, tuxtiles, missions, layers, network }
+export const scenes = { tuxkeys: series([[tuxkeys, 5.6], [gamepad, 8], [voice, 5.6]]), vrumbi, tuxgrip, wakedrim: series([[wakedrim, 12], [world, 6.6], [timers, 6.5]]), urnapad, tuxvolt, tuxstyle, 'vrumbi-clima': series([[clima, 20], [radar, 6.5]]), 'vrumbi-treino': treino, tuxtiles, missions, layers, network }

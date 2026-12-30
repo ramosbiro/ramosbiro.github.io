@@ -12,6 +12,11 @@ PROJECTS = [
      ("A full on-screen keyboard for touch Linux. About 600 layouts, word suggestions in 40 languages with no internet, emoji, clipboard history, a touchpad with gestures, offline voice typing, logins filled in from the system keyring, and a gamepad on the screen that games see as a real controller (0.24 ms from touch to button). The interface speaks 81 languages.",
       "Teclado completo na tela para Linux com toque. Cerca de 600 layouts, sugestão de palavras em 40 idiomas sem internet, emojis, área de transferência, touchpad com gestos, ditado por voz sem internet, preenchimento de logins pelo cofre de senhas do sistema e um joystick na tela que os jogos reconhecem como controle de verdade (0,24 ms do toque ao botão). A interface fala 81 idiomas."),
      "Python · GTK 3 · Cairo · Wayland · XKB · uinput · libinput · Vosk · D-Bus · GitHub Actions", "tuxkeys"),
+    ("tuxstyle", "TuxStyle", "#e4e8ee #101418 #101418 #ffffff #15803d",
+     "#111418 #f3f6f9 #4ade80 #052e16 #4ade80", ("Open source · Linux · new", "Código aberto · Linux · novo"),
+     ("The whole look of a Linux desktop in one program: 174 icon drawings painted in the colors you choose, windows, start menu, menus and bar, with borders, curves, sizes and places. Each look is a mode with a name, and one button puts everything back. KDE Plasma, GNOME, Cinnamon, MATE, Budgie, Xfce and LXQt, in 18 languages. The program works inside its own page.",
+      "O visual inteiro do Linux num programa só: 174 desenhos de ícone pintados nas cores que você escolher, janelas, menu iniciar, menus e barra, com bordas, curvas, tamanhos e posições. Cada visual é um modo com nome, e um botão volta tudo como era. KDE Plasma, GNOME, Cinnamon, MATE, Budgie, Xfce e LXQt, em 18 idiomas. O programa funciona dentro da própria página dele."),
+     "Python · GTK · WebKit · JavaScript · SVG · CSS · KWin · Aurorae · D-Bus · GSettings · GitHub Actions", "tuxstyle"),
     ("vrumbi", "Vrumbi", "#ffb391 #3a1303 #3a1303 #ffffff #f04e12",
      "#7d2707 #fff1e9 #ffa070 #3a1303 #ff7a3d", ("Android and Wear OS", "Android e Wear OS"),
      ("A GPS that keeps going when the internet stops: offline maps of 217 countries, routes calculated on the phone, 3D navigation with voice and lane guidance, truck mode and car diagnostics. Over 280 releases.",
@@ -53,7 +58,7 @@ PROJECTS = [
 ]
 
 
-OPEN = ("tuxkeys", "tuxgrip", "tuxvolt", "urnapad", "tuxtiles")   # the code itself is public
+OPEN = ("tuxkeys", "tuxstyle", "tuxgrip", "tuxvolt", "urnapad", "tuxtiles")   # the code itself is public
 
 
 def both(tag, pair, attributes=""):
