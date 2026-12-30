@@ -73,21 +73,37 @@ function tuxgrip(svg) {
 
 /* TuxStyle: each color that is touched spreads over the whole desktop. */
 function tuxstyle(svg) {
-  const looks = [['#0d1512', '#22c55e', '#14532d'], ['#160f24', '#a855f7', '#3b1a63'], ['#fff7ed', '#ea580c', '#fed7aa'], ['#0c1420', '#3daee9', '#164a68'], ['#1f0d16', '#ec4899', '#6b1a42']]
-  const things = [(c, s) => `<path d="M4 18q0-9 9-9h12l8 8h18q9 0 9 9v24q0 9-9 9H13q-9 0-9-9z" fill="${s}" stroke="${c}" stroke-width="3.500"/><path d="M4 28h56" stroke="${c}" stroke-width="3.500"/>`,
-    (c, s) => `<path d="M12 12q0-8 8-8h18l14 14v34q0 8-8 8H20q-8 0-8-8z" fill="${s}" stroke="${c}" stroke-width="3.500"/><path d="M22 28h20M22 38h20M22 48h12" stroke="${c}" stroke-width="3.500" stroke-linecap="round"/>`,
-    (c, s) => `<rect x="4" y="8" width="56" height="48" rx="12" fill="${s}" stroke="${c}" stroke-width="3.500"/><circle cx="44" cy="22" r="5" fill="${c}"/><path d="M8 48l16-18 12 12 6-6 14 13" fill="none" stroke="${c}" stroke-width="3.500" stroke-linejoin="round"/>`,
-    (c, s) => `<rect x="4" y="8" width="56" height="48" rx="12" fill="${s}" stroke="${c}" stroke-width="3.500"/><path d="M16 24l9 8-9 8M32 42h14" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
-    (c, s) => `<circle cx="32" cy="32" r="28" fill="${s}" stroke="${c}" stroke-width="3.500"/><circle cx="32" cy="32" r="8" fill="${c}"/><path d="M14 26a19 19 0 0 1 12-12" fill="none" stroke="${c}" stroke-width="3.500" stroke-linecap="round"/>`,
-    (c, s) => `<path d="M14 22h36l5 30q1 8-8 8H17q-9 0-8-8z" fill="${s}" stroke="${c}" stroke-width="3.500" stroke-linejoin="round"/><path d="M22 28v-10a10 10 0 0 1 20 0v10" fill="none" stroke="${c}" stroke-width="3.500" stroke-linecap="round"/>`]
-  const desk = ([paper, c, s]) => `<rect width="620" height="420" fill="${s}"/><circle cx="520" cy="40" r="250" fill="${c}" opacity=".35"/><rect x="70" y="34" width="480" height="286" rx="20" fill="${paper}" stroke="${c}" stroke-width="3"/><path d="M70 82h480" stroke="${c}" stroke-opacity=".4" stroke-width="2"/><rect x="96" y="53" width="120" height="11" rx="5.500" fill="${c}" opacity=".6"/>${range(3).map(i => `<circle cx="${462 + i * 30}" cy="58" r="9" fill="${i === 2 ? c : 'none'}" stroke="${c}" stroke-width="3"/>`).join('')}${things.map((d, i) => `<g transform="translate(${128 + i % 3 * 150} ${104 + floor(i / 3) * 104})">${d(c, s)}</g>`).join('')}`
-  svg.innerHTML = `<defs><clipPath id="sty"><rect width="620" height="420" rx="24"/></clipPath><clipPath id="stw"><circle data-r="wave" r="0"/></clipPath></defs><g clip-path="url(#sty)"><g data-r="old"></g><g data-r="now" clip-path="url(#stw)"></g><rect x="145" y="344" width="330" height="60" rx="18" fill="#07090b"/>${looks.map((l, i) => `<rect x="${166 + i * 60}" y="355" width="38" height="38" rx="12" fill="${l[1]}"/>`).join('')}<rect data-r="pick" y="350" width="48" height="48" rx="16" fill="none" stroke="#fff" stroke-width="3"/></g>`
-  const r = refs(svg); let a = -1, b = -1
+  // wall, two shapes of it, paper, title, border, and the pair of colors of each drawing
+  const one = (c, s) => range(8).map(() => [c, s, 0])
+  const looks = [['#1296f0', '#ffd23f', '#ff6b57', '#ffffff', '#dcefff', '#ffffff', [['#0b6fb0', '#3daee9'], ['#1d4ed8', '#dbeafe'], ['#047857', '#6ee7b7'], ['#0f172a', '#334155', '#4ade80'], ['#be185d', '#f9a8d4'], ['#b45309', '#fcd34d'], ['#b91c1c', '#fca5a5'], ['#6d28d9', '#c4b5fd']]],
+    ['#1a0836', '#c026d3', '#22d3ee', '#170a26', '#2a1047', '#22d3ee', one('#e879f9', '#4a1466')], ['#ff8a1f', '#f4600c', '#ffd9a0', '#fff8f0', '#ea580c', '#ea580c', one('#ea580c', '#fed7aa')],
+    ['#4a0410', '#b80d2a', '#ef233c', '#1a0508', '#ef4444', '#ef4444', one('#ff6b62', '#5c1218')], ['#03363d', '#14b8a6', '#0b7f86', '#04191c', '#0a3338', '#5eead4', one('#5eead4', '#0c4a48')], ['#ffc9de', '#ff9dc2', '#f2588f', '#fff5f9', '#ffd9e7', '#e0508c', one('#e0508c', '#ffd0e1')], ['#0b0a07', '#8a6a05', '#eab308', '#100e08', '#eab308', '#eab308', one('#facc15', '#4d3c06')]]
+  const line = 'stroke-width="3.500" stroke-linejoin="round" stroke-linecap="round"'
+  const things = [(c, s) => `<path d="M4 18q0-9 9-9h12l8 8h18q9 0 9 9v24q0 9-9 9H13q-9 0-9-9z" fill="${s}" stroke="${c}" ${line}/><path d="M4 28h56" stroke="${c}" ${line}/>`,
+    (c, s) => `<path d="M12 12q0-8 8-8h18l14 14v34q0 8-8 8H20q-8 0-8-8z" fill="${s}" stroke="${c}" ${line}/><path d="M22 28h20M22 38h20M22 48h12" stroke="${c}" ${line}/>`,
+    (c, s) => `<rect x="4" y="8" width="56" height="48" rx="12" fill="${s}" stroke="${c}" ${line}/><circle cx="44" cy="22" r="5" fill="${c}"/><path d="M8 48l16-18 12 12 6-6 14 13" fill="none" stroke="${c}" ${line}/>`,
+    (c, s, i) => `<rect x="4" y="8" width="56" height="48" rx="12" fill="${s}" stroke="${c}" ${line}/><path d="M16 24l9 8-9 8M32 42h14" fill="none" stroke="${i || c}" ${line}/>`,
+    (c, s) => `<circle cx="32" cy="32" r="28" fill="${s}" stroke="${c}" ${line}/><circle cx="32" cy="32" r="8" fill="${c}"/><path d="M14 26a19 19 0 0 1 12-12" fill="none" stroke="${c}" ${line}/>`,
+    (c, s) => `<path d="M14 22h36l5 30q1 8-8 8H17q-9 0-8-8z" fill="${s}" stroke="${c}" ${line}/><path d="M22 28v-10a10 10 0 0 1 20 0v10" fill="none" stroke="${c}" ${line}/>`,
+    (c, s) => `<path d="M32 57C8 41 4 30 6 21 9 8 25 6 32 18 39 6 55 8 58 21c2 9-2 20-26 36z" fill="${s}" stroke="${c}" ${line}/>`,
+    (c, s) => `<path d="M18 16h28q12 0 14 22 1 16-9 16-6 0-11-10H24q-5 10-11 10-10 0-9-16 2-22 14-22z" fill="${s}" stroke="${c}" ${line}/><path d="M22 24v12M16 30h12" stroke="${c}" ${line}/><circle cx="44" cy="30" r="4" fill="${c}"/>`]
+  const W = 500, H = 312, X = 60, Y = 26, C = 5, R = 3
+  const back = l => `<rect width="620" height="420" fill="${l[0]}"/><circle cx="540" cy="70" r="210" fill="${l[1]}"/><path d="M0 300q150-90 310-20t310-30v170H0z" fill="${l[2]}"/>`
+  const pane = l => { const own = l[6]; return `<rect x="1.500" y="1.500" width="${W - 3}" height="${H - 3}" rx="20" fill="${l[3]}"/><path d="M1.500 50V21.500q0-20 20-20h${W - 43}q20 0 20 20V50z" fill="${l[4]}"/><rect x="1.500" y="1.500" width="${W - 3}" height="${H - 3}" rx="20" fill="none" stroke="${l[5]}" stroke-width="3"/>${['#febc2e', '#28c840', '#ff5f57'].map((c, i) => `<circle cx="${W - 88 + i * 29}" cy="26" r="9" fill="${l === looks[0] ? c : l[4] === l[5] ? l[3] : own[0][0]}"/>`).join('')}${things.map((d, i) => `<g transform="translate(${34 + i % 4 * 123} ${76 + floor(i / 4) * 116}) scale(1.150)">${d(...own[i])}</g>`).join('')}` }
+  svg.innerHTML = `<defs><clipPath id="sty"><rect width="620" height="420" rx="24"/></clipPath><clipPath id="stw"><circle data-r="wave" r="0"/></clipPath><g id="stp" data-r="pane"></g>${range(C * R).map(i => `<clipPath id="stc${i}"><rect x="${i % C * W / C - .4}" y="${floor(i / C) * H / R - .4}" width="${W / C + .8}" height="${H / R + .8}"/></clipPath>`).join('')}</defs><g clip-path="url(#sty)"><g data-r="old"></g><g data-r="now" clip-path="url(#stw)"></g><g transform="translate(${X} ${Y})" data-r="bits">${range(C * R).map(i => `<g><g clip-path="url(#stc${i})"><use href="#stp"/></g></g>`).join('')}</g><use data-r="whole" href="#stp" x="${X}" y="${Y}"/><rect x="87" y="350" width="446" height="60" rx="18" fill="#07090b"/>${looks.map((l, i) => `<rect x="${108 + i * 61}" y="361" width="38" height="38" rx="12" fill="${['#3daee9', '#d946ef', '#f97316', '#ef4444', '#14b8a6', '#f472b6', '#eab308'][i]}"/>`).join('')}<rect data-r="pick" y="356" width="48" height="48" rx="16" fill="none" stroke="#fff" stroke-width="3"/></g>`
+  const r = refs(svg), bits = [...r.bits.children]; let a = -1, b = -1
   return (t, p, lang, still) => {
-    const n = floor(t / 2.600), u = still ? 1 : t / 2.600 % 1, to = n % looks.length, from = (n + looks.length - 1) % looks.length, x = 185 + to * 60
-    if (a !== from) { a = from; r.old.innerHTML = desk(looks[from]) }
-    if (b !== to) { b = to; r.now.innerHTML = desk(looks[to]) }
-    set(r.wave, { cx: x, cy: 374, r: ease(clamp((u - .12) / .45)) * 640 }); set(r.pick, { x: mix(161 + from * 60, 161 + to * 60, ease(clamp(u / .12))) })
+    t += 1.400  // it starts with the window open
+    const L = 3.200, n = floor(t / L), s = still ? 1.500 : t % L, to = n % looks.length, from = (n + looks.length - 1) % looks.length
+    if (a !== from) { a = from; r.old.innerHTML = back(looks[from]) }
+    if (b !== to) { b = to; r.now.innerHTML = back(looks[to]); r.pane.innerHTML = pane(looks[to]) }
+    set(r.wave, { cx: 127 + to * 61, cy: 380, r: still ? 800 : ease(clamp(s / .7)) * 720 }); set(r.pick, { x: mix(103 + from * 61, 103 + to * 61, still ? 1 : ease(clamp(s / .3))) })
+    const all = still || (s > 1.250 && s < 2.500); r.whole.setAttribute('opacity', all ? 1 : 0); r.bits.setAttribute('opacity', all ? 0 : 1)
+    // the window comes in pieces and breaks in pieces, each look its own way
+    bits.forEach((g, i) => {
+      const c = i % C, w = floor(i / C), order = [c / C, (C - c) / C, w / R, (c + w) / (C + R), abs(c - 2) / 2.500][to % 5], come = ease(clamp((s - .25 - order * .4) / .5)), go = still ? 0 : clamp((s - 2.500 - order * .15) / .55), k = go ? go * go : 1 - come, cx = (c + .5) * W / C, cy = (w + .5) * H / R
+      g.setAttribute('transform', `translate(${(cx + (go ? (c - 2) * 90 * k : 0)).toFixed(1)} ${(cy + (go ? 260 * k : -70 * k)).toFixed(1)}) rotate(${(k * ((i * 47) % 90 - 45)).toFixed(1)}) scale(${(1 - k * (go ? .5 : 1)).toFixed(3)}) translate(${-cx} ${-cy})`); g.setAttribute('opacity', go ? (1 - go * go * go).toFixed(2) : come > 0 ? 1 : 0)
+    })
   }
 }
 
