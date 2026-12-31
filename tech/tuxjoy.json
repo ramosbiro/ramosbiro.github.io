@@ -1,4 +1,4 @@
-{"key":"tuxgrip","chips":["Python 3","hidraw","sysfs","polkit","Mahony filter","Server-Sent Events","JavaScript","SVG","GTK 3","WebKitGTK","GitHub Actions","deb / rpm"],
+{"key":"tuxjoy","chips":["Python 3","hidraw","sysfs","polkit","Mahony filter","Server-Sent Events","JavaScript","SVG","GTK 3","WebKitGTK","GitHub Actions","deb / rpm"],
 "notes":[
 ["The root helper takes only a setting name and a value, never a path: everything else comes from the installed device profile.","O auxiliar de root recebe só o nome e o valor do ajuste, nunca um caminho: o resto vem do perfil instalado do aparelho."],
 ["A JSON profile and an SVG drawing describe each device, and the page builds only the controls that its driver offers.","Um perfil em JSON e um desenho em SVG descrevem cada aparelho, e a página monta só os controles que o driver oferece."],

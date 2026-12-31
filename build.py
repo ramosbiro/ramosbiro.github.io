@@ -29,11 +29,11 @@ PROJECTS = [
      ("A file manager that is the same on every Linux. Tabs, two folders side by side, preview with the space bar, search inside the folders and inside the files, disks and network folders on one screen. Copies run in a line, with pause and undo, and nothing is written over without asking. Its look is adjusted in the program itself, or follows TuxStyle.",
       "Um gerenciador de arquivos igual em todo Linux. Abas, duas pastas lado a lado, prévia com a barra de espaço, busca nas subpastas e dentro dos arquivos, discos e pastas de rede numa tela só. As cópias entram numa fila, com pausa e desfazer, e nada é substituído sem perguntar. O visual se ajusta no próprio programa ou acompanha o TuxStyle."),
      "C++ · Qt 6 · QML · D-Bus · UDisks2 · SMB · SFTP", "tuxfiles"),
-    ("tuxgrip", "TuxGrip", "#f5c9d4 #40152f #40152f #ffffff #d9432b",
+    ("tuxjoy", "TuxJoy", "#f5c9d4 #40152f #40152f #ffffff #d9432b",
      "#40152f #fbf3f0 #ff9270 #40152f #ff9270", ("Open source · Linux · beta", "Código aberto · Linux · beta"),
      ("The controllers of gaming handhelds on Linux: a live test on a drawing of the device, lights, vibration, gyroscope and calibration. It starts with the Legion Go.",
       "Os controles dos portáteis de jogos no Linux: teste ao vivo no desenho do aparelho, luzes, vibração, giroscópio e calibração. Começa pelo Legion Go."),
-     "Python · hidraw · sysfs · polkit · JavaScript · SVG · WebKitGTK", "tuxgrip"),
+     "Python · hidraw · sysfs · polkit · JavaScript · SVG · WebKitGTK", "tuxjoy"),
     ("tuxgrid", "TuxGrid", "#c9f3ea #04292e #04292e #f3fffb #128a7a",
      "#04292e #f3fffb #2fe3c2 #04292e #2fe3c2", ("Open source · Linux · new", "Código aberto · Linux · novo"),
      ("Snap layouts for KDE Plasma: drag a window to the top of the screen, a panel with fourteen layouts comes down, the place under the pointer lights up and the window snaps into it. With the mouse or with a finger, on one monitor or several.",
@@ -66,7 +66,7 @@ PROJECTS = [
 
 
 NO_SITE = ("tuxfiles",)   # for now, only the code
-OPEN = ("tuxfiles", "tuxkeys", "tuxstyle", "tuxgrip", "tuxvolt", "urnapad", "tuxgrid")   # the code itself is public
+OPEN = ("tuxfiles", "tuxkeys", "tuxstyle", "tuxjoy", "tuxvolt", "urnapad", "tuxgrid")   # the code itself is public
 
 
 def both(tag, pair, attributes=""):

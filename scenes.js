@@ -51,8 +51,8 @@ function vrumbi(svg) {
   }
 }
 
-/* TuxGrip: a handheld whose sticks follow the pointer. */
-function tuxgrip(svg) {
+/* TuxJoy: a handheld whose sticks follow the pointer. */
+function tuxjoy(svg) {
   const stick = (x, y, n) => `<circle cx="${x}" cy="${y}" r="31" class="soft"/><circle cx="${x}" cy="${y}" r="31" class="ring" data-r="ring${n}"/><circle data-r="stick${n}" r="19" class="ink"/>`
   const face = [['Y', 545, 112], ['B', 572, 139], ['A', 545, 166], ['X', 518, 139]], dpad = [[75, 233], [102, 260], [75, 287], [48, 260]]
   svg.innerHTML = `<g data-r="body"><path d="M66 40h58v340H88q-58 0-62-74l-4-178q0-88 44-88z" class="shell"/><path d="M554 40h-58v340h36q58 0 62-74l4-178q0-88-44-88z" class="shell"/><rect x="130" y="52" width="360" height="316" rx="16" class="shell"/><rect x="146" y="68" width="328" height="284" rx="8" class="scene"/>
@@ -461,4 +461,4 @@ function filesCopy(svg) {
 }
 
 const refs = svg => Object.fromEntries([...svg.querySelectorAll('[data-r]')].map(e => [e.dataset.r, e]))
-export const scenes = { tuxkeys: series([[tuxkeys, 5.6], [gamepad, 8], [voice, 5.6]]), vrumbi, tuxgrip, wakedrim: series([[wakedrim, 12], [world, 6.6], [timers, 6.5]]), urnapad, tuxvolt, tuxstyle, 'vrumbi-clima': series([[clima, 20], [radar, 6.5]]), 'vrumbi-treino': treino, tuxgrid, tuxfiles: series([[filesFolder, 7], [filesSearch, 6], [filesCopy, 6.4]]), missions, layers, network }
+export const scenes = { tuxkeys: series([[tuxkeys, 5.6], [gamepad, 8], [voice, 5.6]]), vrumbi, tuxjoy, wakedrim: series([[wakedrim, 12], [world, 6.6], [timers, 6.5]]), urnapad, tuxvolt, tuxstyle, 'vrumbi-clima': series([[clima, 20], [radar, 6.5]]), 'vrumbi-treino': treino, tuxgrid, tuxfiles: series([[filesFolder, 7], [filesSearch, 6], [filesCopy, 6.4]]), missions, layers, network }
