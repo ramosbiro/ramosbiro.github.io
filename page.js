@@ -11,20 +11,22 @@ let rest = null
 const perform = on => { rest?.(); rest = on ? vrumbiShow($('.driver'), { tamanho: 132, intervalo: 2000 }) : null }
 
 /* Language */
-let lang = (new URLSearchParams(location.search).get('lang') || navigator.language).startsWith('pt') ? 'pt' : 'en'
+let lang = (new URLSearchParams(location.search).get('lang') || navigator.language).startsWith('pt') ? 'pt' : 'en', tongue = lang, tell = t => t
+const w = (p, e) => lang === 'pt' ? p : tell(e)
 function speak() {
-  const pt = lang === 'pt'; root.lang = pt ? 'pt-BR' : 'en'; document.title = pt ? 'Leandro Ramos, desenvolvedor full stack' : 'Leandro Ramos, full stack developer'
+  const pt = lang === 'pt'; root.lang = pt ? 'pt-BR' : 'en'; document.title = w('Leandro Ramos, desenvolvedor full stack', 'Leandro Ramos, full stack developer')
   $$('[data-pt]').forEach(e => { e.dataset.en ??= e.innerHTML; e.innerHTML = pt ? e.dataset.pt : e.dataset.en })
-  $$('[data-site]').forEach(a => { a.href = a.href.split('?')[0] + '?lang=' + lang })
+  $$('[data-site]').forEach(a => { a.href = a.href.split('?')[0] + '?lang=' + tongue })
   $$('[data-doc]').forEach(a => { a.href = a.href.replace(/TECHNOLOGY|TECNOLOGIA/, pt ? 'TECNOLOGIA' : 'TECHNOLOGY') })
   $$('[data-cv]').forEach(a => { a.href = 'https://github.com/ramosbiro/ramosbiro/raw/main/' + (pt ? 'Curriculo-Leandro-Ramos-FullStack-2026-PT-BR.pdf' : 'Resume-Leandro-Ramos-FullStack-2026-EN-US.pdf') })
-  $('#lang').textContent = pt ? 'EN' : 'PT'; label()
+  const b = $('#lang'); if (b) { b.textContent = pt ? 'EN' : 'PT'; b.ariaLabel = b.title = pt ? 'English' : 'Português' }
+  label()
 }
 function label() {
-  const pt = lang === 'pt', name = (id, text) => { $(id).ariaLabel = $(id).title = text }
-  name('#lang', pt ? 'English' : 'Português'); name('#theme', dark() ? (pt ? 'Tema claro' : 'Light theme') : pt ? 'Tema escuro' : 'Dark theme'); name('#motion', moving ? (pt ? 'Parar os desenhos' : 'Stop the drawings') : pt ? 'Mover os desenhos' : 'Play the drawings')
+  const name = (id, text) => { $(id).ariaLabel = $(id).title = text }
+  name('#theme', dark() ? w('Tema claro', 'Light theme') : w('Tema escuro', 'Dark theme')); name('#motion', moving ? w('Parar os desenhos', 'Stop the drawings') : w('Mover os desenhos', 'Play the drawings'))
 }
-$('#lang').onclick = () => { lang = lang === 'pt' ? 'en' : 'pt'; speak(); drawAll(); history.replaceState(null, '', '?lang=' + lang + location.hash) }
+$('#lang').onclick = () => { lang = tongue = lang === 'pt' ? 'en' : 'pt'; speak(); drawAll(); history.replaceState(null, '', '?lang=' + lang + location.hash) }
 
 /* Theme: the one of the system until the visitor picks one */
 const system = matchMedia('(prefers-color-scheme: dark)'), calm = matchMedia('(prefers-reduced-motion: reduce)')
@@ -53,8 +55,8 @@ arts.forEach(a => watch.observe(a.svg))
 
 $('#copy').onclick = async e => {
   const word = e.currentTarget.querySelector('span'), say = t => { word.textContent = t }
-  try { await navigator.clipboard.writeText('ramosbiro@gmail.com'); say(lang === 'pt' ? 'Copiado' : 'Copied') } catch { say('ramosbiro@gmail.com') }
-  setTimeout(() => say(lang === 'pt' ? word.dataset.pt : word.dataset.en), 2000)
+  try { await navigator.clipboard.writeText('ramosbiro@gmail.com'); say(w('Copiado', 'Copied')) } catch { say('ramosbiro@gmail.com') }
+  setTimeout(() => say(w('Copiar', 'Copy')), 2000)
 }
 
 /* Cards land while the page scrolls, once each */
@@ -69,7 +71,11 @@ function tick(now) {
 const play = () => { root.classList.toggle('still', !moving); if (moving || !$('.driver').firstChild) perform(true); if (!moving) perform(false); label(); if (moving) requestAnimationFrame(n => { last = n; tick(n) }) }
 $('#motion').onclick = () => { moving = !moving; keep('motion', moving ? 'on' : 'off'); play() }
 
-speak(); paint(); root.classList.add('js'); drawAll(); play(); document.fonts?.ready.then(() => { if (!moving) drawAll() })
+speak(); paint()
+/* The other languages, with the flags; without them the button above goes on */
+const texts = new URL('./textos.js?v=1', import.meta.url).href
+import('/idiomas/pagina.js?v=1').then(m => m.page($('#lang'), texts, (k, say) => { lang = k === 'pt' ? 'pt' : 'en'; tongue = k; tell = say; speak(); drawAll() })).catch(() => {})
+root.classList.add('js'); drawAll(); play(); document.fonts?.ready.then(() => { if (!moving) drawAll() })
 
 /* A page left open, or kept by the phone, fetches the new version by itself */
 const version = t => t.match(/page\.js\?v=([0-9a-f]+)/)?.[1], mine = version(document.querySelector('script[type=module]').src)

@@ -18,7 +18,7 @@ export function menu(box, now, pick, has = Object.keys(LANGS)) {
   box.classList.add('lg'); box.innerHTML = '<button type="button" aria-haspopup="true"></button><div popover></div>'
   const [button, list] = box.children, show = () => { button.innerHTML = flag(now) + `<span>${LANGS[now][0]}</span>`; button.ariaLabel = 'Language: ' + LANGS[now][0]; for (const b of list.children) b.dataset.k === now ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current') }
   list.innerHTML = has.map((k, i) => `<button type="button" lang="${k}" data-k="${k}" style="--i:${i}">${flag(k)}${LANGS[k][0]}</button>`).join('')
-  button.onclick = () => { if (list.matches(':popover-open')) return list.hidePopover(); list.showPopover(); const r = button.getBoundingClientRect(), w = list.offsetWidth; list.style.top = r.bottom + 6 + 'px'; list.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.right - w)) + 'px' }
+  button.onclick = () => { if (list.matches(':popover-open')) return list.hidePopover(); list.showPopover(); const r = button.getBoundingClientRect(), w = list.offsetWidth; const h = list.offsetHeight; list.style.top = (r.bottom + 6 + h > innerHeight && r.top > innerHeight - r.bottom ? Math.max(12, r.top - 6 - h) : r.bottom + 6) + 'px'; list.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.right - w)) + 'px' }
   list.onclick = e => { const b = e.target.closest('button'); if (!b) return; now = b.dataset.k; try { localStorage.lang = now } catch { } list.hidePopover(); show(); pick(now) }
   addEventListener('scroll', () => list.matches(':popover-open') && list.hidePopover(), { passive: true }); show()
 }
