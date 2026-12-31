@@ -1,3 +1,4 @@
+import HISTORY from './historico.js?v=1'
 import { vrumbi as character } from './vrumbi.js?v=1'
 // One small living drawing for each project. draw(t, pointer, lang): t in seconds, pointer {x, y} in 0..1 or null.
 // The drawings are simulations: names and numbers in them are made up.
@@ -237,14 +238,28 @@ function treino(svg) {
   }
 }
 
-/* At work, elections: two rounds, each place turning from pending to done. */
-function missions(svg) {
-  const N = 60, order = range(N).map(i => (i * 37 + 11) % N), side = k => range(N).map(i => box(k * 324 + (i % 10) * 29.600, 92 + floor(i / 10) * 33, 24, 27, 7, 'soft', `data-c="${k},${i}"`)).join('')
-  svg.innerHTML = [0, 1].map(k => side(k) + txt(k * 324, 34, 24, '', `data-r="name${k}" font-weight="700"`) + txt(k * 324 + 290, 34, 24, '', `data-r="sum${k}" text-anchor="end" font-weight="700"`) + box(k * 324, 52, 290, 12, 6) + `<rect data-r="bar${k}" x="${k * 324}" y="52" height="12" rx="6" class="hl"/>`).join('')
-  const r = refs(svg), cells = [0, 1].map(k => [...svg.querySelectorAll(`[data-c^="${k},"]`)])
+/* Software updates: a tower for each day of commits of each program, with the real numbers of the repositories; a version jumps out on the day it was released. */
+function updates(svg) {
+  const D = HISTORY.days, R = HISTORY.rows, COL = [29, 4.4], ROW = [-9.6, 8.6], X = 116, Y = 112, at = (c, r) => [X + c * COL[0] + r * ROW[0], Y + c * COL[1] + r * ROW[1]], S = .8
+  const quad = (c, r, h, s = S) => [[c, r], [c + s, r], [c + s, r + s], [c, r + s]].map(([a, b]) => { const [x, y] = at(a, b); return [x, y - h] })
+  const towers = []; R.forEach((row, r) => row.c.forEach((n, c) => { if (n) towers.push({ r, c, h: 9 + 62 * Math.sqrt(n / 40), n, v: row.v.filter(x => x[0] === c).at(-1)?.[1], k: row.k }) })); towers.sort((a, b) => a.r - b.r || a.c - b.c)
+  svg.innerHTML = `${R.map((row, r) => range(D).map(c => `<path d="${line(quad(c, r, 0))}Z" class="soft"/>`).join('')).join('')}<path data-r="scan" class="hl" opacity=".22"/>${towers.map(q => `<g data-t style="--k:${q.k}"><path fill="color-mix(in srgb,var(--k) 62%,#000)"/><path fill="color-mix(in srgb,var(--k) 82%,#000)"/><path fill="var(--k)"/></g>`).join('')}
+    ${txt(500, 30, 30, '', 'data-r="commits" text-anchor="end" font-weight="800" letter-spacing="-.6"')}${txt(500, 54, 18, 'commits', 'text-anchor="end"')}${txt(618, 30, 30, '', 'data-r="versions" text-anchor="end" font-weight="800" letter-spacing="-.6"')}${txt(618, 54, 18, '', 'data-r="word" text-anchor="end"')}${txt(0, 292, 19, '', 'data-r="day" font-weight="700"')}
+    <g data-r="chip"><path data-r="stem" fill="none" stroke-width="2"/><rect data-r="plate" height="36" rx="10" y="-18"/>${txt(0, 7, 20, '', 'data-r="name" font-weight="700" text-anchor="middle" style="fill:#fff"')}</g>`
+  const r = refs(svg), g = [...svg.querySelectorAll('[data-t]')].map(e => [...e.children]), first = new Date(HISTORY.first + 'T12:00'), out = towers.filter(q => q.v).sort((a, b) => a.c - b.c || a.r - b.r), size = towers.map(() => -1)
+  // the days with more releases last longer: each version has its moment
+  const step = range(D).map(c => .3 + out.filter(q => q.c === c).length * .34), start = step.map((_, c) => step.slice(0, c).reduce((a, b) => a + b, .3)), end = start[D - 1] + step[D - 1]
   return (t, p, lang) => {
-    const s = (t + 1) % 12
-    range(2).forEach(k => { const v = ease((s - k * 4.600 - .3) / 4.200) * (1 - ease((s - 11.300) / .6)), n = Math.round(v * N); cells[k].forEach((e, i) => { const o = order[i]; e.setAttribute('class', o < n ? 'hl' : o < n + 4 && v > 0 && v < 1 ? 'mid' : 'soft') }); r['bar' + k].setAttribute('width', max(.01, v * 290)); say(r['sum' + k], `${Math.round(v * 100)}%`); say(r['name' + k], (lang === 'pt' ? ['Planejado', 'Concluído'] : ['Planned', 'Done'])[k]) })
+    const s = (t + 2) % (end + 5), leave = 1 - ease((s - end - 3.8) / 1), day = max(0, start.findLastIndex(v => s >= v)), into = (s - start[day]) / step[day]
+    let sum = 0, done = 0; for (const row of R) { row.c.forEach((n, c) => { if (c < day) sum += n; else if (c === day) sum += Math.round(n * clamp(into * 1.3)) }); done += row.v.filter(v => v[0] < day || v[0] === day && into > .5).length }
+    towers.forEach((q, i) => { const x = clamp((s - start[q.c] - q.r * .03) / .7), h = q.h * (1 - (1 - x) ** 3 * cos(x * 7)) * leave, near = p ? max(0, 1 - hypot(p.x * 620 - at(q.c, q.r)[0], p.y * 300 - at(q.c, q.r)[1]) / 70) * 16 * leave : 0, z = max(0, x > 0 ? h + near : 0); if (abs(z - size[i]) < .05) return; size[i] = z
+      const a = quad(q.c, q.r, 0), b = quad(q.c, q.r, z); g[i][0].parentNode.setAttribute('visibility', z > .3 ? 'visible' : 'hidden'); g[i][0].setAttribute('d', line([a[1], a[2], b[2], b[1]]) + 'Z'); g[i][1].setAttribute('d', line([a[3], a[2], b[2], b[3]]) + 'Z'); g[i][2].setAttribute('d', line(b) + 'Z') })
+    const c = min(D - S, day + clamp(into)); r.scan.setAttribute('d', line([at(c, -.2), at(c + S, -.2), at(c + S, R.length), at(c, R.length)]) + 'Z'); r.scan.setAttribute('visibility', s < end ? 'visible' : 'hidden')
+    say(r.commits, String(sum)); say(r.versions, String(done)); say(r.word, lang === 'pt' ? 'versões' : 'releases'); const d = new Date(first); d.setDate(d.getDate() + day); say(r.day, d.toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' }))
+    // the version of the moment, tied to its tower; at rest, the last ones take turns
+    const today = out.filter(q => q.c === day), q = s < end ? today[min(today.length - 1, floor((s - start[day]) / .34))] : null, w = s < end ? (s - start[day]) % .34 / .34 : 1
+    const last = out.filter(q => q.c === out.at(-1).c), show = q || (s >= end ? last[floor((s - end) / 1.3) % last.length] : null); r.chip.setAttribute('visibility', show && leave > .9 ? 'visible' : 'hidden')
+    if (show) { const [x, y] = at(show.c + S / 2, show.r + S / 2), top = y - show.h, label = `${R[show.r].n} ${show.v}`, wide = label.length * 10.6 + 26, cx = clamp(x, wide / 2 + 2, 618 - wide / 2), cy = max(cx + wide / 2 > 420 ? 82 : 20, top - 46 - 8 * ease(w)); say(r.name, label); r.name.setAttribute('x', cx); r.name.setAttribute('y', cy + 7); set(r.plate, { x: cx - wide / 2, y: cy - 18, width: wide, fill: `color-mix(in srgb,${show.k} 78%,#000)` }); r.stem.setAttribute('d', line([[x, top], [x, cy + 18]])); r.stem.setAttribute('stroke', show.k) }
   }
 }
 
@@ -573,4 +588,4 @@ function site(svg) {
     const v = range(4).map(n => mix(parts[11][n], parts[11][n + 4], clamp(phone * 1.4 - .2))), z = 70 * open * 1.15 + 16; wave.setAttribute('d', line(range(33).map(i => put(v[0] + 10 + (v[2] - 20) * i / 32, v[1] + v[3] * (.5 - .3 * sin(i * .34 + t * 2.4) * sin(i / 32 * PI)), z))))
   }
 }
-export const scenes = { site, tuxkeys: series([[tuxkeys, 5.6], [gamepad, 8], [voice, 5.6]]), vrumbi: series([[route, 12], [vrumbi, 10]]), tuxjoy: series([[joyLights, 15], [tuxjoy, 7]]), wakedrim: series([[wakedrim, 12], [world, 6.6], [timers, 6.5]]), urnapad: series([[globe, 6.5], [urnapad, 19.2]]), tuxvolt, tuxstyle, 'vrumbi-clima': series([[clima, 20], [radar, 6.5]]), 'vrumbi-treino': series([[treino, 14], [week, 8.5]]), tuxgrid: series([[gridBorders, 13.6], [tuxgrid, 10.4]]), tuxfiles: filesVisit, missions, layers, network }
+export const scenes = { site, tuxkeys: series([[tuxkeys, 5.6], [gamepad, 8], [voice, 5.6]]), vrumbi: series([[route, 12], [vrumbi, 10]]), tuxjoy: series([[joyLights, 15], [tuxjoy, 7]]), wakedrim: series([[wakedrim, 12], [world, 6.6], [timers, 6.5]]), urnapad: series([[globe, 6.5], [urnapad, 19.2]]), tuxvolt, tuxstyle, 'vrumbi-clima': series([[clima, 20], [radar, 6.5]]), 'vrumbi-treino': series([[treino, 14], [week, 8.5]]), tuxgrid: series([[gridBorders, 13.6], [tuxgrid, 10.4]]), tuxfiles: filesVisit, updates, layers, network }
