@@ -16,6 +16,7 @@ function speak() {
   const pt = lang === 'pt'; root.lang = pt ? 'pt-BR' : 'en'; document.title = pt ? 'Leandro Ramos, desenvolvedor full stack' : 'Leandro Ramos, full stack developer'
   $$('[data-pt]').forEach(e => { e.dataset.en ??= e.innerHTML; e.innerHTML = pt ? e.dataset.pt : e.dataset.en })
   $$('[data-site]').forEach(a => { a.href = a.href.split('?')[0] + '?lang=' + lang })
+  $$('[data-doc]').forEach(a => { a.href = a.href.replace(/TECHNOLOGY|TECNOLOGIA/, pt ? 'TECNOLOGIA' : 'TECHNOLOGY') })
   $$('[data-cv]').forEach(a => { a.href = 'https://github.com/ramosbiro/ramosbiro/raw/main/' + (pt ? 'Curriculo-Leandro-Ramos-FullStack-2026-PT-BR.pdf' : 'Resume-Leandro-Ramos-FullStack-2026-EN-US.pdf') })
   $('#lang').textContent = pt ? 'EN' : 'PT'; label()
 }

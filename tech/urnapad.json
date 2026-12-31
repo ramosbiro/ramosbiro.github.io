@@ -1,0 +1,48 @@
+{
+  "key": "urnapad",
+  "chips": [
+    "JavaScript",
+    "HTML",
+    "CSS",
+    "Capacitor 8",
+    "Java",
+    "Android",
+    "Python",
+    "IndexedDB",
+    "PDF",
+    "Gradle",
+    "Bash"
+  ],
+  "notes": [
+    [
+      "Countries and languages are data files; a Python generator validates every one and stops the build on any error.",
+      "Países e idiomas são arquivos de dados; um gerador em Python valida todos e interrompe a compilação em caso de erro."
+    ],
+    [
+      "A single engine in plain JavaScript, with no framework, assembles ballots for six voting methods from the country file.",
+      "Um único motor em JavaScript puro, sem framework, monta cédulas de seis formas de votar a partir da ficha do país."
+    ],
+    [
+      "The PDF is written by the app itself: vectors for Western European text, and a page drawn with device fonts for the rest.",
+      "O PDF é escrito pelo próprio app: vetores nos idiomas ocidentais e página desenhada com as fontes do aparelho nos demais."
+    ],
+    [
+      "Native Java plugins handle printing, disk copies and updates with SHA-256; the store channel leaves the updater out.",
+      "Plugins nativos em Java cuidam da impressão, da cópia em disco e da atualização com SHA-256; o canal da loja não a inclui."
+    ]
+  ],
+  "facts": [
+    [
+      "79 countries",
+      "79 países"
+    ],
+    [
+      "73 languages",
+      "73 idiomas"
+    ],
+    [
+      "540 votes modeled",
+      "540 votos modelados"
+    ]
+  ]
+}

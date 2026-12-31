@@ -1,0 +1,7 @@
+{"key":"tuxvolt","chips":["Python 3","GTK 3","WebKitGTK","three.js","WebGL / GLSL","D-Bus","sysfs / hwmon","NVML","polkit","systemd","MangoHud","GitHub Actions"],
+"notes":[
+["Readers take a root folder as input, so tests run against artificial /proc and /sys trees instead of real machines.","Os leitores recebem uma pasta raiz, e os testes rodam sobre árvores artificiais de /proc e /sys em vez de máquinas reais."],
+["A sleeping graphics card is never queried: the kernel power state is read first, and NVML is closed when the card idles.","Uma placa de vídeo adormecida nunca é consultada: antes se lê o estado no kernel, e a NVML é fechada quando ela fica ociosa."],
+["Changes go through D-Bus services or polkit helpers with a closed list of actions, and controls are read back after writing.","As alterações passam por serviços D-Bus ou auxiliares polkit com lista fechada de ações, e os controles são relidos após gravar."],
+["The three.js scene uses its own GLSL shaders and lowers or restores its quality according to the measured frame time.","A cena em three.js usa shaders GLSL próprios e reduz ou recupera a qualidade conforme o tempo medido entre os quadros."]],
+"facts":[["68 automated tests","68 testes automatizados"],["18 languages","18 idiomas"],["5 Linux systems in CI","5 sistemas Linux na CI"]]}

@@ -1,0 +1,7 @@
+{"key":"tuxkeys","chips":["Python 3","GTK 3","Cairo / Pango","Wayland layer-shell","uinput","libxkbcommon","libinput","AT-SPI","Secret Service","Vosk","gamescope","GitHub Actions"],
+"notes":[
+["Keys are typed through a virtual uinput device, so Wayland, X11 and games receive them as ordinary keyboard input.","As teclas são enviadas por um dispositivo virtual uinput; Wayland, X11 e jogos as recebem como entrada comum de teclado."],
+["Key labels come from libxkbcommon and the XKB database of the system, the same source the desktop uses to interpret keys.","Os símbolos das teclas vêm da libxkbcommon e da base XKB do sistema, a mesma fonte que o ambiente usa para interpretá-las."],
+["Logins stay in the system keyring, tied to scheme, host and port; field, address and focus are checked again before typing.","Os logins ficam no cofre do sistema, ligados a esquema, host e porta; campo, endereço e foco são conferidos antes de digitar."],
+["Fingers go to a virtual touchpad with five contacts, so libinput and the desktop recognize the gestures themselves.","Os dedos vão para um touchpad virtual de cinco contatos, e a libinput e o ambiente reconhecem os gestos."]],
+"facts":[["101 automated tests","101 testes automatizados"],["81 interface languages","81 idiomas na interface"],["42 offline word lists","42 listas de palavras offline"]]}

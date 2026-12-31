@@ -1,0 +1,49 @@
+{
+ "key": "vrumbi",
+ "chips": [
+  "JavaScript",
+  "Capacitor",
+  "Java",
+  "Kotlin",
+  "MapLibre GL",
+  "PMTiles",
+  "BRouter",
+  "Three.js / WebGL",
+  "Wear OS",
+  "LiteRT-LM",
+  "Cloudflare Workers",
+  "D1"
+ ],
+ "notes": [
+  [
+   "An own tile protocol reads the downloaded PMTiles package first and uses the network only for what is missing.",
+   "Um protocolo próprio lê primeiro o pacote PMTiles baixado e usa a rede só para o que falta no mapa."
+  ],
+  [
+   "BRouter runs on the device and its result is converted to the OSRM format, so online and offline share one navigation code.",
+   "O BRouter roda no aparelho e o resultado vira o formato do OSRM: a navegação online e a offline usam o mesmo código."
+  ],
+  [
+   "Routes from different engines are measured again by one rule: road type, cost per maneuver and side streets.",
+   "Rotas de motores diferentes são medidas de novo por uma só regra: tipo de via, custo por manobra e ruas de bairro."
+  ],
+  [
+   "Voice commands go through local rules in 18 languages; an optional on-device language model handles only the rest.",
+   "Os comandos de voz passam por regras locais em 18 idiomas; um modelo de linguagem opcional, no aparelho, cuida só do resto."
+  ]
+ ],
+ "facts": [
+  [
+   "217 countries and territories offline",
+   "217 países e territórios offline"
+  ],
+  [
+   "18 languages",
+   "18 idiomas"
+  ],
+  [
+   "408 phrases in the voice test",
+   "408 frases no teste de voz"
+  ]
+ ]
+}

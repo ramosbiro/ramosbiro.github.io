@@ -1,0 +1,49 @@
+{
+ "key": "vrumbi-treino",
+ "chips": [
+  "JavaScript",
+  "Capacitor",
+  "Java",
+  "Kotlin",
+  "Health Connect",
+  "Wear OS",
+  "Health Services",
+  "Bluetooth LE",
+  "MapLibre GL",
+  "WorkManager",
+  "GPX / TCX / FIT",
+  "Vite"
+ ],
+ "notes": [
+  [
+   "A foreground service owns the workout and writes each point to a file; the screen only shows its state.",
+   "Um serviço em primeiro plano é o dono do treino e escreve cada ponto em arquivo; a tela só mostra o estado."
+  ],
+  [
+   "GPS readings with an error above 30 m, or jumps impossible for the activity, are refused before they count as distance.",
+   "Leituras do GPS com erro acima de 30 m, ou saltos impossíveis para a atividade, são recusadas antes de virar distância."
+  ],
+  [
+   "The voice coach runs in the native service, with phrases already translated, so it works with the screen off.",
+   "O treinador por voz roda no serviço nativo, com as frases já traduzidas, e por isso funciona com a tela apagada."
+  ],
+  [
+   "Phone and watch data have an order of preference, so distance is never counted twice.",
+   "Os dados do celular e do relógio têm ordem de preferência, para a distância não contar em dobro."
+  ]
+ ],
+ "facts": [
+  [
+   "45 activities",
+   "45 atividades"
+  ],
+  [
+   "103 of 108 modules shared with Vrumbi",
+   "103 de 108 módulos em comum com o Vrumbi"
+  ],
+  [
+   "8.4 MB APK",
+   "APK de 8,4 MB"
+  ]
+ ]
+}

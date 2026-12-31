@@ -1,0 +1,49 @@
+{
+  "key": "wakedrim",
+  "chips": [
+    "Kotlin Multiplatform",
+    "Compose Multiplatform",
+    "Material 3",
+    "kotlinx-datetime",
+    "kotlinx-serialization",
+    "Coroutines",
+    "AlarmManager",
+    "AppWidget",
+    "Wear OS Data Layer",
+    "Cloudflare Workers",
+    "Python",
+    "Gradle"
+  ],
+  "notes": [
+    [
+      "Rules and screens live in a shared Kotlin module; a single write path saves, reschedules the alarms and redraws the widgets.",
+      "Regras e telas ficam em um módulo Kotlin comum; um único caminho de escrita grava, reagenda os alarmes e redesenha os widgets."
+    ],
+    [
+      "Each alarm has its own exact schedule, and the data sits in device-protected storage, readable before the first unlock.",
+      "Cada alarme tem o próprio agendamento exato, e os dados ficam na área protegida pelo aparelho, legível antes do primeiro desbloqueio."
+    ],
+    [
+      "The phone publishes one state item through the Data Layer; the watch only displays it and asks to snooze or stop.",
+      "O celular publica um único item de estado pela Data Layer; o relógio apenas o mostra e pede para adiar ou parar."
+    ],
+    [
+      "A generator checks keys and placeholders in every language; updates are verified by SHA-256 before installation.",
+      "Um gerador confere chaves e marcadores em todos os idiomas; a atualização é verificada por SHA-256 antes da instalação."
+    ]
+  ],
+  "facts": [
+    [
+      "44 automated tests",
+      "44 testes automatizados"
+    ],
+    [
+      "52 languages",
+      "52 idiomas"
+    ],
+    [
+      "26 synthesized sounds",
+      "26 sons sintetizados"
+    ]
+  ]
+}

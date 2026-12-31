@@ -1,0 +1,49 @@
+{
+ "key": "tuxstyle",
+ "chips": [
+  "Python",
+  "GTK 3",
+  "WebKitGTK",
+  "JavaScript",
+  "WebGL",
+  "GLSL",
+  "QML",
+  "KWin",
+  "D-Bus",
+  "systemd",
+  "polkit",
+  "GitHub Actions"
+ ],
+ "notes": [
+  [
+   "The preview and KWin run the same GLSL code: WebGL compiles it in the page, and Python turns it into a KWin effect.",
+   "A prévia e o KWin executam o mesmo código GLSL: o WebGL o compila na página, e o Python o transforma em efeito do KWin."
+  ],
+  [
+   "One class per family of desktops translates a single checked mode into GSettings, xfconf, D-Bus or settings files.",
+   "Uma classe por família de ambientes traduz um modo único e conferido para GSettings, xfconf, D-Bus ou arquivos."
+  ],
+  [
+   "A QML widget reads the pixels of each icon on the bar and corrects its size by what is really drawn.",
+   "Um widget QML lê os pixels de cada ícone da barra e corrige o tamanho pelo que está realmente desenhado."
+  ],
+  [
+   "The previous state is noted before the first change, even which settings had no value, so that it can be restored.",
+   "O estado anterior é anotado antes da primeira mudança, até os ajustes que não tinham valor, para poder ser restaurado."
+  ]
+ ],
+ "facts": [
+  [
+   "46 automated tests",
+   "46 testes automatizados"
+  ],
+  [
+   "43 window effects",
+   "43 efeitos de janela"
+  ],
+  [
+   "18 languages",
+   "18 idiomas"
+  ]
+ ]
+}

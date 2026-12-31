@@ -1,0 +1,49 @@
+{
+ "key": "vrumbi-clima",
+ "chips": [
+  "JavaScript",
+  "Capacitor",
+  "Java",
+  "WorkManager",
+  "Android widgets",
+  "MapLibre GL",
+  "Open-Meteo",
+  "METAR",
+  "RainViewer",
+  "Cloudflare Workers",
+  "Vite",
+  "R8"
+ ],
+ "notes": [
+  [
+   "The app is another build of the Vrumbi source: the build swaps three modules and Gradle copies 20 native classes.",
+   "O aplicativo é outra compilação do código do Vrumbi: a compilação troca três módulos e o Gradle copia 20 classes nativas."
+  ],
+  [
+   "The temperature is the average of six models, corrected by an airport reading when there is one within 30 km.",
+   "A temperatura é a média de seis modelos, corrigida pela medição de um aeroporto quando há um a até 30 km."
+  ],
+  [
+   "Two radar images are compared to find the direction and speed of the rain and estimate when it arrives.",
+   "Duas imagens do radar são comparadas para achar a direção e a velocidade da chuva e estimar a chegada."
+  ],
+  [
+   "The weather rules exist in JavaScript and Java, and one script runs the same table of cases in both.",
+   "As regras do clima existem em JavaScript e em Java, e um script roda a mesma tabela de casos nas duas."
+  ]
+ ],
+ "facts": [
+  [
+   "6 weather models averaged",
+   "média de 6 modelos de previsão"
+  ],
+  [
+   "31 of 38 modules shared with Vrumbi",
+   "31 de 38 módulos em comum com o Vrumbi"
+  ],
+  [
+   "10.1 MB APK",
+   "APK de 10,1 MB"
+  ]
+ ]
+}

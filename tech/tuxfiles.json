@@ -1,0 +1,49 @@
+{
+ "key": "tuxfiles",
+ "chips": [
+  "C++20",
+  "Qt 6",
+  "QML",
+  "Qt Quick",
+  "CMake",
+  "Qt Test",
+  "D-Bus",
+  "UDisks2",
+  "GVfs",
+  "SMB",
+  "SFTP",
+  "JavaScript"
+ ],
+ "notes": [
+  [
+   "In development: a C++ core library, apart from the QML interface, is tested with real files without opening a window.",
+   "Em desenvolvimento: o núcleo em C++, separado da interface QML, é testado com arquivos reais sem abrir janela."
+  ],
+  [
+   "Each copy is made under a temporary name and renamed at the end, so half a file never has the final name.",
+   "Cada cópia é feita com nome temporário e renomeada no fim, e assim meio arquivo nunca tem o nome final."
+  ],
+  [
+   "Copies try a disk clone first, then copy_file_range in the kernel, and ordinary reading and writing last.",
+   "A cópia tenta primeiro o clone do disco, depois copy_file_range no kernel e, por último, leitura e gravação comuns."
+  ],
+  [
+   "The icons are painted by the JavaScript of TuxStyle, run in the engine of Qt, with no second version in C++.",
+   "Os ícones são pintados pelo JavaScript do TuxStyle, executado no motor do Qt, sem uma segunda versão em C++."
+  ]
+ ],
+ "facts": [
+  [
+   "17 test functions",
+   "17 funções de teste"
+  ],
+  [
+   "3,433 lines of C++",
+   "3.433 linhas de C++"
+  ],
+  [
+   "No release yet",
+   "Ainda sem release"
+  ]
+ ]
+}

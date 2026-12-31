@@ -1,0 +1,7 @@
+{"key":"tuxgrip","chips":["Python 3","hidraw","sysfs","polkit","Mahony filter","Server-Sent Events","JavaScript","SVG","GTK 3","WebKitGTK","GitHub Actions","deb / rpm"],
+"notes":[
+["The root helper takes only a setting name and a value, never a path: everything else comes from the installed device profile.","O auxiliar de root recebe só o nome e o valor do ajuste, nunca um caminho: o resto vem do perfil instalado do aparelho."],
+["A JSON profile and an SVG drawing describe each device, and the page builds only the controls that its driver offers.","Um perfil em JSON e um desenho em SVG descrevem cada aparelho, e a página monta só os controles que o driver oferece."],
+["64-byte hidraw reports are decoded in Python and streamed by Server-Sent Events: buttons at once, sensors at up to 60 Hz.","Relatórios hidraw de 64 bytes são decodificados em Python e enviados por Server-Sent Events: botões na hora, sensores a até 60 Hz."],
+["A Mahony filter joins gyroscope and accelerometer, measuring the sensor drift at rest and refining it at each new pause.","Um filtro de Mahony une giroscópio e acelerômetro, mede o desvio do sensor em repouso e o refina a cada nova pausa."]],
+"facts":[["15 automated tests","15 testes automatizados"],["20 settings in the device profile","20 ajustes no perfil do aparelho"],["0 mandatory Python libraries","0 bibliotecas Python obrigatórias"]]}

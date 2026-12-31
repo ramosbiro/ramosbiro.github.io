@@ -2,6 +2,7 @@
 """Writes index.html. One entry per project; the page itself is in page.html."""
 import hashlib
 import html
+import json
 import pathlib
 import re
 
@@ -10,13 +11,13 @@ import re
 PROJECTS = [
     ("tuxkeys", "TuxKeys", "#c6d4ff #0f1f4d #14275a #ffffff #e08a00",
      "#14275a #f5f7fb #ffcb57 #14275a #ffcb57", ("Open source · Linux", "Código aberto · Linux"),
-     ("A full on-screen keyboard for touch Linux. About 600 layouts, word suggestions in 40 languages with no internet, emoji, clipboard history, a touchpad with gestures, offline voice typing, logins filled in from the system keyring, and a gamepad on the screen that games see as a real controller (0.24 ms from touch to button). The interface speaks 81 languages.",
-      "Teclado completo na tela para Linux com toque. Cerca de 600 layouts, sugestão de palavras em 40 idiomas sem internet, emojis, área de transferência, touchpad com gestos, ditado por voz sem internet, preenchimento de logins pelo cofre de senhas do sistema e um joystick na tela que os jogos reconhecem como controle de verdade (0,24 ms do toque ao botão). A interface fala 81 idiomas."),
+     ("A full on-screen keyboard for touch Linux. About 600 layouts, word suggestions in 42 languages with no internet, emoji, clipboard history, a touchpad with gestures, offline voice typing, logins filled in from the system keyring, and a gamepad on the screen that games see as a real controller (0.24 ms from touch to button). The interface speaks 81 languages.",
+      "Teclado completo na tela para Linux com toque. Cerca de 600 layouts, sugestão de palavras em 42 idiomas sem internet, emojis, área de transferência, touchpad com gestos, ditado por voz sem internet, preenchimento de logins pelo cofre de senhas do sistema e um joystick na tela que os jogos reconhecem como controle de verdade (0,24 ms do toque ao botão). A interface fala 81 idiomas."),
      "Python · GTK 3 · Cairo · Wayland · XKB · uinput · libinput · Vosk · D-Bus · GitHub Actions", "tuxkeys"),
     ("tuxstyle", "TuxStyle", "#24104a #f7f1ff #ffd23f #1a1400 #ffd23f",
      "#24104a #f7f1ff #ffd23f #1a1400 #ffd23f", ("Open source · Linux · new", "Código aberto · Linux · novo"),
-     ("The whole look of a Linux desktop in one program: 174 icon drawings painted in the colors you choose, windows, start menu, menus and bar, with borders, curves, sizes and places. On KDE Plasma windows open and close with 28 effects, from fire to portal. Each look is a mode with a name, and one button puts everything back. KDE Plasma, GNOME, Cinnamon, MATE, Budgie, Xfce and LXQt, in 18 languages. The program works inside its own page.",
-      "O visual inteiro do Linux num programa só: 174 desenhos de ícone pintados nas cores que você escolher, janelas, menu iniciar, menus e barra, com bordas, curvas, tamanhos e posições. No KDE Plasma as janelas abrem e fecham com 28 efeitos, do fogo ao portal. Cada visual é um modo com nome, e um botão volta tudo como era. KDE Plasma, GNOME, Cinnamon, MATE, Budgie, Xfce e LXQt, em 18 idiomas. O programa funciona dentro da própria página dele."),
+     ("The whole look of a Linux desktop in one program: 174 icon drawings painted in the colors you choose, windows, start menu, menus and bar, with borders, curves, sizes and places. On KDE Plasma windows move with 43 effects, from fire to portal. Each look is a mode with a name, and one button puts everything back. KDE Plasma, GNOME, Cinnamon, MATE, Budgie, Xfce and LXQt, in 18 languages. The program works inside its own page.",
+      "O visual inteiro do Linux num programa só: 174 desenhos de ícone pintados nas cores que você escolher, janelas, menu iniciar, menus e barra, com bordas, curvas, tamanhos e posições. No KDE Plasma as janelas têm 43 efeitos, do fogo ao portal. Cada visual é um modo com nome, e um botão volta tudo como era. KDE Plasma, GNOME, Cinnamon, MATE, Budgie, Xfce e LXQt, em 18 idiomas. O programa funciona dentro da própria página dele."),
      "Python · GTK · WebKit · JavaScript · SVG · CSS · KWin · Aurorae · D-Bus · GSettings · GitHub Actions", "tuxstyle"),
     ("tuxvolt", "TuxVolt", "#d9c8ff #170b3a #170b3a #ffffff #c2410c",
      "#170b3a #f3f0fc #ffa02e #170b3a #ffa02e", ("Open source · Linux", "Código aberto · Linux"),
@@ -81,6 +82,15 @@ def project(entry):
     site = f"https://ramosbiro.github.io/{key}/"
     links = "" if key in NO_SITE else f'<a class="go" href="{site}" data-site data-pt="Abrir o site">Open the website</a>'
     links += (f'<a{' class="go"' if key in NO_SITE else ""} href="https://github.com/ramosbiro/{code}" ' + ('data-pt="Código no GitHub">Code on GitHub</a>' if key in OPEN else 'data-pt="Versões no GitHub">Releases on GitHub</a>') if code else "")
+    how = pathlib.Path("tech", key + ".json")   # how it is built: from the technical overview of each repository
+    built = ""
+    if how.exists():
+        how = json.loads(how.read_text(encoding="utf-8"))
+        tech = " · ".join(how["chips"])
+        page = f"https://github.com/ramosbiro/{code}/blob/main/TECHNOLOGY.md"
+        built = (f'<ul class="facts">{"".join(both("li", one) for one in how["facts"])}</ul>'
+                 f'<details class="how"><summary data-pt="Como foi construído">How it is built</summary><ul>{"".join(both("li", one) for one in how["notes"])}</ul>'
+                 f'<p><a href="{page}" data-doc data-pt="Análise técnica completa no GitHub">Full technical overview on GitHub</a></p></details>')
     chips = "".join(f"<li>{html.escape(t)}</li>" for t in tech.split(" · "))
     return f'''<article class="card" id="{key}" style="{colors}"><div class="face">
   <div class="words">
@@ -88,6 +98,7 @@ def project(entry):
     {both("p", status, ' class="status"')}
     {both("p", what, ' class="what"')}
     <h3 data-pt="Feito com">Made with</h3><ul class="tech">{chips}</ul>
+    {built}
     <p class="links">{links}</p>
   </div>
   <svg class="scene-art" data-scene="{key}" viewBox="0 0 620 420" aria-hidden="true"></svg>

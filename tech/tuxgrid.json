@@ -1,0 +1,49 @@
+{
+ "key": "tuxgrid",
+ "chips": [
+  "QML",
+  "JavaScript",
+  "Qt Quick",
+  "KWin",
+  "KDE Plasma 6",
+  "Wayland",
+  "Python",
+  "GTK 3",
+  "WebKitGTK",
+  "C",
+  "systemd",
+  "GitHub Actions"
+ ],
+ "notes": [
+  [
+   "It runs inside KWin as a QML script and reacts to the signals of each window, with no other program running.",
+   "Roda dentro do KWin como script QML e reage aos sinais de cada janela, sem outro programa em execução."
+  ],
+  [
+   "KWin does not tell scripts where a finger is: the point is worked out from the movement of the window itself.",
+   "O KWin não informa aos scripts onde está o dedo: o ponto é calculado pelo movimento da própria janela."
+  ],
+  [
+   "Shared borders use no tree of tiles: the windows that touch the line are found when it is grabbed.",
+   "As bordas juntas não usam árvore de divisões: as janelas que encostam na linha são encontradas quando ela é puxada."
+  ],
+  [
+   "The package has the same SHA-256 on any machine: fixed order and dates, no compression, checked again on release.",
+   "O pacote tem o mesmo SHA-256 em qualquer máquina: ordem e datas fixas, sem compressão, conferido na publicação."
+  ]
+ ],
+ "facts": [
+  [
+   "14 layouts, 42 places",
+   "14 divisões, 42 lugares"
+  ],
+  [
+   "1,096 lines of QML",
+   "1.096 linhas de QML"
+  ],
+  [
+   "18 languages",
+   "18 idiomas"
+  ]
+ ]
+}
