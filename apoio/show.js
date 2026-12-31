@@ -1,126 +1,108 @@
-// The show between the sections. Every visit draws other acts, colors, friends and paths; the scroll is what moves them.
-import { vrumbi } from '../vrumbi.js?v=1'
-
+// Thousands of points that make a heart and, with the scroll, come apart and make the programs. Which ones, how they travel,
+// their colors and where they turn are drawn at each visit. Plain WebGL, no library.
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
-const NAMES = ['tuxkeys', 'tuxstyle', 'tuxvolt', 'tuxfiles', 'tuxgrip', 'tuxgrid', 'vrumbi', 'vrumbi-clima', 'vrumbi-treino', 'wakedrim', 'urnapad']
-const COLORS = ['#ff4a3d', '#ffc53d', '#ff8a3d', '#8b5cf6', '#22b8cf', '#3ecf8e']
-const HEART = 'M100 176C40 136 8 104 8 62C8 32 30 12 56 12C76 12 92 22 100 40C108 22 124 12 144 12C170 12 192 32 192 62C192 104 160 136 100 176Z'
-const TAU = Math.PI * 2
-const between = (a, b) => a + Math.random() * (b - a), whole = (a, b) => Math.floor(between(a, b + 1)), either = (a, b) => Math.random() < .5 ? a : b
-const mix = (a, b, p) => a + (b - a) * p, hold = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = p => p * p * (3 - 2 * p), part = (p, a, b) => hold((p - a) / (b - a))
-function shuffled(list) { const l = [...list]; for (let i = l.length - 1; i > 0; i--) { const j = whole(0, i);[l[i], l[j]] = [l[j], l[i]] } return l }
+const canvas = document.getElementById('sky'), gl = canvas.getContext('webgl', { antialias: false, alpha: true, premultipliedAlpha: true })
+const TAU = Math.PI * 2, between = (a, b) => a + Math.random() * (b - a), hold = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = p => p * p * (3 - 2 * p), mix = (a, b, p) => a + (b - a) * p
+const N = innerWidth < 760 ? 9000 : 17000
+const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255)
+const PALETTES = [['#ff3b30', '#ff8a3d', '#ffc53d'], ['#ff3b30', '#e0356b', '#ff9f45'], ['#ff4a3d', '#ff7a45', '#8b7cff'], ['#f43f3f', '#ffb347', '#2bb8c9']]
 
-const heart = color => `<svg viewBox="0 0 200 184"><path d="${HEART}" fill="${color}"/><path d="M36 50C39 38 47 31 58 30" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".7"/></svg>`
-const penguin = () => document.querySelector('.tux').innerHTML
-const icon = name => `<img src="../icones/${name}.svg" alt="">`
+const VERTEX = `
+attribute vec3 a, b, ca, cb; attribute vec4 r;
+uniform float m, time, ratio, size, dark, burst, fade; uniform vec2 turn, place, scale, mouse; uniform vec4 way; varying vec4 color;
+mat3 rot(float y, float x) { float c = cos(y), s = sin(y), d = cos(x), e = sin(x); return mat3(c, 0., -s, 0., 1., 0., s, 0., c) * mat3(1., 0., 0., 0., d, e, 0., -e, d); }
+void main() {
+  float late = mix(r.x, clamp(dot(mix(a, b, .5).xy, way.zw) * .5 + .5, 0., 1.), .6), k = clamp(m * 1.7 - late * .7, 0., 1.); k = k * k * (3. - 2. * k);
+  float air = sin(k * 3.14159);
+  vec3 p = mix(a, b, k), q = p * 2.1 + r.yzw * 1.7 + time * .12;
+  vec3 flow = vec3(sin(q.y * 2.3) + cos(q.z * 1.7), sin(q.z * 2.1) + cos(q.x * 1.9), sin(q.x * 2.) + cos(q.y * 2.2));
+  p += air * (flow * way.x + normalize(p + r.yzw * .4) * way.y * (.4 + r.x)) + flow * .010;
+  p *= 1. + burst * (.25 + r.x * 1.5); p += flow * burst * .35;
+  p = rot(turn.x, turn.y) * p;
+  float z = 3.4 / (3.4 - p.z); vec2 at = place + p.xy * z * scale;
+  vec2 d = (at - mouse) * vec2(ratio, 1.); float near = exp(-dot(d, d) * 22.); at += normalize(d + .0001) * near * .11 / vec2(ratio, 1.);
+  gl_Position = vec4(at, 0., 1.); gl_PointSize = size * (.55 + r.y * .5 + .5) * z * (1. - air * .25);
+  vec3 c = mix(ca, cb, k); float light = dot(c, vec3(.3, .59, .11));
+  c = dark > .5 ? mix(c, vec3(.36, .60, .76), smoothstep(.34, .04, light) * .62) : mix(c, vec3(.33, .47, .56), smoothstep(.80, 1., light) * .55);
+  color = vec4(c, (.62 + .38 * smoothstep(-1., .8, p.z)) * mix(1., .5, air) * fade);
+}`
+const FRAGMENT = `precision mediump float; varying vec4 color; void main() { float d = length(gl_PointCoord - .5); float a = smoothstep(.5, .32, d) * color.a; gl_FragColor = vec4(color.rgb * a, a); }`
 
-/** Something that stands on its feet: x is its middle, y its ground. */
-function actor(stage, inside, size, cls = '') {
-  const e = document.createElement('div'); e.className = 'actor ' + cls; e.innerHTML = inside; e.style.width = size + 'px'; stage.box.append(e)
-  return { e, size, put(x, y, turn = 0, scale = 1, flip = false, high = size) { e.style.transform = `translate3d(${(x - size / 2).toFixed(1)}px,${(y - high).toFixed(1)}px,0) rotate(${turn.toFixed(1)}deg) scale(${flip ? -scale : scale},${scale})` } }
-}
-/** Hills that are never the same: the ground of the stage, and what is its height at each point. */
-function hills(stage, level, high) {
-  const a = between(1.1, 2.1), b = between(2.6, 4.2), f = between(0, TAU), g = between(0, TAU)
-  const y = x => stage.H * (level + high * (Math.sin(x / stage.W * TAU * a * stage.wide + f) * .65 + Math.sin(x / stage.W * TAU * b * stage.wide + g) * .35))
-  let d = `M-40 ${stage.H + 2}`; for (let x = -40; x <= stage.W + 40; x += 12) d += `L${x} ${y(x).toFixed(1)}`
-  stage.ground.innerHTML = `<path d="${d}L${stage.W + 40} ${stage.H + 2}Z"/>`
-  return { y, turn: x => Math.atan2(y(x + 14) - y(x - 14), 28) * 180 / Math.PI }
-}
-const flat = (stage, level) => { stage.ground.innerHTML = `<path d="M0 ${stage.H * level}H${stage.W}V${stage.H + 2}H0Z"/>`; return stage.H * level }
-
-const ACTS = {
-  // the car leads a line of programs over the hills
-  parade(s) {
-    const land = hills(s, .76, .1), size = s.unit * .72, back = Math.random() < .5, gap = size * 1.16
-    const line = [actor(s, vrumbi(either('rindo', 'sorrisao'), { tamanho: 100 }), size * 1.5), ...shuffled(NAMES).slice(0, whole(5, 8)).map(n => actor(s, icon(n), size))], last = actor(s, penguin(), size * 1.05), long = line.length * gap
-    return (p, speed, t) => [...line, last].forEach((one, i) => {
-      const at = mix(-size * 2, s.W + long + size * 3, p) - (i ? i * gap + size * .35 : 0), x = back ? s.W - at : at
-      one.put(x, land.y(x) + 3 - Math.abs(Math.sin(t * 7 + i * 1.3)) * hold(speed * 1600, 0, 16), land.turn(x) * .8, 1, back, one === line[0] ? size * 1.24 : one === last ? size * 1.24 : size)
-    })
-  },
-  // hearts take the programs, and a penguin, for a flight
-  flight(s) {
-    s.ground.innerHTML = ''
-    const wind = between(-.18, .18), crew = shuffled(NAMES).slice(0, s.W < 700 ? 6 : 9), all = shuffled([...crew.map(icon), penguin()]).map((what, i, l) => {
-      const size = s.unit * between(.62, .95)
-      return { a: actor(s, `<div class="air">${heart(COLORS[i % 6])}<i></i>${what}</div>`, size), x: (i + .5) / l.length + between(-.03, .03), late: between(0, .2), sway: between(8, 22), f: between(0, TAU), size }
-    })
-    return (p, speed, t) => all.forEach(o => { const q = hold((p - o.late) / .74, -.1, 1.1); o.a.put((o.x + wind * (q - .5)) * s.W + Math.sin(t * 1.3 + o.f) * o.sway, mix(s.H + o.size * 2.2, -o.size * .6, q), Math.sin(t * 1.3 + o.f + .8) * 7) })
-  },
-  // the penguin slides, turns in the air and lands on the car, that takes it home
-  slide(s) {
-    const back = Math.random() < .5, turns = whole(1, 3), W = s.W, H = s.H, end = W * .42, floor = H * .86, X = x => back ? W - x : x
-    const slope = x => x < end ? mix(H * .3, H * .78, ease(hold(x / (end * .78)))) - part(x, end * .7, end) ** 2 * H * .13 : floor
-    let d = `M${X(-40)} ${H + 2}`; for (let x = -40; x <= end; x += 8) d += `L${X(x)} ${slope(x).toFixed(1)}`
-    s.ground.innerHTML = `<path d="${d}L${X(end)} ${floor}L${X(W + 40)} ${floor}V${H + 2}Z"/>`
-    const size = s.unit * 1.05, car = actor(s, vrumbi('oba', { tamanho: 100 }), size * 1.5), bird = actor(s, penguin(), size), fans = shuffled(NAMES).slice(0, 4).map((n, i) => ({ a: actor(s, icon(n), size * .6), x: W * (.47 + i * .075) })), sit = W * .84, roof = floor - size * .78, top = H * between(.02, .12)
-    return (p, speed, t) => {
-      const a = part(p, .2, .44), air = part(p, .44, .62), go = part(p, .66, .95) ** 2, away = sit + go * (W * .5 + size), dir = back ? -1 : 1
-      fans.forEach((f, i) => f.a.put(X(f.x), floor + 2 - Math.abs(Math.sin(t * 5 + i)) * 22 * (air > 0 && go < .6 ? 1 : .12), 0, 1))
-      car.put(X(away), floor + 3 + Math.sin(air * Math.PI) * 0, 0, 1, back, size * 1.24)
-      if (air <= 0) { const x = mix(-size, end, a * a * .6 + a * .4); bird.put(X(x), slope(x) + 6, dir * (58 + a * 18), 1, back, size * 1.1) }
-      else if (air < 1) { const x = mix(end, sit, air), y = (1 - air) ** 2 * slope(end - 1) + 2 * air * (1 - air) * (top - H * .3) + air ** 2 * roof; bird.put(X(x), y, dir * (76 + (turns * 360 - 76) * air), 1, back, size * 1.2) }
-      else bird.put(X(away), roof - Math.abs(Math.sin(t * 6)) * 5, dir * -4 * go, 1, back, size * 1.2)
-    }
-  },
-  // the two friends throw the programs to one another
-  juggle(s) {
-    const y = flat(s, .86), size = s.unit, wide = Math.min(s.W * .74, 820), a = (s.W - wide) / 2, b = a + wide, swap = Math.random() < .5, high = between(.62, .74), laps = between(1.5, 2.3)
-    const bird = actor(s, penguin(), size * 1.15), car = actor(s, vrumbi('rindo', { tamanho: 100 }), size * 1.6), all = shuffled(NAMES).slice(0, whole(6, 9)).map((n, i, l) => ({ a: actor(s, icon(n), size * .62), o: i / l.length, r: either(-1, 1) * whole(1, 2) }))
-    return (p, speed, t) => {
-      all.forEach((o, i) => { const q = (p * laps + o.o + t * .05) % 1, there = q < .5, u = there ? q * 2 : q * 2 - 1, x = there ? mix(a, b, u) : mix(b, a, u); o.a.put(x, y - size * .75 - Math.sin(u * Math.PI) * s.H * (there ? high : high * .5), o.r * u * 360) })
-      const beat = Math.sin((p * laps * all.length + t * .05 * all.length) * TAU)
-      bird.put(swap ? b : a, y + 4 - Math.max(0, beat) * 9, beat * 5, 1, swap, size * 1.36); car.put(swap ? a : b, y + 4 - Math.max(0, -beat) * 9, 0, 1, false, size * 1.32)
-    }
-  },
-  // everything turns around the heart
-  orbit(s) {
-    s.ground.innerHTML = ''
-    const size = s.unit, x = s.W / 2, y = s.H / 2, big = actor(s, heart('#ff4a3d'), size * 2.1), lean = either(-1, 1) * between(.12, .34), dir = either(-1, 1), laps = between(.8, 1.4), riders = shuffled(NAMES).map((n, i) => ({ a: actor(s, icon(n), size * .66), ring: i % 2, o: i / 11 * TAU }))
-    return (p, speed, t) => {
-      const open = ease(part(p, .08, .5)) * (1 - ease(part(p, .86, 1)) * .5), beat = 1 + Math.max(0, Math.sin(t * 4.4)) * .07; big.put(x, y, Math.sin(t) * 4, beat, false, size * .97)
-      riders.forEach(o => { const w = o.o + dir * (p * TAU * laps + t * .16) * (o.ring ? 1 : -1), rx = Math.min(s.W * .43, 560) * (o.ring ? 1 : .68) * open, u = Math.cos(w) * rx, v = Math.sin(w) * s.H * (o.ring ? .3 : .2) * open, z = Math.sin(w); o.a.put(x + u, y + v + u * lean * .6 + size * .33, 0, .78 + z * .3); o.a.e.style.zIndex = z > 0 ? 3 : 1 })
-      big.e.style.zIndex = 2
-    }
-  }
-}
-
-/** The end of the show: the programs come from everywhere and draw a heart. */
-function finale(s) {
-  const many = s.W < 700 ? 26 : 36, k = Math.min(s.W * .43, s.H * .4) / 17, size = k * 3.6, list = Array.from({ length: Math.ceil(many / 11) }, () => shuffled(NAMES)).flat(), word = s.root.querySelector('b'), X = s.W / 2, Y = s.H * .47
-  const far = () => { const w = between(0, TAU), r = Math.hypot(s.W, s.H) * between(.38, .72); return [X + Math.cos(w) * r, Y + Math.sin(w) * r, between(-300, 300)] }
-  const steps = Array.from({ length: 721 }, (_, i) => { const w = i / 720 * TAU; return [16 * Math.sin(w) ** 3, -(13 * Math.cos(w) - 5 * Math.cos(2 * w) - 2 * Math.cos(3 * w) - Math.cos(4 * w))] }), run = [0]
-  for (let i = 1; i < 721; i++) run.push(run[i - 1] + Math.hypot(steps[i][0] - steps[i - 1][0], steps[i][1] - steps[i - 1][1]))
-  const all = Array.from({ length: many }, (_, i) => ({ a: actor(s, icon(list[i]), size), to: steps[run.findIndex(v => v >= run[720] * i / many)], from: far(), out: far(), late: between(0, .14) }))
-  return (p, speed, t) => {
-    const beat = 1 + Math.max(0, Math.sin(t * 4.4)) * .045 * part(p, .44, .5)
-    all.forEach(o => { const a = ease(part(p, .1 + o.late, .36 + o.late)), b = part(p, .78, 1) ** 2, x = X + o.to[0] * k * beat, y = Y + o.to[1] * k * beat; o.a.put(mix(mix(o.from[0], x, a), o.out[0], b), mix(mix(o.from[1], y, a), o.out[1], b) + size / 2, o.from[2] * (1 - a) + o.out[2] * b, .7 + a * .3) })
-    const seen = ease(part(p, .42, .54)) * (1 - part(p, .8, .9)); word.style.opacity = seen; word.style.scale = .7 + seen * .3
-  }
-}
-
-const stages = [...document.querySelectorAll('.stage')].map(root => ({ root, box: root.querySelector('.box'), ground: root.querySelector('svg') }))
-let order = [], colors = []
-const draw = () => { order = shuffled(Object.keys(ACTS)); colors = shuffled([0, 1, 2, 3, 4, 5]) }
-const where = s => { const r = s.root.getBoundingClientRect(), last = s.root.classList.contains('last'); return hold(last ? (innerHeight * .55 - r.top) / (r.height - innerHeight * .1) : (innerHeight - r.top) / (innerHeight + r.height)) }
-function build() {
-  stages.forEach((s, i) => {
-    s.box.replaceChildren(); s.W = s.box.clientWidth; s.H = s.box.clientHeight; s.wide = hold(s.W / 900, .5, 1.5); s.unit = hold(s.W * .115, 58, 108)
-    s.ground.setAttribute('viewBox', `0 0 ${s.W} ${s.H}`); s.root.dataset.sky = colors[i]; s.play = s.root.classList.contains('last') ? finale(s) : ACTS[order[i]](s); s.p ??= null
-    s.play(calm ? .5 : where(s), 0, 0)
+// ---- shapes: N points and their colors ----
+const cloud = make => { const at = new Float32Array(N * 3), color = new Float32Array(N * 3); for (let i = 0; i < N; i++) { const [p, c] = make(i / N); at.set(p, i * 3); color.set(c, i * 3) } return { at, color } }
+const blend = (colors, v) => { const x = hold(v) * (colors.length - 1), i = Math.min(colors.length - 2, Math.floor(x)); return colors[i].map((c, k) => mix(c, colors[i + 1][k], x - i)) }
+function heart(colors) {
+  return cloud(() => {
+    const w = Math.random() * TAU, u = Math.random() < .5 ? 1 - Math.random() ** 2 * .12 : Math.sqrt(Math.random()), x = 16 * Math.sin(w) ** 3 / 16.5, y = (13 * Math.cos(w) - 5 * Math.cos(2 * w) - 2 * Math.cos(3 * w) - Math.cos(4 * w) + 2.5) / 16.5
+    return [[x * u, y * u, (Math.random() < .5 ? -1 : 1) * Math.sqrt(Math.max(0, 1 - u * u)) * .42 + between(-.02, .02)], blend(colors, .5 - y * u * .5 + between(-.1, .1))]
   })
 }
-let running = 0
+/** A logo in relief: its own pixels, the lighter ones in front. */
+function logo(name) {
+  return new Promise((done, fail) => {
+    const picture = new Image(); picture.onerror = fail; picture.src = `../icones/${name}.svg`
+    picture.onload = () => {
+      const c = document.createElement('canvas'); c.width = c.height = 200; const x = c.getContext('2d', { willReadFrequently: true }); const wide = picture.naturalWidth || 200, tall = picture.naturalHeight || 200, by = 200 / Math.max(wide, tall); x.drawImage(picture, 100 - wide * by / 2, 100 - tall * by / 2, wide * by, tall * by)
+      const d = x.getImageData(0, 0, 200, 200).data, on = [], seen = []
+      for (let i = 0; i < 40000; i++) if (d[i * 4 + 3] > 140) { on.push(i); const l = (d[i * 4] * .3 + d[i * 4 + 1] * .59 + d[i * 4 + 2] * .11) / 255; if (l > .42) seen.push(i) }
+      done(cloud(() => {
+        const from = seen.length && Math.random() < .5 ? seen : on, i = from[Math.floor(Math.random() * from.length)], c = [d[i * 4] / 255, d[i * 4 + 1] / 255, d[i * 4 + 2] / 255], l = c[0] * .3 + c[1] * .59 + c[2] * .11
+        return [[(i % 200 + Math.random()) / 100 - 1, 1 - (Math.floor(i / 200) + Math.random()) / 100, l * .34 - .17 + between(-.03, .03)], c]
+      }))
+    }
+  })
+}
+
+// ---- the stage ----
+let program, U = {}, scenes = [], pair = -1, ways = [], burst = 0, buffers = {}, running = 0, pointer = [9, 9], aim = [9, 9], eased = null
+const spots = [...document.querySelectorAll('[data-shape]')]
+function ready() {
+  const shader = (type, code) => { const s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s)); return s }
+  program = gl.createProgram(); gl.attachShader(program, shader(gl.VERTEX_SHADER, VERTEX)); gl.attachShader(program, shader(gl.FRAGMENT_SHADER, FRAGMENT)); gl.linkProgram(program); gl.useProgram(program)
+  for (const n of ['m', 'time', 'ratio', 'size', 'dark', 'burst', 'fade', 'turn', 'place', 'scale', 'mouse', 'way']) U[n] = gl.getUniformLocation(program, n)
+  for (const [n, k] of [['a', 3], ['b', 3], ['ca', 3], ['cb', 3], ['r', 4]]) { const at = gl.getAttribLocation(program, n); buffers[n] = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buffers[n]); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, k, gl.FLOAT, false, 0, 0) }
+  gl.bindBuffer(gl.ARRAY_BUFFER, buffers.r); gl.bufferData(gl.ARRAY_BUFFER, Float32Array.from({ length: N * 4 }, (_, i) => i % 4 ? between(-1, 1) : Math.random()), gl.STATIC_DRAW)
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); pair = -1
+}
+const send = (n, data) => { gl.bindBuffer(gl.ARRAY_BUFFER, buffers[n]); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW) }
+function size() { const d = Math.min(devicePixelRatio || 1, 2); canvas.width = canvas.clientWidth * d; canvas.height = canvas.clientHeight * d; gl.viewport(0, 0, canvas.width, canvas.height); canvas.d = d }
+/** While its part of the page is on the screen a shape stays whole; between two of them, it is on the way. */
+function moment() {
+  const H = innerHeight, now = scrollY, spans = spots.map(s => { const part = s.closest('section'), top = part.offsetTop, long = part.offsetHeight; return [top - H * .22, top + Math.max(0, long - H) + H * .18] })
+  let i = 0; while (i < spans.length - 1 && now >= spans[i + 1][0]) i++
+  const next = spans[i + 1], m = next ? hold((now - spans[i][1]) / Math.max(1, next[0] - spans[i][1])) : 0
+  return { i, m, inside: hold((now - spans[i][0]) / (spans[i][1] - spans[i][0])) }
+}
 function frame(ms) {
-  running = 0; let alive = false
-  for (const s of stages) { if (!s.seen) continue; alive = true; const to = where(s), before = s.p ?? to; s.p = before + (to - before) * .14; s.play(s.p, Math.abs(s.p - before), ms / 1000) }
-  if (alive) running = requestAnimationFrame(frame)
+  running = 0; const { i, m, inside } = moment(), t = calm ? 0 : ms / 1000, j = Math.min(i + 1, scenes.length - 1)
+  if (!scenes[i] || !scenes[j]) return
+  if (pair !== i) { pair = i; send('a', scenes[i].at); send('ca', scenes[i].color); send('b', scenes[j].at); send('cb', scenes[j].color) }
+  const see = n => { const r = spots[n].getBoundingClientRect(); return [(r.x + r.width / 2) / innerWidth * 2 - 1, 1 - (r.y + r.height / 2) / canvas.clientHeight * 2, Math.min(r.width, r.height) / 2 * .84] }, A = see(i), B = see(j), k = ease(m)
+  const beat = scenes[i].beats && m < .5 || scenes[j].beats && m >= .5 ? Math.max(0, Math.sin(t * 2.6)) ** 6 * .05 : 0, unit = mix(A[2], B[2], k) * (1 + beat), W = innerWidth, H = canvas.clientHeight
+  eased = eased === null || calm ? m : eased + (m - eased) * (Math.abs(m - eased) > .6 ? 1 : .16); burst *= .955; pointer = pointer.map((v, n) => v + (aim[n] - v) * .16)
+  const w = ways[i] || ways[0], sway = Math.sin(t * .5) * .32 + (inside - .5) * w.spin + (aim[0] < 5 ? pointer[0] * .16 : 0)
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT)
+  gl.uniform1f(U.m, eased); gl.uniform1f(U.time, t); gl.uniform1f(U.ratio, W / H); gl.uniform1f(U.size, hold(unit / 88, 1.7, 3.3) * canvas.d); gl.uniform1f(U.dark, night ? 1 : 0); gl.uniform1f(U.burst, burst); gl.uniform1f(U.fade, 1)
+  gl.uniform2f(U.turn, sway + ease(eased) * w.laps * TAU, Math.sin(t * .37) * .1 + Math.sin(eased * Math.PI) * w.lean); gl.uniform2f(U.place, mix(A[0], B[0], k), mix(A[1], B[1], k)); gl.uniform2f(U.scale, unit / W * 2, unit / H * 2); gl.uniform2f(U.mouse, ...pointer); gl.uniform4f(U.way, w.flow, w.blow, Math.cos(w.side), Math.sin(w.side))
+  gl.drawArrays(gl.POINTS, 0, N)
+  if (!calm && !document.hidden) running = requestAnimationFrame(frame)
 }
-export function again() { draw(); build() }
-draw(); build()
-if (!calm) {
-  const eye = new IntersectionObserver(list => { for (const one of list) { const s = stages.find(x => x.root === one.target); s.seen = one.isIntersecting; if (!s.seen) s.p = null } running ||= requestAnimationFrame(frame) }, { rootMargin: '80px' })
-  stages.forEach(s => eye.observe(s.root))
+const go = () => { running ||= requestAnimationFrame(frame) }
+let night = false
+export const tone = v => { night = v; go() }
+/** names: the programs drawn for this visit, in the order of the page. */
+export async function start(names) {
+  if (!gl) return
+  try {
+    ready(); size(); const colors = PALETTES[Math.floor(Math.random() * PALETTES.length)].map(rgb)
+    const first = heart(colors); first.beats = true; scenes = [first]; ways = spots.map(() => ({ flow: between(.12, .42), blow: between(0, .7), side: Math.random() * TAU, laps: Math.random() < .5 ? -1 : 1, lean: between(-.7, .7), spin: between(.7, 1.3) * (Math.random() < .5 ? -1 : 1) }))
+    const last = heart(colors); last.beats = true
+    burst = calm ? 0 : 1.6; scenes = [first, ...await Promise.all(names.map(logo)), last]; pair = -1; go()
+  } catch (e) { console.warn(e); canvas.remove() }
 }
-let width = innerWidth; addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; build() } })
+export const pulse = (power = .5) => { if (!calm) burst = Math.min(1.4, burst + power) }
+if (gl) {
+  addEventListener('scroll', go, { passive: true }); addEventListener('resize', () => { size(); go() }); document.addEventListener('visibilitychange', go)
+  addEventListener('pointermove', e => { aim = [e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2]; if (pointer[0] > 5) pointer = [...aim] }, { passive: true }); document.addEventListener('pointerleave', () => { aim = pointer = [9, 9] }); addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') aim = pointer = [9, 9] })
+  canvas.addEventListener('webglcontextlost', e => e.preventDefault()); canvas.addEventListener('webglcontextrestored', () => { ready(); size(); go() })
+}

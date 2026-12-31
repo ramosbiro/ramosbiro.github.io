@@ -4,177 +4,141 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Support the projects</title>
-<meta name="description" content="Free programs, made with care by one person. Support them, if you wish.">
+<meta name="description" content="Free programs for Linux and Android, made by one person. Support them, if you wish.">
 <link rel="canonical" href="https://ramosbiro.github.io/apoio/">
 <link rel="icon" href="../icones/lr.svg" type="image/svg+xml">
+<script>try{const t=localStorage.tone;if(t)document.documentElement.style.colorScheme=t}catch{}</script>
 <style>
 @font-face{font-family:Hanken;font-weight:400 800;font-display:swap;src:url(../fonte.woff2) format("woff2")}
-:root{color-scheme:light dark;--bg:light-dark(#dbf0f6,#0a2530);--ink:light-dark(#0c3340,#e6f5f8);--card:light-dark(#fafeff,#12333f);--line:light-dark(#9ccbd8,#2f6170);--heart:#ff4a3d;--tint:light-dark(#d3eef4,#1b4a59);--act:light-dark(#0a6478,#ffd257);--onact:light-dark(#fff,#2b2000);--ray:light-dark(#ffe08c,#174050);--ground:light-dark(#8fd3b0,#2a6b57)}
+:root{color-scheme:light dark;--bg:light-dark(#e4f1f5,#06131a);--ink:light-dark(#0b2a35,#e8f3f6);--card:light-dark(#fbfeff,#0d222c);--line:light-dark(#a9ccd6,#28505f);--act:light-dark(#d5291f,#ff5a4d);--onact:light-dark(#fff,#2b0502);--tint:light-dark(#ffe9e4,#3a1714)}
 *{box-sizing:border-box;margin:0}body{font:400 1.15rem/1.55 Hanken,system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow-x:clip}
-main>section,nav,footer{max-width:76rem;margin-inline:auto}main>section:not(.give),nav,footer{padding-inline:clamp(1.1rem,4vw,3rem)}a{color:inherit;text-underline-offset:.22em}p{text-wrap:pretty}ul,ol{list-style:none;padding:0}
+#sky{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;z-index:-1;pointer-events:none}
+.in,nav,footer{width:min(100% - clamp(2.2rem,8vw,6rem),74rem);margin-inline:auto}a{color:inherit;text-underline-offset:.22em}p{text-wrap:pretty}ul,ol{list-style:none;padding:0}
 :focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:10px}
-nav{display:flex;justify-content:space-between;padding-block:1rem}nav a,nav button{min-height:48px;display:inline-flex;align-items:center;font:700 1rem Hanken,system-ui,sans-serif;color:inherit;background:none;border:0;cursor:pointer;text-decoration:none}
-.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(1.5rem,5vw,4.5rem);align-items:center}
-h1{font-size:clamp(2.7rem,6vw,5rem);line-height:.96;letter-spacing:-.05em;font-weight:800;text-wrap:balance}.top p{margin-top:1.1rem;max-width:34em}
-h2{font-size:clamp(1.7rem,3vw,2.4rem);line-height:1.1;letter-spacing:-.035em;font-weight:800}
-.go{display:inline-flex;align-items:center;gap:.6rem;min-height:58px;padding:0 1.7rem;margin-top:1.6rem;border:0;border-radius:18px;background:var(--act);color:var(--onact);font:800 1.15rem Hanken,system-ui,sans-serif;text-decoration:none;cursor:pointer;transition:transform .2s cubic-bezier(.2,1.6,.4,1)}.go:hover{transform:translateY(-3px)}.go:active{transform:scale(.97)}.go svg{width:24px;fill:currentColor}
-/* the scene: the heart, and the friends beside it */
-.scene{position:relative;width:100%;max-width:560px;aspect-ratio:1;margin:auto;container-type:inline-size}
-.scene>*{position:absolute}.rays{inset:0;width:100%;height:100%;fill:var(--ray)}
-.ground{left:4%;right:4%;bottom:9%;height:7%;border-radius:50%;background:var(--ground)}
-.big{left:21%;top:14%;width:58%;border:0;padding:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}.big svg{display:block;width:100%;overflow:visible}
-.tux{left:2%;bottom:11%;width:36%;transform-origin:50% 100%}.tux svg{display:block;width:100%;overflow:visible}
-.car{right:-1%;bottom:9.500%;width:40%}.car svg{display:block;width:100%!important;height:auto!important}
-.fly{position:fixed;z-index:9;margin:-13px;fill:var(--c);pointer-events:none}
-.sleep{display:none}
-/* the show between the sections: other colors at each visit */
-.stage{--sky:light-dark(#ffe08c,#2a2358);--land:light-dark(#ffb84d,#43378a);position:relative;height:min(76vh,600px);margin-block:clamp(2.5rem,7vw,5.5rem);background:var(--sky);overflow:clip}.stage[data-sky="1"]{--sky:light-dark(#9fe0d2,#0d3f3f);--land:light-dark(#4fb89f,#17605c)}.stage[data-sky="2"]{--sky:light-dark(#ffc4a3,#4b2417);--land:light-dark(#f58f5c,#7b3b22)}.stage[data-sky="3"]{--sky:light-dark(#b5d4ff,#15305f);--land:light-dark(#6ea6f2,#274d91)}.stage[data-sky="4"]{--sky:light-dark(#cdeb9d,#24421b);--land:light-dark(#8fc750,#3d6a2b)}.stage[data-sky="5"]{--sky:light-dark(#dccbff,#371d52);--land:light-dark(#a98bea,#5a3482)}
-.stage .box,.stage>div>svg{position:absolute;inset:0;width:100%;height:100%}.stage>div>svg{fill:var(--land)}.stage>.hold{position:absolute;inset:0}.actor{position:absolute;left:0;top:0;transform-origin:50% 70%;will-change:transform}.actor img,.actor svg{display:block;width:100%!important;height:auto!important;overflow:visible}.air i{display:block;width:3px;height:44px;margin:-3px auto 0;background:var(--ink);opacity:.45}.air>:last-child{width:74%!important;margin:auto}
-.last{height:230vh;overflow:visible;overflow:clip}.last>.hold{position:sticky;inset:auto;top:0;height:100vh;height:100svh;overflow:clip}.last b{position:absolute;left:0;right:0;top:46%;text-align:center;font-size:clamp(2.1rem,7vw,5.2rem);line-height:1;letter-spacing:-.05em;font-weight:800;opacity:0}
+nav{display:flex;justify-content:space-between;padding-block:1rem;position:absolute;left:0;right:0;z-index:2}nav a,nav button{min-height:48px;display:inline-flex;align-items:center;font:700 1rem Hanken,system-ui,sans-serif;color:inherit;background:none;border:0;cursor:pointer;text-decoration:none}
 .tools{display:flex;gap:1.3rem}#mode{width:48px;justify-content:center}#mode svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
-/* the choice */
-.give{width:min(100% - 2.2rem,71rem);background:var(--card);border:1.500px solid var(--line);border-radius:32px;padding:clamp(1.3rem,4vw,3.2rem);scroll-margin-top:1rem}
-.sums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.8rem;margin-top:1.5rem;border:0;padding:0}.sums label{position:relative;display:grid;justify-items:center;align-content:center;gap:.1rem;min-height:104px;padding:.8rem .4rem;border:1.500px solid var(--line);border-radius:20px;text-align:center;line-height:1.2;cursor:pointer;transition:transform .25s cubic-bezier(.2,1.6,.4,1),background .2s,border-color .2s}
-.sums b{font-size:1.45rem;letter-spacing:-.02em}.sums input{position:absolute;opacity:0}.sums label:hover{transform:translateY(-4px)}.sums label:has(:checked){background:var(--tint);border-color:var(--act);box-shadow:inset 0 0 0 1.500px var(--act)}.sums label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:3px}
-.pay{display:grid;grid-template-columns:240px minmax(0,1fr);gap:clamp(1.4rem,4vw,3rem);align-items:center;margin-top:2rem}.pay img{display:block;width:100%;height:auto;border-radius:18px}
+.top{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(1.5rem,5vw,4rem);align-items:center;min-height:100vh;min-height:100svh;padding-block:5.5rem 3rem}.top .spot{aspect-ratio:1}
+h1{font-size:clamp(2.9rem,6.6vw,5.6rem);line-height:.95;letter-spacing:-.05em;font-weight:800;text-wrap:balance}.top p{margin-top:1.2rem;max-width:33em}
+h2{font-size:clamp(1.7rem,3vw,2.5rem);line-height:1.1;letter-spacing:-.035em;font-weight:800}
+.go{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:58px;padding:0 1.8rem;margin-top:1.7rem;border:0;border-radius:16px;background:var(--act);color:var(--onact);font:800 1.12rem Hanken,system-ui,sans-serif;text-decoration:none;cursor:pointer;transition:transform .25s cubic-bezier(.2,.9,.3,1)}.go:hover{transform:translateY(-3px)}.go:active{transform:scale(.98)}.go svg{width:22px;fill:currentColor}
+.give{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:clamp(1.3rem,4vw,3.2rem);scroll-margin-top:4vh}
+.sums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.8rem;margin-top:1.6rem;border:0;padding:0}.sums label{position:relative;display:grid;place-items:center;min-height:76px;padding:.6rem .4rem;border:1px solid var(--line);border-radius:16px;text-align:center;font-weight:800;font-size:1.35rem;letter-spacing:-.02em;cursor:pointer;transition:transform .25s cubic-bezier(.2,.9,.3,1),background .2s,border-color .2s}
+.sums input{position:absolute;opacity:0}.sums label:hover{transform:translateY(-3px)}.sums label:has(:checked){background:var(--tint);border-color:var(--act);box-shadow:inset 0 0 0 1px var(--act)}.sums label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:3px}.sums label:last-child{font-size:1.1rem}
+.pay{display:grid;grid-template-columns:240px minmax(0,1fr);gap:clamp(1.4rem,4vw,3rem);align-items:center;margin-top:2rem}.pay img{display:block;width:100%;height:auto;border-radius:16px}
 .how{display:grid;gap:.7rem;counter-reset:n}.how li{counter-increment:n;display:grid;grid-template-columns:2rem 1fr;gap:.8rem}.how li::before{content:counter(n);display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:var(--tint);font-weight:800;font-size:1rem}
-.said{min-height:1.6em;margin-top:.8rem;font-weight:700}.who{margin-top:.2rem}details{margin-top:.6rem}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline;text-underline-offset:.22em}code{display:block;font-size:.95rem;overflow-wrap:anywhere;user-select:all}
-.kin ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:1.4rem .8rem;margin-top:1.6rem}.kin li a{display:grid;justify-items:center;gap:.5rem;text-align:center;font-weight:600;line-height:1.2;text-decoration:none}.kin i{display:block;transition:transform .3s cubic-bezier(.2,1.7,.4,1)}.kin a:hover i{transform:translateY(-8px) rotate(-5deg)}.kin img{display:block;width:60px;height:60px;object-fit:contain}
-.free{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.5rem,5vw,4rem);margin-top:0}.free p{margin-top:.8rem}footer{padding-block:3.5rem 3rem}
-@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}.scene{order:-1;max-width:380px}.sums{grid-template-columns:repeat(2,minmax(0,1fr))}.sums label:last-of-type{grid-column:1/-1;min-height:72px}.pay{grid-template-columns:minmax(0,1fr)}.pay img{max-width:230px;margin:auto}.pay>div{order:-1}.go{width:100%;justify-content:center}.free{grid-template-columns:minmax(0,1fr)}.kin ul{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(prefers-reduced-motion:reduce){.last{height:100svh}.last b{opacity:1!important}}
-@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}
-.rays g{transform-origin:200px 200px;animation:turn 70s linear infinite}@keyframes turn{to{rotate:360deg}}
-.beat{transform-origin:100px 100px;animation:beat 1.500s cubic-bezier(.3,0,.3,1) infinite}@keyframes beat{0%,38%,100%{scale:1}10%{scale:1.070}20%{scale:.985}29%{scale:1.040}}
-.lid{transform-origin:100px 78px;animation:lid 4.800s infinite}@keyframes lid{0%,94%,100%{scale:1 1}97%{scale:1 .08}}
-.tux{animation:sway 2.400s ease-in-out infinite alternate}@keyframes sway{from{rotate:-3deg}to{rotate:4deg}}
-.pop .big svg{animation:pop .6s cubic-bezier(.2,1.8,.4,1)}@keyframes pop{0%{scale:1}35%{scale:1.160 .9}65%{scale:.95 1.090}100%{scale:1}}.pop .tux{animation:hop .6s cubic-bezier(.3,0,.3,1)}@keyframes hop{0%,100%{translate:0}45%{translate:0 -13%;rotate:6deg}}}
+.said{min-height:1.6em;margin-top:.8rem;font-weight:700}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline;text-underline-offset:.22em}code{display:block;font-size:.95rem;overflow-wrap:anywhere;user-select:all}
+/* each program, made of points, while its part of the page passes */
+.act{height:165vh}.pin{position:sticky;top:0;height:100vh;height:100svh;width:min(100% - clamp(2.2rem,8vw,6rem),74rem);margin-inline:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.5rem,6vw,5rem);align-items:center}.act:nth-of-type(odd) .spot{order:2}.pin .spot{height:min(62vh,100%)}
+.name{font-size:clamp(3rem,7.6vw,6.6rem);line-height:.95;letter-spacing:-.055em}.say p{margin-top:1rem;font-size:clamp(1.15rem,1.7vw,1.5rem);line-height:1.4;max-width:24em}.more{display:inline-flex;min-height:48px;align-items:center;margin-top:.7rem;font-weight:700}
+.end{height:170vh}.end .pin{display:block}.end .pin .spot{position:absolute;inset:14% 0;height:auto}.end h2{position:absolute;left:0;right:0;top:43%;text-align:center;font-size:clamp(2.2rem,7vw,5.6rem);letter-spacing:-.05em;line-height:1}
+.kin{padding-block:12vh 6vh}.kin ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:1.6rem .8rem;margin-top:1.8rem}.kin li a{display:grid;justify-items:center;gap:.55rem;text-align:center;font-weight:600;line-height:1.2;text-decoration:none}.kin img{display:block;width:60px;height:60px;object-fit:contain;transition:transform .3s cubic-bezier(.2,.9,.3,1)}.kin a:hover img{transform:translateY(-6px)}
+.free{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.5rem,5vw,4rem);padding-top:6vh}.free p{margin-top:.8rem}footer{padding-block:4.5rem 3rem}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr);align-content:start;padding-top:4.6rem;gap:1.2rem}.top .spot{order:-1;aspect-ratio:auto;height:min(42svh,92vw)}.sums{grid-template-columns:repeat(2,minmax(0,1fr))}.sums label:last-child{grid-column:1/-1;min-height:62px}.pay{grid-template-columns:minmax(0,1fr)}.pay img{max-width:230px;margin:auto}.pay>div{order:-1}.go{width:100%}.free{grid-template-columns:minmax(0,1fr)}.kin ul{grid-template-columns:repeat(3,minmax(0,1fr))}.pin{grid-template-columns:minmax(0,1fr);align-content:center;gap:2.4rem}.act:nth-of-type(odd) .spot{order:0}.pin .spot{height:min(44svh,84vw)}.say{min-height:13rem}}
+@media(prefers-reduced-motion:reduce){.act{height:100vh}.end{height:100vh}*{transition:none!important}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}@supports(animation-timeline:view()){.act .say{animation:pass both;animation-timeline:view()}@keyframes pass{0%,26%{opacity:0;translate:0 90px}40%,62%{opacity:1;translate:0}76%,100%{opacity:0;translate:0 -90px}}.end h2{animation:come both;animation-timeline:view()}@keyframes come{0%,38%{opacity:0;scale:.86}52%,100%{opacity:1;scale:1}}}}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 </style>
 </head>
 <body>
+<canvas id="sky" aria-hidden="true"></canvas>
 <nav><a href="../">Leandro Ramos</a><span class="tools"><button type="button" id="mode"></button><button type="button" id="lang"></button></span></nav>
 <main>
-<section class="top">
+<section class="top in">
   <div>
-    <h1 data-pt="Que bom ter você aqui">So good to have you here</h1>
+    <h1 data-pt="Apoie o que você usa">Support what you use</h1>
     <p data-pt="Cada programa daqui começou com um problema de verdade: um teclado que faltava na tela, um caminho que se perdia sem sinal, um despertador em que fosse possível confiar.">Every program here began with a real problem: a keyboard missing from the screen, a route lost without signal, an alarm clock one could trust.</p>
-    <p data-pt="Eu os faço sozinho, nas horas livres, com o cuidado de quem também vai usar. São gratuitos, sem anúncios e sem cadastro, porque uma boa ferramenta deve chegar a quem precisa dela.">I make them alone, in my free time, with the care of someone who will use them too. They are free, with no ads and no accounts, because a good tool should reach those who need it.</p>
-    <p data-pt="Se algum deles deixou o seu dia mais leve, você pode ajudar o próximo a nascer.">If one of them made your day lighter, you can help the next one to be born.</p>
-    <a class="go" href="#give"><svg viewBox="0 0 200 184" aria-hidden="true"><path d="M100 176C40 136 8 104 8 62C8 32 30 12 56 12C76 12 92 22 100 40C108 22 124 12 144 12C170 12 192 32 192 62C192 104 160 136 100 176Z"/></svg><span data-pt="Quero ajudar">I want to help</span></a>
+    <p data-pt="Eu os desenvolvo sozinho, nas horas livres. São gratuitos, sem anúncios e sem cadastro, porque uma boa ferramenta deve chegar a quem precisa dela.">I develop them alone, in my free time. They are free, with no ads and no accounts, because a good tool should reach those who need it.</p>
+    <p data-pt="Se algum deles facilitou o seu dia, o seu apoio ajuda a manter todos.">If one of them made your day easier, your support helps to keep them all.</p>
+    <a class="go" href="#give"><svg viewBox="0 0 200 184" aria-hidden="true"><path d="M100 176C40 136 8 104 8 62C8 32 30 12 56 12C76 12 92 22 100 40C108 22 124 12 144 12C170 12 192 32 192 62C192 104 160 136 100 176Z"/></svg><span data-pt="Quero apoiar">I want to support</span></a>
   </div>
-  <div class="scene" id="scene">
-    <svg class="rays" viewBox="0 0 400 400" aria-hidden="true"><g><path d="M200 200L398.0 200.0A198 198 0 0 1 392.9 244.5Z"/><path d="M200 200L371.5 299.0A198 198 0 0 1 344.8 335.0Z"/><path d="M200 200L299.0 371.5A198 198 0 0 1 257.9 389.3Z"/><path d="M200 200L200.0 398.0A198 198 0 0 1 155.5 392.9Z"/><path d="M200 200L101.0 371.5A198 198 0 0 1 65.0 344.8Z"/><path d="M200 200L28.5 299.0A198 198 0 0 1 10.7 257.9Z"/><path d="M200 200L2.0 200.0A198 198 0 0 1 7.1 155.5Z"/><path d="M200 200L28.5 101.0A198 198 0 0 1 55.2 65.0Z"/><path d="M200 200L101.0 28.5A198 198 0 0 1 142.1 10.7Z"/><path d="M200 200L200.0 2.0A198 198 0 0 1 244.5 7.1Z"/><path d="M200 200L299.0 28.5A198 198 0 0 1 335.0 55.2Z"/><path d="M200 200L371.5 101.0A198 198 0 0 1 389.3 142.1Z"/></g></svg>
-    <div class="ground"></div>
-    <button type="button" class="big" id="heart" aria-label="Heart" data-pt-label="Coração"><svg viewBox="0 0 200 184" aria-hidden="true"><g class="beat">
-      <clipPath id="in"><path d="M100 176C40 136 8 104 8 62C8 32 30 12 56 12C76 12 92 22 100 40C108 22 124 12 144 12C170 12 192 32 192 62C192 104 160 136 100 176Z"/></clipPath><path d="M100 176C40 136 8 104 8 62C8 32 30 12 56 12C76 12 92 22 100 40C108 22 124 12 144 12C170 12 192 32 192 62C192 104 160 136 100 176Z" fill="#ffb8ac"/><g clip-path="url(#in)"><rect id="fill" x="0" y="0" width="200" height="190" fill="#ff4a3d" style="transition:transform .9s cubic-bezier(.2,1.2,.3,1)"/></g>
-      <path d="M36 50C39 38 47 31 58 30" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".75"/>
-      <g class="lid"><ellipse cx="74" cy="78" rx="8" ry="11" fill="#3a1010"/><ellipse cx="126" cy="78" rx="8" ry="11" fill="#3a1010"/><circle cx="77" cy="74" r="3" fill="#fff"/><circle cx="129" cy="74" r="3" fill="#fff"/></g>
-      <circle cx="54" cy="98" r="9" fill="#ffd23f" opacity=".55"/><circle cx="146" cy="98" r="9" fill="#ffd23f" opacity=".55"/><path id="mouth" d="M80 98Q100 122 120 98Z" fill="#3a1010" stroke="#3a1010" stroke-width="5" stroke-linejoin="round"/></g></svg></button>
-    <div class="tux"><svg viewBox="11 7 42 50" aria-hidden="true"><path d="M32 9C41 9 46.500 15.500 46.500 25V35C46.500 38 51 43 51 49C51 54.500 45 56 32 56S13 54.500 13 49C13 43 17.500 38 17.500 35V25C17.500 15.500 23 9 32 9Z" fill="#14181d" /><path d="M32 23C34 18.500 43 18.500 43 27C43 31 41 33.500 41 37C41 41 45 44 45 48.500C45 52 40 53 32 53S19 52 19 48.500C19 44 23 41 23 37C23 33.500 21 31 21 27C21 18.500 30 18.500 32 23Z" fill="#ffffff" /><circle cx="27" cy="25.5" r="2.5" fill="#14181d" /><circle cx="37" cy="25.5" r="2.5" fill="#14181d" /><path d="M27.500 30.500C29 28.600 35 28.600 36.500 30.500C35.500 33.500 33.500 34.500 32 34.500S28.500 33.500 27.500 30.500Z" fill="#ffb020" /><path d="M32 41L22.500 36.500A2 2 0 0 0 19.700 38.300V46.200A2 2 0 0 0 22.500 48L32 43.500L41.500 48A2 2 0 0 0 44.300 46.200V38.300A2 2 0 0 0 41.500 36.500Z" fill="#ffc53d" /><circle cx="32" cy="42.2" r="3.6" fill="#e09a00" /></svg></div>
-    <div class="car" id="car"></div>
-  </div>
+  <div class="spot" data-shape="heart"></div>
 </section>
 
-<div class="stage" aria-hidden="true"><div class="hold"><svg preserveAspectRatio="none"></svg><div class="box"></div></div></div>
-
-<section class="give" id="give">
-  <h2 data-pt="Escolha o tamanho do carinho">Choose the size of your kindness</h2>
-  <fieldset class="sums" id="sums" aria-label="Amount">
-    <label><input type="radio" name="v" value="5"><b>R$ 5</b><span data-pt="um café">a coffee</span></label>
-    <label><input type="radio" name="v" value="10" checked><b>R$ 10</b><span data-pt="um café com pão de queijo">a coffee and a cheese bread</span></label>
-    <label><input type="radio" name="v" value="20"><b>R$ 20</b><span data-pt="um lanche caprichado">a good snack</span></label>
-    <label><input type="radio" name="v" value="50"><b>R$ 50</b><span data-pt="um abraço apertado">a big hug</span></label>
-    <label><input type="radio" name="v" value=""><b data-pt="Outro valor">Other amount</b><span data-pt="você escolhe no banco">you choose at the bank</span></label>
+<section class="give in" id="give">
+  <h2 data-pt="Escolha o valor">Choose the amount</h2>
+  <fieldset class="sums" id="sums">
+    <label><input type="radio" name="v" value="5">R$ 5</label><label><input type="radio" name="v" value="10" checked>R$ 10</label><label><input type="radio" name="v" value="20">R$ 20</label><label><input type="radio" name="v" value="50">R$ 50</label><label><input type="radio" name="v" value=""><span data-pt="Outro valor">Other amount</span></label>
   </fieldset>
   <div class="pay">
     <img id="qr" src="pix-10.svg" width="240" height="240" alt="Pix QR code">
     <div>
       <ol class="how">
-        <li data-pt="Toque no botão para copiar o código, ou aponte a câmera do banco para o QR Code.">Press the button to copy the code, or scan the QR code with the app of your bank.</li>
+        <li data-pt="Copie o código no botão abaixo, ou aponte a câmera do banco para o QR Code.">Copy the code with the button below, or scan the QR code with the app of your bank.</li>
         <li data-pt="No aplicativo do banco, abra Pix e escolha Copia e cola.">In the app of the bank, open Pix and choose Copia e cola.</li>
         <li><span data-pt="Confira o nome, <b>Leandro Augusto Ramos de Lima</b>, e confirme.">Check the name, <b>Leandro Augusto Ramos de Lima</b>, and confirm.</span></li>
       </ol>
-      <button type="button" class="go" id="copy"><svg viewBox="0 0 200 184" aria-hidden="true"><path d="M100 176C40 136 8 104 8 62C8 32 30 12 56 12C76 12 92 22 100 40C108 22 124 12 144 12C170 12 192 32 192 62C192 104 160 136 100 176Z"/></svg><span id="copytext"></span></button>
+      <button type="button" class="go" id="copy"></button>
       <p class="said" role="status" id="said"></p>
       <details><summary data-pt="Ver o código Pix">See the Pix code</summary><code id="code"></code></details>
     </div>
   </div>
 </section>
 
-<div class="stage" aria-hidden="true"><div class="hold"><svg preserveAspectRatio="none"></svg><div class="box"></div></div></div>
+<section class="act"><div class="pin"><div class="spot" data-shape="logo"></div><div class="say"><h2 class="name"></h2><p></p><a class="more"></a></div></div></section>
+<section class="act"><div class="pin"><div class="spot" data-shape="logo"></div><div class="say"><h2 class="name"></h2><p></p><a class="more"></a></div></div></section>
+<section class="act"><div class="pin"><div class="spot" data-shape="logo"></div><div class="say"><h2 class="name"></h2><p></p><a class="more"></a></div></div></section>
 
-<section class="kin"><h2 data-pt="Quem você ajuda a crescer">Who you help to grow</h2><ul><li><a href="../tuxkeys/"><i><img src="../icones/tuxkeys.svg" alt="" width="60" height="60"></i>TuxKeys</a></li><li><a href="../tuxstyle/"><i><img src="../icones/tuxstyle.svg" alt="" width="60" height="60"></i>TuxStyle</a></li><li><a href="../tuxvolt/"><i><img src="../icones/tuxvolt.svg" alt="" width="60" height="60"></i>TuxVolt</a></li><li><a href="https://github.com/ramosbiro/tuxfiles"><i><img src="../icones/tuxfiles.svg" alt="" width="60" height="60"></i>TuxFiles</a></li><li><a href="../tuxgrip/"><i><img src="../icones/tuxgrip.svg" alt="" width="60" height="60"></i>TuxGrip</a></li><li><a href="../tuxgrid/"><i><img src="../icones/tuxgrid.svg" alt="" width="60" height="60"></i>TuxGrid</a></li><li><a href="../vrumbi/"><i><img src="../icones/vrumbi.svg" alt="" width="60" height="60"></i>Vrumbi</a></li><li><a href="../vrumbi-clima/"><i><img src="../icones/vrumbi-clima.svg" alt="" width="60" height="60"></i>Vrumbi Clima</a></li><li><a href="../vrumbi-treino/"><i><img src="../icones/vrumbi-treino.svg" alt="" width="60" height="60"></i>Vrumbi Treino</a></li><li><a href="../wakedrim/"><i><img src="../icones/wakedrim.svg" alt="" width="60" height="60"></i>Wakedrim</a></li><li><a href="../urnapad/"><i><img src="../icones/urnapad.svg" alt="" width="60" height="60"></i>Urnapad</a></li></ul></section>
+<section class="kin in"><h2 data-pt="Todos os projetos">All the projects</h2><ul id="kin"></ul></section>
 
-<div class="stage last"><div class="hold"><svg preserveAspectRatio="none"></svg><div class="box"></div><b data-pt="Obrigado!">Thank you!</b></div></div>
+<section class="end"><div class="pin"><div class="spot" data-shape="heart"></div><h2 data-pt="Obrigado">Thank you</h2></div></section>
 
-<section class="free">
-  <div><h2 data-pt="Hoje não dá? Tudo bem">Not today? That is fine</h2><p data-pt="Use à vontade. O apoio é voluntário, e quem não apoia tem exatamente os mesmos recursos.">Use them freely. Support is voluntary, and those who do not support have exactly the same features.</p></div>
-  <div><h2 data-pt="Um recado também vale muito">A word is worth a lot too</h2><p data-pt="Conte que funcionou no seu aparelho, corrija uma tradução ou deixe uma estrela no <a href='https://github.com/ramosbiro?tab=repositories'>GitHub</a>.">Tell that it works on your device, correct a translation or leave a star on <a href="https://github.com/ramosbiro?tab=repositories">GitHub</a>.</p></div>
+<section class="free in">
+  <div><h2 data-pt="O apoio é voluntário">Support is voluntary</h2><p data-pt="Quem não apoia tem exatamente os mesmos recursos. Use à vontade.">Those who do not support have exactly the same features. Use them freely.</p></div>
+  <div><h2 data-pt="Outras formas de ajudar">Other ways to help</h2><p data-pt="Relate como funcionou no seu aparelho, corrija uma tradução ou deixe uma estrela no <a href='https://github.com/ramosbiro?tab=repositories'>GitHub</a>.">Report how it worked on your device, correct a translation or leave a star on <a href="https://github.com/ramosbiro?tab=repositories">GitHub</a>.</p></div>
 </section>
 </main>
-<footer><p data-pt="De coração, muito obrigado.<br><b>Leandro Ramos</b>">From the heart, thank you.<br><b>Leandro Ramos</b></p><button type="button" class="go" id="again" data-pt="Ver outra animação">See another animation</button></footer>
+<footer><b>Leandro Ramos</b></footer>
 <script type="module">
-import { vrumbi, vrumbiShow } from '../vrumbi.js?v=1'
-import { again } from './show.js?v=1'
+import { start, pulse, tone } from './show.js?v=2'
 const codes = {"": "00020126580014br.gov.bcb.pix013664fbd499-7d91-45e9-82cf-2f880d9acab65204000053039865802BR5925LEANDRO AUGUSTO R DE LIMA6006BRASIL62070503***63043867", "5": "00020126580014br.gov.bcb.pix013664fbd499-7d91-45e9-82cf-2f880d9acab652040000530398654045.005802BR5925LEANDRO AUGUSTO R DE LIMA6006BRASIL62070503***63045BC8", "10": "00020126580014br.gov.bcb.pix013664fbd499-7d91-45e9-82cf-2f880d9acab6520400005303986540510.005802BR5925LEANDRO AUGUSTO R DE LIMA6006BRASIL62070503***6304EF70", "20": "00020126580014br.gov.bcb.pix013664fbd499-7d91-45e9-82cf-2f880d9acab6520400005303986540520.005802BR5925LEANDRO AUGUSTO R DE LIMA6006BRASIL62070503***630466A5", "50": "00020126580014br.gov.bcb.pix013664fbd499-7d91-45e9-82cf-2f880d9acab6520400005303986540550.005802BR5925LEANDRO AUGUSTO R DE LIMA6006BRASIL62070503***63041D9D"}
-const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-motion: reduce)').matches
-let pt = (new URLSearchParams(location.search).get('lang') || navigator.language).startsWith('pt'), sum = '10', rest = null, later = 0
-const words = { copy: ['Copy the Pix code', 'Copiar o código Pix'], done: ['Copied! Now paste it in the app of your bank. Thank you!', 'Copiado! Agora é só colar no aplicativo do banco. Obrigado!'], pick: ['The code is selected: copy it.', 'O código está selecionado: copie.'] }
-const say = k => words[k][+pt]
-const face = { 5: 'feliz', 10: 'sorrisao', 20: 'beijo', 50: 'chegou', '': 'piscadinha' }, level = { 5: 95, 10: 62, 20: 30, 50: 0, '': 45 }
-const mouth = { 5: 'M82 100Q100 114 118 100Z', 10: 'M80 98Q100 122 120 98Z', 20: 'M77 97Q100 134 123 97Z', 50: 'M73 95Q100 148 127 95Z', '': 'M80 98Q100 122 120 98Z' }
-const still = expr => { rest?.(); rest = null; $('#car').innerHTML = vrumbi(expr, { tamanho: 200 }) }
-function alive() { rest?.(); rest = null; calm ? still('sorrisao') : rest = vrumbiShow($('#car'), { tamanho: 200, intervalo: 2200 }) }
-function hearts(many, from) {
-  if (calm) return
-  const box = from.getBoundingClientRect(), x = box.x + box.width / 2, y = box.y + box.height / 2
-  const colors = ['#ff4a3d', '#ffd23f', '#ff8a3d', '#8b5cf6', '#22b8cf', '#3ecf8e']
-  for (let i = 0; i < many; i++) {
-    const h = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), a = Math.random() * Math.PI * 2, far = 140 + Math.random() * 190, size = 14 + Math.random() * 22
-    h.setAttribute('viewBox', '0 0 200 184'); h.setAttribute('class', 'fly'); h.style.cssText = `--c:${colors[i % 6]};width:${size}px;left:${x}px;top:${y}px`; h.innerHTML = '<path d="M100 176C40 136 8 104 8 62C8 32 30 12 56 12C76 12 92 22 100 40C108 22 124 12 144 12C170 12 192 32 192 62C192 104 160 136 100 176Z"/>'
-    document.body.append(h)
-    h.animate([{ transform: 'translate(0,0) scale(.2)', opacity: 1 }, { transform: `translate(${Math.cos(a) * far}px,${Math.sin(a) * far - 60}px) rotate(${Math.random() * 80 - 40}deg) scale(1)`, opacity: 1, offset: .55 }, { transform: `translate(${Math.cos(a) * far * 1.1}px,${Math.sin(a) * far + 120}px) rotate(${Math.random() * 160 - 80}deg) scale(.7)`, opacity: 0 }], { duration: 1500 + Math.random() * 900, easing: 'cubic-bezier(.15,.7,.4,1)' }).onfinish = () => h.remove()
-  }
+const APPS = {
+  tuxstyle: ['TuxStyle', 'O visual inteiro do Linux, num programa só.', 'The whole look of Linux, in one program.'],
+  tuxkeys: ['TuxKeys', 'Um teclado completo na tela do seu Linux.', 'A full keyboard on the screen of your Linux.'],
+  tuxvolt: ['TuxVolt', 'A sua máquina em 3D, com temperatura, energia e ventoinhas.', 'Your machine in 3D, with temperature, power and fans.'],
+  tuxgrid: ['TuxGrid', 'Arraste a janela ao topo e ela encaixa no lugar.', 'Drag a window to the top and it snaps into place.'],
+  tuxgrip: ['TuxGrip', 'Teste e ajuste os controles do seu portátil de jogos.', 'Test and adjust the controllers of your gaming handheld.'],
+  tuxfiles: ['TuxFiles', 'Um gerenciador de arquivos igual em todo Linux. Em desenvolvimento.', 'One file manager for every Linux. In development.'],
+  vrumbi: ['Vrumbi', 'O GPS que continua quando a internet acaba.', 'The GPS that keeps going when the internet stops.'],
+  'vrumbi-clima': ['Vrumbi Clima', 'A previsão do tempo em apenas 10 MB.', 'The weather in just 10 MB.'],
+  'vrumbi-treino': ['Vrumbi Treino', 'Seus treinos com GPS, plano e metas.', 'Your workouts with GPS, a plan and goals.'],
+  wakedrim: ['Wakedrim', 'O despertador que toca mesmo depois de reiniciar.', 'The alarm clock that rings even after a restart.'],
+  urnapad: ['Urnapad', 'Listas eleitorais organizadas, no computador e no celular.', 'Voter lists in order, on the computer and on the phone.']
 }
-function joy(many, expr, from = $('#heart')) {
-  const s = $('#scene'); s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop'); hearts(many, from); still(expr); clearTimeout(later); later = setTimeout(alive, 2600)
-}
-function choose(v, from) {
-  sum = v; $('#qr').src = `pix${v && '-' + v}.svg`; $('#code').textContent = codes[v]; $('#said').textContent = ''; $('#fill').style.transform = `translateY(${level[v]}px)`; $('#mouth').setAttribute('d', mouth[v])
-  if (from) joy({ 5: 8, 10: 14, 20: 24, 50: 46, '': 14 }[v], face[v], from)
-}
+const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, there = k => k === 'tuxfiles' ? 'https://github.com/ramosbiro/tuxfiles' : `../${k}/`
+let pt = (new URLSearchParams(location.search).get('lang') || navigator.language).startsWith('pt'), sum = '10'
+const words = { copy: ['Copy the Pix code', 'Copiar o código Pix'], done: ['Copied. Now paste it in the app of your bank. Thank you!', 'Copiado. Agora é só colar no aplicativo do banco. Obrigado!'], pick: ['The code is selected: copy it.', 'O código está selecionado: copie.'] }, say = k => words[k][+pt]
+// the programs of this visit
+const left = Object.keys(APPS), drawn = [...document.querySelectorAll('.act')].map(act => { const k = left.splice(Math.floor(Math.random() * left.length), 1)[0]; act.dataset.k = k; return k })
+$('#kin').innerHTML = Object.entries(APPS).map(([k, v]) => `<li><a href="${there(k)}"><img src="../icones/${k}.svg" alt="" width="60" height="60">${v[0]}</a></li>`).join('')
+function choose(v, felt) { sum = v; $('#qr').src = `pix${v && '-' + v}.svg`; $('#code').textContent = codes[v]; $('#said').textContent = ''; if (felt) pulse({ 5: .15, 10: .25, 20: .4, 50: .7, '': .25 }[v]) }
 function speak() {
-  document.documentElement.lang = pt ? 'pt-BR' : 'en'; document.title = pt ? 'Apoie os projetos' : 'Support the projects'; $('#lang').textContent = pt ? 'English' : 'Português'; $('#copytext').textContent = say('copy'); $('#said').textContent = ''
+  document.documentElement.lang = pt ? 'pt-BR' : 'en'; document.title = pt ? 'Apoie os projetos' : 'Support the projects'; $('#lang').textContent = pt ? 'English' : 'Português'; $('#copy').textContent = say('copy'); $('#said').textContent = ''
   document.querySelectorAll('[data-pt]').forEach(e => { e.dataset.en ??= e.innerHTML; e.innerHTML = pt ? e.dataset.pt : e.dataset.en })
-  $('#heart').ariaLabel = pt ? 'Coração' : 'Heart'; $('#sums').ariaLabel = pt ? 'Valor' : 'Amount'; $('#qr').alt = pt ? 'QR Code do Pix' : 'Pix QR code'
+  document.querySelectorAll('.act').forEach(act => { const k = act.dataset.k, v = APPS[k], more = act.querySelector('.more'); act.querySelector('.name').textContent = v[0]; act.querySelector('p').textContent = v[pt ? 1 : 2]; more.textContent = (pt ? 'Conhecer o ' : 'Discover ') + v[0]; more.href = there(k) })
+  $('#sums').ariaLabel = pt ? 'Valor' : 'Amount'; $('#qr').alt = pt ? 'QR Code do Pix' : 'Pix QR code'
 }
 // light or dark: the one of the device, until the person chooses
-const SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 3v1M12 20v1M3 12h1M20 12h1M5.600 5.600l.7 .7M17.700 17.700l.7 .7M18.400 5.600l-.7 .7M6.300 17.700l-.7 .7"/>', MOON = '<path d="M12 3a6.500 6.500 0 0 0 9 9a9 9 0 1 1 -9 -9"/>', kept = { get: () => { try { return localStorage.tone } catch { } }, set: v => { try { localStorage.tone = v } catch { } } }
-let tone = kept.get() || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-function paint(asked) {
-  if (asked || kept.get()) document.documentElement.style.colorScheme = tone
-  $('#mode').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${tone === 'dark' ? SUN : MOON}</svg>`; $('#mode').title = $('#mode').ariaLabel = tone === 'dark' ? (pt ? 'Modo claro' : 'Light mode') : (pt ? 'Modo escuro' : 'Dark mode')
+const SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 3v1M12 20v1M3 12h1M20 12h1M5.600 5.600l.7 .7M17.700 17.700l.7 .7M18.400 5.600l-.7 .7M6.300 17.700l-.7 .7"/>', MOON = '<path d="M12 3a6.500 6.500 0 0 0 9 9a9 9 0 1 1 -9 -9"/>', device = matchMedia('(prefers-color-scheme: dark)')
+let kept = ''; try { kept = localStorage.tone || '' } catch { }
+const night = () => kept ? kept === 'dark' : device.matches
+function paint() {
+  document.documentElement.style.colorScheme = kept; tone(night())
+  $('#mode').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${night() ? SUN : MOON}</svg>`; $('#mode').title = $('#mode').ariaLabel = night() ? (pt ? 'Modo claro' : 'Light mode') : (pt ? 'Modo escuro' : 'Dark mode')
 }
+device.onchange = paint
 $('#mode').onclick = () => {
-  tone = tone === 'dark' ? 'light' : 'dark'; kept.set(tone)
-  if (calm || !document.startViewTransition) return paint(true)
+  kept = night() ? 'light' : 'dark'; try { localStorage.tone = kept } catch { }
+  if (calm || !document.startViewTransition) return paint()
   const b = $('#mode').getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2, far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
-  document.startViewTransition(() => paint(true)).ready.then(() => document.documentElement.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] }, { duration: 650, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' })).catch(() => { })
+  document.startViewTransition(paint).ready.then(() => document.documentElement.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] }, { duration: 700, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' })).catch(() => { })
 }
-// the first scene leaves with the scroll, each time to a different side
-const side = Math.random() < .5 ? -1 : 1
-if (!calm) addEventListener('scroll', () => { const y = Math.min(1, scrollY / innerHeight); $('#heart').style.translate = `${side * y * 60}px ${y * 90}px`; $('#heart').style.rotate = side * y * 24 + 'deg'; $('#car').style.translate = `${y * y * 420}px 0`; $('.tux').style.scale = 1 + y * .25 }, { passive: true })
-$('#again').onclick = () => { again(); scrollTo({ top: document.querySelector('.stage').offsetTop - innerHeight * .1, behavior: calm ? 'auto' : 'smooth' }) }
 $('#lang').onclick = () => { pt = !pt; speak(); paint() }
-$('#sums').onchange = e => choose(e.target.value, e.target.parentNode)
-$('#heart').onclick = () => joy(18, 'rindo')
+$('#sums').onchange = e => choose(e.target.value, true)
 $('#copy').onclick = async () => {
-  try { await navigator.clipboard.writeText(codes[sum]); $('#said').textContent = say('done') }
-  catch { $('details').open = true; getSelection().selectAllChildren($('#code')); $('#said').textContent = say('pick') }
-  joy(40, 'chegou', $('#copy'))
+  try { await navigator.clipboard.writeText(codes[sum]); $('#said').textContent = say('done') } catch { $('details').open = true; getSelection().selectAllChildren($('#code')); $('#said').textContent = say('pick') }
+  pulse(1)
 }
-speak(); paint(); choose('10'); alive()
+speak(); choose('10'); paint(); start(drawn)
 </script>
 </body>
 </html>
