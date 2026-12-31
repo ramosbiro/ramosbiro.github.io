@@ -5,11 +5,21 @@ const all = s => s ? [...document.querySelectorAll(s)] : []
 /** title: what is written again at the opening and at each change of language; cards: blocks that come in with the scroll; leads: headings on their own; texts and items: what is written and what jumps in inside a card. */
 export function page(button, texts, speak, { title = 'h1', cards = '', leads = '', texts: read = 'h2, h3, p:not(:has(a, button)), figcaption span', items = 'li, a' } = {}) {
   let move = null, said = false, begun = false
-  // the titles are cut in letters: from right to left, a Latin word keeps its own order and its comma goes after it; in Japanese, the particle stays with its word
+  // what is cut in pieces keeps its reading order: from right to left, Latin words in a row stay together and their comma comes after them; in Japanese, the particle stays with its word
   const order = () => {
-    const root = document.documentElement, cut = all('.w').filter(w => w.firstElementChild)
-    if (root.dir === 'rtl') cut.filter(w => !w.dir).forEach(w => { w.dir = 'ltr'; while (w.children.length > 1 && /^\p{P}$/u.test(w.lastElementChild.textContent)) w.after(w.lastElementChild) })
-    if (root.lang === 'ja') cut.forEach(w => { const last = w.previousSibling; if (last?.className !== 'w' || !last.firstElementChild) return; const lead = w.textContent.match(/^[ぁ-ん、。]+(?![ぁ-ん、。一-龠ァ-ヶ])/)?.[0].length; for (let i = 0; i < lead; i++) last.append(w.firstElementChild); if (!w.firstChild) w.remove() })
+    const root = document.documentElement, cut = all('.w'), span = o => Object.assign(document.createElement('span'), o)
+    if (root.dir === 'rtl') {
+      const plain = w => w?.className === 'w' && !/\p{Script=Arabic}/u.test(w.textContent.replace(/[.,:;!?…،؛؟]+$/u, '')), end = /[.,:;!?…،؛؟]+$/u
+      for (const w of cut) if (plain(w) && /\p{Script=Latin}/u.test(w.textContent) && !w.closest('[dir=ltr]')) {
+        const run = [w]; let last = w
+        while (!end.test(last.textContent) && last.nextSibling?.nodeType === 3 && !last.nextSibling.data.trim() && plain(last.nextSibling.nextSibling)) { run.push(last.nextSibling); last = last.nextSibling.nextSibling; run.push(last) }
+        const mark = last.textContent.match(end)?.[0] || '', tail = [], short = run.map(n => n.textContent).join('').length < 26, box = span({ dir: 'ltr' }), whole = span({ style: short ? 'white-space:nowrap' : '' })
+        w.before(whole); box.append(...run); whole.append(box)
+        for (let n = mark.length; n > 0;) { const x = last.lastChild; if (x.nodeType === 3 && x.data.length > n) { tail.unshift(x.data.slice(-n)); x.data = x.data.slice(0, -n); n = 0 } else { n -= x.textContent.length; tail.unshift(x); x.remove() } }
+        whole.append(...tail)
+      }
+    }
+    if (root.lang === 'ja') cut.forEach(w => { const last = w.previousSibling; if (!w.firstElementChild || last?.className !== 'w' || !last.firstElementChild) return; const lead = w.textContent.match(/^[ぁ-ん、。]+(?![ぁ-ん、。一-龠ァ-ヶ])/)?.[0].length; for (let i = 0; i < lead; i++) last.append(w.firstElementChild); if (!w.firstChild) w.remove() })
   }
   const hello = () => { if (!move || !said) return; all(title).forEach((e, i) => move.write(e, 100 + i * 220)); order(); if (!begun) { begun = true; begin() } }
   const begin = () => {
