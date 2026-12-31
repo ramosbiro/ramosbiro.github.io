@@ -1,0 +1,11 @@
+/* The support, the same in every page: a button with a heart, and a block before the footer. Colors by page: --help, --help-ink, --gift, --gift-ink */
+.help{display:inline-flex;align-items:center;justify-content:center;gap:.65rem;min-height:52px;padding:.4rem 1.4rem;border-radius:var(--help-curve,14px);background:var(--help,#ff5a4d);color:var(--help-ink,#2b0502);font-weight:750;text-decoration:none;transition:transform .2s cubic-bezier(.2,1.6,.4,1)}
+.help:hover{transform:translateY(-3px) scale(1.02)}.help:active{transform:scale(.98)}
+svg.heart{fill:currentColor;flex:none;animation:heart-beat 1.5s ease-in-out infinite}@keyframes heart-beat{0%,44%,100%{scale:1}14%{scale:1.2}28%{scale:1.02}36%{scale:1.12}}
+.support-band{padding:clamp(2.5rem,7vw,6rem) clamp(1rem,4vw,3rem)}
+.gift{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(1.6rem,4.5vw,5rem);align-items:center;max-width:76rem;margin:auto;padding:clamp(1.8rem,5vw,4.5rem);border-radius:var(--gift-curve,30px);background:var(--gift,#1a0f2e);color:var(--gift-ink,#fff);overflow:hidden}
+.gift p{color:inherit;margin-top:1rem}.gift h2{color:inherit;margin:0}.gift .help{margin-top:1.8rem}
+.gift-heart{position:relative;display:grid;place-items:center;color:var(--help,#ff5a4d)}.gift-heart>*{grid-area:1/1}.gift-heart .heart{width:min(100%,21rem);height:auto}
+.gift-heart img{width:34%;max-width:7rem;height:auto;border-radius:22%;translate:0 -8%;animation:gift-float 5s ease-in-out infinite}@keyframes gift-float{50%{translate:0 -20%;rotate:-4deg}}
+@media(max-width:760px){.gift{grid-template-columns:minmax(0,1fr);gap:1.2rem}.gift-heart{order:-1}.gift-heart .heart{width:min(62%,13rem)}.gift-heart img{width:22%}.gift .help{width:100%}}
+@media(prefers-reduced-motion:reduce){svg.heart,.gift-heart img{animation:none}.help{transition:none}}
