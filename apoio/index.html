@@ -77,6 +77,7 @@ h2{font-size:clamp(1.7rem,3vw,2.5rem);line-height:1.1;letter-spacing:-.035em;fon
 <section class="act"><div class="pin"><div class="spot" data-shape="logo"></div><div class="say"><h2 class="name"></h2><p></p><a class="more"></a></div></div></section>
 <section class="act"><div class="pin"><div class="spot" data-shape="logo"></div><div class="say"><h2 class="name"></h2><p></p><a class="more"></a></div></div></section>
 <section class="act"><div class="pin"><div class="spot" data-shape="logo"></div><div class="say"><h2 class="name"></h2><p></p><a class="more"></a></div></div></section>
+<section class="act"><div class="pin"><div class="spot" data-shape="logo"></div><div class="say"><h2 class="name"></h2><p></p><a class="more"></a></div></div></section>
 
 <section class="kin in"><h2 data-pt="Todos os projetos">All the projects</h2><ul id="kin"></ul></section>
 
@@ -89,11 +90,11 @@ h2{font-size:clamp(1.7rem,3vw,2.5rem);line-height:1.1;letter-spacing:-.035em;fon
 </main>
 <footer><b>Leandro Ramos</b></footer>
 <script type="module">
-import { start, pulse, tone } from './show.js?v=2'
+import { start, pulse, tone } from './show.js?v=3'
 const codes = {"": "00020126580014br.gov.bcb.pix013664fbd499-7d91-45e9-82cf-2f880d9acab65204000053039865802BR5925LEANDRO AUGUSTO R DE LIMA6006BRASIL62070503***63043867", "5": "00020126580014br.gov.bcb.pix013664fbd499-7d91-45e9-82cf-2f880d9acab652040000530398654045.005802BR5925LEANDRO AUGUSTO R DE LIMA6006BRASIL62070503***63045BC8", "10": "00020126580014br.gov.bcb.pix013664fbd499-7d91-45e9-82cf-2f880d9acab6520400005303986540510.005802BR5925LEANDRO AUGUSTO R DE LIMA6006BRASIL62070503***6304EF70", "20": "00020126580014br.gov.bcb.pix013664fbd499-7d91-45e9-82cf-2f880d9acab6520400005303986540520.005802BR5925LEANDRO AUGUSTO R DE LIMA6006BRASIL62070503***630466A5", "50": "00020126580014br.gov.bcb.pix013664fbd499-7d91-45e9-82cf-2f880d9acab6520400005303986540550.005802BR5925LEANDRO AUGUSTO R DE LIMA6006BRASIL62070503***63041D9D"}
 const APPS = {
-  tuxstyle: ['TuxStyle', 'O visual inteiro do Linux, num programa só.', 'The whole look of Linux, in one program.'],
   tuxkeys: ['TuxKeys', 'Um teclado completo na tela do seu Linux.', 'A full keyboard on the screen of your Linux.'],
+  tuxstyle: ['TuxStyle', 'O visual inteiro do Linux, num programa só.', 'The whole look of Linux, in one program.'],
   tuxvolt: ['TuxVolt', 'A sua máquina em 3D, com temperatura, energia e ventoinhas.', 'Your machine in 3D, with temperature, power and fans.'],
   tuxgrid: ['TuxGrid', 'Arraste a janela ao topo e ela encaixa no lugar.', 'Drag a window to the top and it snaps into place.'],
   tuxgrip: ['TuxGrip', 'Teste e ajuste os controles do seu portátil de jogos.', 'Test and adjust the controllers of your gaming handheld.'],
@@ -107,8 +108,8 @@ const APPS = {
 const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, there = k => k === 'tuxfiles' ? 'https://github.com/ramosbiro/tuxfiles' : `../${k}/`
 let pt = (new URLSearchParams(location.search).get('lang') || navigator.language).startsWith('pt'), sum = '10'
 const words = { copy: ['Copy the Pix code', 'Copiar o código Pix'], done: ['Copied. Now paste it in the app of your bank. Thank you!', 'Copiado. Agora é só colar no aplicativo do banco. Obrigado!'], pick: ['The code is selected: copy it.', 'O código está selecionado: copie.'] }, say = k => words[k][+pt]
-// the programs of this visit
-const left = Object.keys(APPS), drawn = [...document.querySelectorAll('.act')].map(act => { const k = left.splice(Math.floor(Math.random() * left.length), 1)[0]; act.dataset.k = k; return k })
+// the most important first, always in this order; only the movement and the colors are drawn
+const first = ['tuxkeys', 'tuxstyle', 'tuxvolt', 'vrumbi'], acts = [...document.querySelectorAll('.act')]; acts.forEach((act, i) => act.dataset.k = first[i])
 $('#kin').innerHTML = Object.entries(APPS).map(([k, v]) => `<li><a href="${there(k)}"><img src="../icones/${k}.svg" alt="" width="60" height="60">${v[0]}</a></li>`).join('')
 function choose(v, felt) { sum = v; $('#qr').src = `pix${v && '-' + v}.svg`; $('#code').textContent = codes[v]; $('#said').textContent = ''; if (felt) pulse({ 5: .15, 10: .25, 20: .4, 50: .7, '': .25 }[v]) }
 function speak() {
@@ -138,7 +139,7 @@ $('#copy').onclick = async () => {
   try { await navigator.clipboard.writeText(codes[sum]); $('#said').textContent = say('done') } catch { $('details').open = true; getSelection().selectAllChildren($('#code')); $('#said').textContent = say('pick') }
   pulse(1)
 }
-speak(); choose('10'); paint(); start(drawn)
+speak(); choose('10'); paint(); start(first)
 </script>
 </body>
 </html>

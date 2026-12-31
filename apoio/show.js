@@ -1,4 +1,4 @@
-// Thousands of points that make a heart and, with the scroll, come apart and make the programs. Which ones, how they travel,
+// Thousands of points that make a heart and, with the scroll, come apart and make the programs. How they travel,
 // their colors and where they turn are drawn at each visit. Plain WebGL, no library.
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 const canvas = document.getElementById('sky'), gl = canvas.getContext('webgl', { antialias: false, alpha: true, premultipliedAlpha: true })
@@ -90,7 +90,7 @@ function frame(ms) {
 const go = () => { running ||= requestAnimationFrame(frame) }
 let night = false
 export const tone = v => { night = v; go() }
-/** names: the programs drawn for this visit, in the order of the page. */
+/** names: the programs, in the order of the page. */
 export async function start(names) {
   if (!gl) return
   try {
