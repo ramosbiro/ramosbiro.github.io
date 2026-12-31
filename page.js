@@ -1,6 +1,7 @@
-import { scenes } from './scenes.js?v=14'
-import { write, enter, cards as arrive } from './animacao.js?v=1'
-import { start, tone } from './apoio/show.js?v=7'
+import { scenes } from './scenes.js?v=15'
+import { write, enter, cards as arrive } from './animacao.js?v=2'
+import { start, tone, jump, onshape } from './apoio/show.js?v=8'
+import { count } from './pilha.js?v=1'
 import { vrumbi, vrumbiShow } from './vrumbi.js?v=1'
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], root = document.documentElement, cards = $$('.card')
 const keep = (k, v) => { try { localStorage.setItem(k, v) } catch {} }, kept = k => { try { return localStorage.getItem(k) } catch { return null } }
@@ -52,8 +53,11 @@ const arts = $$('[data-scene]').map(svg => {
   return art
 })
 const draw = (art, still) => art.draw(art.t, art.pointer, lang, still), drawAll = () => arts.forEach(a => draw(a, true))
-const watch = new IntersectionObserver(list => list.forEach(e => { const a = arts.find(a => a.svg === e.target); a.seen = e.isIntersecting }), { rootMargin: '80px' })
-arts.forEach(a => watch.observe(a.svg))
+const watch = new IntersectionObserver(list => list.forEach(e => { const a = arts.find(a => a.svg === e.target); if (!a) return; a.seen = e.isIntersecting }), { rootMargin: '80px' })
+arts.forEach(a => { a.pile = a.svg.closest('main > *'); watch.observe(a.svg) })
+/* TuxStyle shows itself: its real desktop and effects take the place of the drawing when the card is near */
+const style_ = arts.find(a => a.svg.dataset.scene === 'tuxstyle')
+new IntersectionObserver((all, eye) => { if (!all.some(e => e.isIntersecting)) return; eye.disconnect(); import('./estilo.js?v=1').then(m => m.tuxstyle()).then(({ canvas, draw: paint }) => { watch.unobserve(style_.svg); style_.svg.replaceWith(canvas); Object.assign(style_, { svg: canvas, draw: paint, t: 0 }); watch.observe(canvas); draw(style_, !moving) }).catch(e => console.warn(e)) }, { rootMargin: '900px' }).observe(style_.svg)
 
 $('#copy').onclick = async e => {
   const word = e.currentTarget.querySelector('span'), say = t => { word.textContent = t }
@@ -63,14 +67,18 @@ $('#copy').onclick = async e => {
 
 /* Cards and texts come in while the page scrolls, never the same way */
 $$('.apps li').forEach((li, k) => li.style.setProperty('--k', k))
-const come = (e, wait) => enter(e, wait, 'h2, h3, .status, .what, .say p, .job>p', '.tech li, .facts li, .stack li, .links a, .how, .ways li, .gift .help')
+const come = (e, wait) => { if (e.matches('.face')) e.querySelectorAll('.facts li').forEach((li, i) => count(li, 500 + i * 140)); enter(e, wait, 'h2, h3, .status, .what, .say p, .job>p', '.tech li, .facts li, .stack li, .links a, .how, .ways li, .gift .help') }
 if (moving) { arrive(cards.map(c => c.firstElementChild).concat($$('.job:not(.contact), .gift')), come); arrive($$('.lead'), e => { e.style.visibility = ''; e.querySelectorAll('h2, p').forEach((x, i) => write(x, i * 160)) }) }
 const hello = () => { if (moving) $$('h1, .role').forEach((e, i) => write(e, 150 + i * 220)) }
-start(['tuxkeys', 'tuxstyle', 'tuxvolt', 'vrumbi'], true, () => !moving)
+/* The points at the top make each program in turn; its icon rises, and an icon that is touched calls its own */
+const order = cards.map(c => c.id), who = $('.who'), tiles = $$('.apps li')
+const present = n => { const c = cards[n - 1]; tiles.forEach((li, i) => li.classList.toggle('up', i === n - 1)); who.classList.toggle('on', !!c); if (c) { who.style.cssText = c.style.cssText; who.href = '#' + c.id; who.textContent = c.querySelector('h2').textContent; if (moving) write(who) } }
+onshape(present); tiles.forEach((li, i) => li.addEventListener('pointerenter', () => jump(i + 1)))
+start(order, true, () => !moving)
 let last = 0
 function tick(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now
-  arts.forEach(a => { if (a.seen) { a.t += dt; draw(a) } })
+  arts.forEach(a => { if (a.seen && !a.pile?.classList.contains('under')) { a.t += dt; draw(a) } })
   if (moving) requestAnimationFrame(tick)
 }
 const play = () => { root.classList.toggle('still', !moving); if (moving || !$('.driver').firstChild) perform(true); if (!moving) perform(false); label(); if (moving) requestAnimationFrame(n => { last = n; tick(n) }) }

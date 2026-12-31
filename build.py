@@ -94,7 +94,7 @@ def project(entry):
     chips = "".join(f"<li>{html.escape(t)}</li>" for t in tech.split(" · "))
     return f'''<article class="card" id="{key}" style="{colors}"><div class="face">
   <div class="words">
-    <h2><img src="icones/{key}.svg" alt="" width="52" height="52">{name}</h2>
+    <h2><img src="icones/{key}.svg" alt="" width="52" height="52"><span>{name}</span></h2>
     {both("p", status, ' class="status"')}
     {both("p", what, ' class="what"')}
     <h3 data-pt="Feito com">Made with</h3><ul class="tech">{chips}</ul>
@@ -108,6 +108,6 @@ def project(entry):
 with open("page.html", encoding="utf-8") as file:
     page = file.read()
 # a new address for each change, so that nobody gets a new page with an old style
-page = re.sub(r'(?<=")(style\.css|page\.js)(?=")', lambda m: m[1] + "?v=" + hashlib.sha256(b"".join(pathlib.Path(n).read_bytes() for n in ("style.css", "page.js", "scenes.js", "vrumbi.js", "animacao.js"))).hexdigest()[:8], page)
+page = re.sub(r'(?<=")(style\.css|page\.js)(?=")', lambda m: m[1] + "?v=" + hashlib.sha256(b"".join(pathlib.Path(n).read_bytes() for n in ("style.css", "page.js", "scenes.js", "vrumbi.js", "animacao.js", "estilo.js", "pilha.js"))).hexdigest()[:8], page)
 with open("index.html", "w", encoding="utf-8") as file:
-    file.write(page.replace("<!-- projects -->", "\n".join(map(project, PROJECTS))))
+    file.write(page.replace("<!-- projects -->", "\n".join(map(project, PROJECTS)).replace('<article class="card" id="vrumbi-clima"', '<div class="pair"><article class="card" id="vrumbi-clima"').replace('<article class="card" id="wakedrim"', '</div><article class="card" id="wakedrim"')))

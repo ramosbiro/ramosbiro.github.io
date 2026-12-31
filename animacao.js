@@ -12,7 +12,7 @@ function pieces(e, letters) {
       for (const bit of bits) {
         if (/^\s+$/.test(bit)) { close(); all.append(bit); continue }
         const wide = /[\u3040-\u9fff]/.test(bit); if (wide && !/^[、。，！？：；」）]/.test(bit)) close()
-        word ||= Object.assign(document.createElement('span'), { className: 'w' })
+        word ||= Object.assign(document.createElement('span'), { className: 'w', dir: /[\u0590-\u08ff]/.test(bit) ? 'rtl' : /\p{L}|\d/u.test(bit) ? 'ltr' : '' })
         if (letters && !JOINED.test(bit)) for (const c of new Intl.Segmenter(tongue()).segment(bit)) word.append(Object.assign(document.createElement('span'), { className: 'c', textContent: c.segment })); else word.append(bit)
       }
       close(); node.replaceWith(all)

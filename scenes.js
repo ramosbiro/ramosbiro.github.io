@@ -278,12 +278,13 @@ function network(svg) {
 }
 
 /* Several small drawings taking turns in the same frame: [draw, seconds]. Each one keeps its own clock. */
+const CHANGES = [(a, b) => `translate(310 210) scale(${(1 - a * .5 + b * .6).toFixed(3)}) translate(-310 -210)`, (a, b) => `translate(${(a * 260 - b * 260).toFixed(1)} 0) skewX(${(b * 14 - a * 14).toFixed(1)})`, (a, b) => `translate(310 210) rotate(${(b * 26 - a * 26).toFixed(1)}) scale(${(1 - max(a, b) * .4).toFixed(3)}) translate(-310 -210)`]
 const series = parts => svg => {
   svg.innerHTML = parts.map(() => '<g></g>').join(''); const frames = [...svg.children], draws = parts.map(([make], i) => make(frames[i])), total = parts.reduce((a, [, s]) => a + s, 0)
   return (t, p, lang, still) => {
     let s = t % total, i = 0; while (s >= parts[i][1]) s -= parts[i++][1]
     const length = parts[i][1], out = ease((s - length + .4) / .4), come = 1 - ease(s / .45), first = t < length && i === 0
-    frames.forEach((f, k) => f.setAttribute('display', k === i ? '' : 'none')); frames[i].setAttribute('opacity', still || first && s < length / 2 ? 1 : (1 - max(come, out)).toFixed(3)); frames[i].setAttribute('transform', still || first && s < length / 2 ? '' : `translate(0 ${(come * 26 - out * 26).toFixed(1)})`)
+    frames.forEach((f, k) => f.setAttribute('display', k === i ? '' : 'none')); frames[i].setAttribute('opacity', still || first && s < length / 2 ? 1 : (1 - max(come, out)).toFixed(3)); frames[i].setAttribute('transform', still || first && s < length / 2 ? '' : CHANGES[i % CHANGES.length](come, out))
     draws[i](floor(t / total) * length + s, p, lang, still)
   }
 }
@@ -393,72 +394,164 @@ function tuxgrid(svg) {
   }
 }
 
-/* TuxFiles, the folder: it opens, the files fly out and stand in an arc; the one under the pointer comes forward. Then all go back in. */
-function filesFolder(svg) {
-  const n = 7, W = 74, H = 92, mark = ['<path d="M12 66l15-18 11 11 9-10 15 17z" class="hl"/><circle cx="25" cy="30" r="7" class="ac"/>', '<path d="M27 32l24 15-24 15z" class="hl"/>', '<path d="M16 28h42M16 42h42M16 56h26" class="ring" style="stroke:var(--ink);opacity:.5"/>', '<path d="M20 64V46M37 64V26M54 64V38" class="ring" style="stroke:var(--hl);stroke-width:9"/>', '<path d="M30 60V30l24-6v30" class="ring" style="stroke:var(--ac);stroke-width:5"/><circle cx="24" cy="60" r="7" class="ac"/><circle cx="48" cy="54" r="7" class="ac"/>', '<path d="M28 32L14 46l14 14M46 32l14 14-14 14" class="ring" style="stroke:var(--hl);stroke-width:5"/>', '<path d="M37 24v8m0 6v8m0 6v14" class="ring" style="stroke:var(--ac);stroke-width:7"/>']
-  svg.innerHTML = '<ellipse cx="310" cy="374" rx="190" ry="14" class="soft"/>' + range(3).map(i => `<circle data-w="${i}" cx="310" cy="280" fill="none" style="stroke:var(--hl)" stroke-width="2"/>`).join('')
-    + '<path d="M200 220a18 18 0 0 1 18-18h52l22 22h110a18 18 0 0 1 18 18v110a18 18 0 0 1-18 18H218a18 18 0 0 1-18-18z" style="fill:color-mix(in srgb,var(--hl) 55%,var(--scene))"/>'
-    + range(n).map(i => `<g data-f="${i}"><rect width="${W}" height="${H}" rx="12" class="paper" style="stroke:var(--hl)" stroke-width="2"/>${mark[i]}</g>`).join('')
-    + '<path data-r="front" style="fill:color-mix(in srgb,var(--hl) 82%,var(--scene))"/><path data-r="edge" class="ring" style="stroke:var(--scene);opacity:.55"/>' + txt(310, 412, 19, '', 'text-anchor="middle" data-r="cap"')
-  const r = refs(svg), files = [...svg.querySelectorAll('[data-f]')], waves = [...svg.querySelectorAll('[data-w]')], grow = files.map(() => 0)
+/* TuxFiles, a whole visit: the window opens, the files change from a grid to a list, a search gathers what matches, a second
+   panel opens and the files are copied to it, a picture is seen with the space bar, one goes to the bin and is brought back. */
+function filesVisit(svg) {
+  const KIND = { folder: ['#3daee9', '<path d="M-26-16q0-8 8-8h12l7 7h17q8 0 8 8v22q0 8-8 8h-36q-8 0-8-8z" fill="currentColor"/><path d="M-26-4h52" stroke="#fff" stroke-width="3" opacity=".5"/>'], photo: ['#e0508c', '<circle cx="9" cy="-9" r="5" fill="#fff"/><path d="M-20 16l13-17 9 10 6-6 12 13z" fill="#fff"/>'], music: ['#8b5cf6', '<path d="M-7 12v-26l17-5v26" stroke="#fff" stroke-width="4" fill="none"/><circle cx="-11" cy="13" r="5" fill="#fff"/><circle cx="6" cy="8" r="5" fill="#fff"/>'], pdf: ['#e5402e', '<path d="M-12-12h24M-12-2h24M-12 8h14" stroke="#fff" stroke-width="4" stroke-linecap="round"/>'], video: ['#f59e0b', '<path d="M-7-12l19 12-19 12z" fill="#fff"/>'], sheet: ['#16a34a', '<path d="M-14-12h28v24h-28zM-14-2h28M-14 6h28M-3-12v24" stroke="#fff" stroke-width="3" fill="none"/>'], code: ['#0f766e', '<path d="M-6-10l-10 10 10 10M6-10l10 10-10 10" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'] }
+  const list = [['folder', 'Projetos', 'Projects'], ['photo', 'praia.jpg', 'beach.jpg'], ['pdf', 'contrato.pdf', 'contract.pdf'], ['music', 'trilha.mp3', 'track.mp3'], ['photo', 'montanha.jpg', 'mountain.jpg'], ['sheet', 'gastos.xlsx', 'budget.xlsx'], ['folder', 'Viagem', 'Trip'], ['video', 'clipe.mp4', 'clip.mp4'], ['photo', 'cidade.jpg', 'city.jpg'], ['code', 'app.qml', 'app.qml'], ['pdf', 'manual.pdf', 'manual.pdf'], ['photo', 'trilha.jpg', 'trail.jpg']]
+  const n = list.length, hits = [1, 4, 8, 11], star = 4, gone = 5, X = 24, Y = 14, W = 572, H = 364, TOP = 104, BITS = 26
+  const label = (i, rest) => `<g ${rest}><g data-s>${list[i][0] === 'folder' ? `<g style="color:${KIND.folder[0]}">${KIND.folder[1]}</g>` : `<rect x="-26" y="-26" width="52" height="52" rx="13" fill="${KIND[list[i][0]][0]}"/>${KIND[list[i][0]][1]}`}</g>${txt(0, 0, 15, '', 'data-t font-weight="600"')}<rect data-m height="7" rx="3.500" class="mid"/></g>`
+  svg.innerHTML = `<defs><clipPath id="fvc"><rect x="${X}" y="${Y}" width="${W}" height="${H}" rx="18"/></clipPath><clipPath id="fvp"><rect x="-110" y="-74" width="220" height="148" rx="12"/></clipPath></defs><ellipse cx="310" cy="392" rx="230" ry="9" class="soft"/><g data-r="win"><rect x="${X}" y="${Y}" width="${W}" height="${H}" rx="18" class="paper"/><g clip-path="url(#fvc)"><rect x="${X}" y="${Y}" width="${W}" height="42" class="soft"/>
+    <g data-r="tab">${box(X + 12, Y + 8, 128, 34, 10, 'paper')}${txt(X + 28, Y + 30, 16, '', 'data-r="t1" font-weight="700"')}</g><g data-r="tab2">${box(X + 148, Y + 8, 128, 34, 10, 'paper', 'opacity=".55"')}${txt(X + 164, Y + 30, 16, '', 'data-r="t2" font-weight="600"')}</g>${['#febc2e', '#28c840', '#ff5f57'].map((c, i) => `<circle cx="${X + W - 74 + i * 25}" cy="${Y + 21}" r="7" fill="${c}"/>`).join('')}
+    <g data-r="find">${box(X + W - 246, Y + 51, 232, 32, 16, 'soft')}<circle cx="${X + W - 226}" cy="${Y + 65}" r="6" class="ring"/><path d="M${X + W - 221} ${Y + 70}l5 5" class="ring"/>${txt(X + W - 206, Y + 73, 17, '', 'data-r="word" font-weight="600"')}</g>${txt(X + 18, Y + 73, 18, '', 'data-r="path" font-weight="700"')}
+    <g data-r="side"><rect x="0" y="${TOP}" width="300" height="290" class="soft"/>${txt(18, TOP + 26, 16, '', 'data-r="server" font-weight="700"')}<circle cx="262" cy="${TOP + 21}" r="13" class="ring" style="stroke:var(--mid);stroke-width:5"/><circle data-r="ring" cx="262" cy="${TOP + 21}" r="13" pathLength="1" stroke-dasharray="1" class="ring" style="stroke:var(--hl);stroke-width:5" transform="rotate(-90 262 ${TOP + 21})"/></g></g></g>
+    <g data-r="bin"><path d="M-17-14h34l-4 34q-1 5-6 5h-14q-5 0-6-5z" class="hl"/><path data-r="lid" d="M-22-18h44M-7-18v-6h14v6" class="ring" style="stroke:var(--hl);stroke-width:5;stroke-linecap:round"/></g>
+    ${range(n).map(i => label(i, `data-f="${i}"`)).join('')}${hits.map(i => label(i, `data-c="${i}"`)).join('')}${range(BITS).map(i => `<rect data-b width="9" height="9" rx="2" fill="${i % 4 ? '#16a34a' : '#fff'}"/>`).join('')}
+    <g data-r="view"><rect data-r="dim" x="${X - 310}" y="${Y - 210}" width="${W}" height="${H}" rx="18" fill="#000" opacity=".55"/><g data-r="shot"><g clip-path="url(#fvp)"><rect x="-110" y="-74" width="220" height="148" fill="#ff9a5a"/><rect x="-110" y="-20" width="220" height="60" fill="#ffc48a"/><circle data-r="sun" r="17" fill="#fff3cf"/><path data-r="far" d="M-170 40l60-66 44 42 52-74 62 78 40-34 60 54v40H-170z" fill="#7a3b78"/><path data-r="near" d="M-190 58l80-44 70 34 60-40 90 44 60-20v60H-190z" fill="#3a1b52"/></g></g></g>${txt(310, 412, 19, '', 'text-anchor="middle" data-r="cap" font-weight="600"')}`
+  const r = refs(svg), F = [...svg.querySelectorAll('[data-f]')], C = [...svg.querySelectorAll('[data-c]')], B = [...svg.querySelectorAll('[data-b]')].map((e, i) => ({ e, a: i * 2.4, v: 40 + (i * 37) % 90, x: i % 5 * 11 - 22, y: floor(i / 5) * 11 - 26 })), near = F.map(() => 0)
   const spring = q => q <= 0 ? 0 : q >= 1 ? 1 : 1 - Math.exp(-6 * q) * cos(q * 9)
+  // each arrangement: where file i goes, [x, y, size, seen, how much of a line of a list it is]
+  const grid = i => [X + 62 + i % 6 * 90, TOP + 46 + floor(i / 6) * 118, 1, 1, 0], rows = i => [X + 34, TOP + 12 + i * 21.4, .34, 1, 1], half = i => [X + 48 + i % 4 * 66, TOP + 40 + floor(i / 4) * 82, .72, 1, 0], pack = i => [140 + hits.indexOf(i) * 114, 236, 1.5, 1, 0]
+  const T = [0, 2.5, 4.9, 8, 11.700, 14.300, 17.600, 18.900], put = (g, x, y, z, rot, seen, row, i, lang, text = 1) => {
+    set(g, { transform: `translate(${x.toFixed(1)} ${y.toFixed(1)})`, opacity: seen.toFixed(3) }); const [s, t, m] = g.children
+    set(s, { transform: `rotate(${rot.toFixed(1)}) scale(${z.toFixed(3)})` }); say(t, list[i][lang === 'pt' ? 1 : 2]); set(t, { x: mix(0, 24, row).toFixed(1), y: mix(z * 26 + 20, 5, row).toFixed(1), 'font-size': z < .8 && row < .5 ? 11.500 : 15, 'text-anchor': row > .5 ? 'start' : 'middle', opacity: text * (abs(row - .5) * 2) }); set(m, { x: 330, y: -3, width: row > .5 ? (40 + (i * 53) % 130) * (row - .5) * 2 : 0 })
+  }
   return (t, p, lang) => {
-    const s = t % 7, open = spring((s - .3) / 1.1) * (1 - ease((s - 5.7) / .7)), tilt = 26 * open
-    files.forEach((e, i) => {
-      const out = spring((s - .6 - i * .09) / 1.3) * (1 - ease((s - 5 - (n - i) * .06) / .6)), u = i / (n - 1) * 2 - 1, wave = sin(t * 1.7 + i) * 5 * out
-      const x = mix(310, 310 + u * 246, out), y = mix(300, 104 + u * u * 92, out) - sin(PI * clamp(out)) * 30 + wave, near = p && hypot(p.x * 620 - x, p.y * 420 - y) < 56 ? 1 : 0
-      grow[i] += (near - grow[i]) * .18
-      const z = mix(.5, 1, clamp(out)) * (1 + grow[i] * .32)
-      set(e, { transform: `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(u * 24 * out * (1 - grow[i])).toFixed(1)}) scale(${z.toFixed(3)}) translate(${-W / 2} ${-H / 2})`, opacity: clamp(out * 5) })
+    const s = t % T[7], pt = lang === 'pt', since = k => s - T[k], open = spring(s / 1.1), shut = ease(since(6) / .7), word = (pt ? 'fotos' : 'photos').slice(0, clamp(floor((since(2) - .3) / .13), 0, 6)), found = since(2) > 1.1 && s < T[3], split = ease(since(3) / .6) * (1 - ease((since(4) + .35) / .4))
+    r.win.setAttribute('transform', `translate(310 ${mix(400, 210, open)}) scale(${(open * (1 - shut)).toFixed(3)} ${(open * (1 - shut * .98)).toFixed(3)}) rotate(${((1 - open) * -16).toFixed(1)}) translate(-310 -210)`)
+    say(r.t1, pt ? 'Documentos' : 'Documents'); say(r.t2, pt ? 'Imagens' : 'Pictures'); say(r.path, pt ? 'Início / Documentos' : 'Home / Documents'); say(r.server, pt ? 'Servidor' : 'Server'); say(r.word, s > T[2] && s < T[3] + .2 ? word + (floor(t * 2.4) % 2 ? '' : '|') : pt ? 'Pesquisar' : 'Search')
+    r.tab.setAttribute('transform', `translate(0 ${((1 - spring((s - .5) / .7)) * -50).toFixed(1)})`); r.tab2.setAttribute('transform', `translate(0 ${((1 - spring((s - .7) / .7)) * -50).toFixed(1)})`)
+    r.side.setAttribute('transform', `translate(${mix(X + W + 10, 310, split).toFixed(1)} 0)`)
+    F.forEach((g, i) => {
+      const hit = hits.includes(i), from = [grid, rows, i => hit && found ? pack(i) : rows(i), half, grid, grid, grid], k = max(0, T.findIndex((_, j) => s < T[j + 1])), before = k === 0 ? grid : k === 3 ? (hit ? pack : rows) : k === 4 ? half : k === 2 ? rows : from[k - 1], after = from[k]
+      const start = k === 2 ? 1.1 : 0, q = clamp((since(k) - start - i * .032) / .8), e = spring(q), a = before(i), b = after(i), arc = -sin(PI * q) * (k === 3 ? 60 : 34) * (i % 2 ? 1 : .5)
+      let [x, y, z, , row] = a.map((v, j) => mix(v, b[j], j === 4 ? ease(q) : e)), seen = 1, rot = sin(PI * q) * (i % 2 ? 24 : -24) * (k === 1 || k === 3 ? 1 : .4); y += k ? arc : 0
+      if (k === 0) { const o = spring((s - .55 - i * .06) / .9); z *= max(0, o); y += (1 - o) * 60; seen = clamp(o * 3); rot = (1 - o) * 40 }
+      if (!hit && s > T[2] + 1 && s < T[3] + 1.2) { const f = ease((since(2) - 1.1 - i * .03) / .5), back = ease((since(3) - .1 - i * .02) / .6); seen = max(1 - f, back); y += (1 - seen) * 50; z *= .4 + .6 * seen; if (back > 0 && back < 1) [x, y] = [half(i)[0], half(i)[1] + (1 - back) * 50] }
+      if (hit && found) y += sin(t * 3 + i) * 5
+      if (i === gone && s > T[5]) { const f = ease((since(5) - .4) / .55), back = spring((since(5) - 2.1) / .8); if (since(5) < 2.1) { z *= 1 + sin(PI * f) * .3; seen = f < .5 ? 1 : 0 } else { z *= back; seen = clamp(back * 3) } }
+      const close = p && !shut && hypot(p.x * 620 - x, p.y * 420 - y) < 34 ? 1 : 0; near[i] += (close - near[i]) * .2; z *= 1 + near[i] * .24
+      if (shut > 0) { const f = ease((since(6) - i * .02) / .55); x = mix(x, 310, f); y = mix(y, 210, f); z *= 1 - f; rot += f * 200; seen = 1 - f }
+      put(g, x, y, z, rot, seen, row, i, lang, k === 0 ? clamp((s - 1.4) * 3) : 1 - shut * 3)
     })
-    const top = (262 + tilt * .9).toFixed(1)
-    set(r.front, { d: `M${(200 - tilt).toFixed(1)} ${top}a16 16 0 0 1 16-16H${(404 + tilt).toFixed(1)}a16 16 0 0 1 16 16L420 352a18 18 0 0 1-18 18H218a18 18 0 0 1-18-18z` }); set(r.edge, { d: `M${(218 - tilt).toFixed(1)} ${top}H${(402 + tilt).toFixed(1)}` })
-    waves.forEach((e, i) => { const q = (s - .5 - i * .22) / 1.5; set(e, { r: 60 + clamp(q) * 250, opacity: q > 0 && q < 1 ? .5 * (1 - q) : 0 }) })
-    say(r.cap, lang === 'pt' ? 'Todos os arquivos em um só lugar' : 'All your files in one place')
+    // the copies: each one flies to the other panel, and the ring of the queue closes with the last
+    let sent = 0
+    C.forEach((g, j) => { const i = hits[j], q = clamp((since(3) - 1.1 - j * .3) / .9), e = ease(q), a = half(i), b = [364 + j % 2 * 108, TOP + 92 + floor(j / 2) * 98]; sent += e / 4; put(g, mix(a[0], b[0], e), mix(a[1], b[1], e) - sin(PI * q) * 90, mix(.72, 1, e) + sin(PI * q) * .35, e * 360, q > 0 ? split : 0, 0, i, lang, q >= 1 ? 1 : 0) })
+    set(r.ring, { 'stroke-dashoffset': (1 - sent).toFixed(3) })
+    // the space bar: the picture grows out of its icon, seen in depth, and goes back
+    const v = spring((since(4) - .7) / .8) * (1 - ease((since(4) - 2.150) / .4)), g = grid(star), vx = mix(g[0], 310, clamp(v)), vy = mix(g[1], 214, clamp(v)), look = p ? p.x - .5 : sin(t * .9) * .5
+    set(r.view, { display: v > .01 ? '' : 'none' }); set(r.dim, { opacity: .5 * clamp(v), transform: 'translate(310 210)' }); set(r.shot, { transform: `translate(${vx.toFixed(1)} ${vy.toFixed(1)}) scale(${(v * 1.750).toFixed(3)})` }); set(r.sun, { cx: 44 - look * 10, cy: -26 - look * 12 }); set(r.far, { transform: `translate(${(look * -22).toFixed(1)} 0)` }); set(r.near, { transform: `translate(${(look * -48).toFixed(1)} 0)` })
+    // to the bin in pieces, and back whole
+    const d = since(5), here = d > 0 ? spring(d / .5) * (1 - ease((d - 2.7) / .4)) : 0, home = grid(gone); set(r.bin, { transform: `translate(310 340) scale(${max(0, here * 1.200).toFixed(3)})`, opacity: clamp(here * 2) }); set(r.lid, { transform: d > .4 && d < 2.500 ? `rotate(${(-34 * (ease((d - .4) / .2) - ease((d - 1.200) / .2) + ease((d - 1.900) / .15) - ease((d - 2.300) / .2))).toFixed(1)} 22 -18)` : '' })
+    B.forEach((b, i) => { const q = d < 1.750 ? clamp((d - .66 - i * .012) / .75) : 1 - clamp((d - 1.850 - i * .008) / .6), on = q > 0 && q < 1; set(b.e, { opacity: on ? 1 : 0 }); if (on) { const e = q * q, burst = sin(PI * min(1, q * 1.200)) * b.v; set(b.e, { transform: `translate(${(mix(home[0] + b.x, 306, e) + cos(b.a) * burst).toFixed(1)} ${(mix(home[1] + b.y, 326, e) + sin(b.a) * burst * .8).toFixed(1)}) rotate(${(q * 420 + i * 30).toFixed(0)}) scale(${(1.200 - q * .6).toFixed(2)})` }) } })
+    const caps = pt ? ['Um gerenciador de arquivos igual em todo Linux', 'Grade ou lista, com um toque', 'Pesquisa nas pastas e dentro dos arquivos', 'Dois painéis e fila de cópias', 'Prévia com a barra de espaço', d < 1.8 ? 'Excluir' : 'Desfazer', ''] : ['A file manager that is the same on every Linux', 'Grid or list, with one touch', 'Search in folders and inside files', 'Two panels and a copy queue', 'Preview with the space bar', d < 1.8 ? 'Delete' : 'Undo', '']
+    const k = max(0, T.findIndex((_, j) => s < T[j + 1])); say(r.cap, caps[k]); set(r.cap, { opacity: ease(since(k) / .3), transform: `translate(0 ${((1 - ease(since(k) / .35)) * 12).toFixed(1)})` })
   }
 }
 
-/* TuxFiles, search: a beam crosses the wall of files, and what matches lights up and rises. */
-function filesSearch(svg) {
-  const C = 8, R = 4, hits = [3, 12, 14, 25, 30], word = { pt: 'relatório', en: 'report' }
-  svg.innerHTML = box(110, 14, 400, 46, 23, 'scene') + '<rect x="110" y="14" width="400" height="46" rx="23" class="ring2" style="stroke:var(--hl)"/><circle cx="138" cy="35" r="8" class="ring"/><path d="M144 41l7 7" class="ring"/>' + txt(166, 44, 21, '', 'data-r="word"') + txt(488, 43, 15, '', 'text-anchor="end" data-r="count" opacity=".75"')
-    + '<defs><linearGradient id="fbeam"><stop offset="0" style="stop-color:var(--hl);stop-opacity:0"/><stop offset="1" style="stop-color:var(--hl);stop-opacity:.45"/></linearGradient></defs>'
-    + range(C * R).map(i => `<g data-f="${i}"><rect width="56" height="62" rx="9" class="paper" stroke-width="2"/>${box(10, 14, 36, 5, 2.5, 'mid')}${box(10, 25, 26, 5, 2.5, 'mid')}${box(10, 36, 32, 5, 2.5, 'mid')}</g>`).join('') + '<rect data-r="beam" y="78" width="90" height="300" fill="url(#fbeam)"/>' + txt(310, 412, 19, '', 'text-anchor="middle" data-r="cap"')
-  const r = refs(svg), files = [...svg.querySelectorAll('[data-f]')]
-  hits.forEach(i => r.beam.before(files[i]))   // the ones that rise stand over the others
+/* TuxGrid, the shared borders: windows that touch are resized together, and the layout changes with all of them in it. */
+function gridBorders(svg) {
+  const lay = [[[0, 0, .5, 1], [.5, 0, .5, .5], [.5, .5, .25, .5], [.75, .5, .25, .5]], [[0, 0, .25, 1], [.25, 0, .5, .5], [.25, .5, .5, .5], [.75, 0, .25, 1]], [[0, 0, .5, .5], [.5, 0, .5, .5], [0, .5, .5, .5], [.5, .5, .5, .5]], [[0, 0, .6, .7], [.6, 0, .4, .35], [.6, .35, .4, .65], [0, .7, .6, .3]]]
+  const D = [24, 20, 572, 352]
+  const colors = ['#2f7de1', '#e0508c', '#f0a020', '#19a974']
+  svg.innerHTML = box(...D, 18, 'scene') + range(4).map(i => `<g data-w="${i}"><rect rx="11" class="paper" style="stroke:${colors[i]}" stroke-width="2.500"/><rect height="24" rx="9" fill="${colors[i]}"/>${range(5).map(() => `<rect rx="4" fill="${colors[i]}"/>`).join('')}</g>`).join('') + `<rect data-r="edge" rx="4" class="hl"/><circle data-r="tip" r="11" class="ink" stroke="var(--bg)" stroke-width="4"/>` + txt(310, 410, 19, '', 'data-r="cap" text-anchor="middle" font-weight="600"')
+  const r = refs(svg), wins = [...svg.querySelectorAll('[data-w]')]
   return (t, p, lang) => {
-    const s = t % 6, w = word[lang] || word.en, typed = w.slice(0, clamp(floor((s - .2) / .1), 0, w.length)), q = (s - 1.3) / 1.6, x = mix(-20, 640, clamp(q)), end = ease((s - 5.3) / .5)
-    say(r.word, typed + (floor(t * 2.4) % 2 ? '' : '|')); set(r.beam, { x: x - 90, opacity: q > 0 && q < 1 ? 1 : 0 })
-    let found = 0
-    files.forEach((e, i) => {
-      const cx = 30 + i % C * 72, cy = 84 + floor(i / C) * 74, hit = hits.includes(i), on = clamp((x - cx - 28) / 60) * (1 - end), near = p && abs(p.x * 620 - cx - 28) < 30 && abs(p.y * 420 - cy - 31) < 34 ? 1 : 0
-      if (hit && on > .5) found++
-      const z = hit ? 1 + .3 * ease(on) + sin(t * 3 + i) * .025 * on : 1 - .1 * on + near * .12, lit = hit && on > .3
-      set(e, { transform: `translate(${(cx + 28).toFixed(1)} ${(cy + 31 - (hit ? 6 * on : 0)).toFixed(1)}) scale(${z.toFixed(3)}) translate(-28 -31)`, opacity: hit ? 1 : 1 - .68 * on })
-      e.firstChild.style.stroke = lit ? 'var(--hl)' : 'transparent'; e.firstChild.style.fill = lit ? 'color-mix(in srgb,var(--hl) 40%,var(--scene))' : ''
+    const L = 3.400, k = floor(t / L), s = t % L, a = lay[k % 4], b = lay[(k + 1) % 4], pull = sin(clamp((s - .4) / 1.700) * TAU) * .13, held = s > .3 && s < 2.200, split = a[0][0] + a[0][2], tall = k % 2 === 1
+    // the border under the pointer: the windows on both sides follow it
+    const cut = a[1][1] + a[1][3], bend = c => { let [x, y, w, h] = c, x2 = x + w, y2 = y + h; const m = v => !tall && abs(v - split) < .001 ? v + pull : tall && abs(v - cut) < .001 ? v + pull : v; if (!tall) { x = m(x); x2 = m(x2) } else { y = m(y); y2 = m(y2) } return [x, y, x2 - x, y2 - y] }
+    wins.forEach((g, i) => {
+      const from = bend(a[i]), q = clamp((s - 2.300 - i * .09) / .85), e = q <= 0 ? 0 : q >= 1 ? 1 : 1 - Math.exp(-6 * q) * cos(q * 9), at = from.map((v, j) => mix(v, b[i][j], e)), x = D[0] + 8 + at[0] * (D[2] - 16) + 4, y = D[1] + 8 + at[1] * (D[3] - 16) + 4, w = max(20, at[2] * (D[2] - 16) - 8), h = max(20, at[3] * (D[3] - 16) - 8), turn = sin(PI * q) * (i % 2 ? 9 : -9)
+      set(g, { transform: `rotate(${turn.toFixed(2)} ${(x + w / 2).toFixed(1)} ${(y + h / 2).toFixed(1)})` }); const [body, bar, ...bits] = g.children; set(body, { x, y, width: w, height: h }); set(bar, { x, y, width: w, height: 24 })
+      // what is inside follows the size: a page, a picture wall, a player, a chart
+      const px = x + 14, py = y + 36, iw = w - 28, ih = h - 50
+      bits.forEach((e, j) => { let q2 = [px, py + j * 17, iw * [1, .8, .92, .55, .7][j], 8]; if (i === 1) { const c = iw > 170 ? 3 : 2, cw = (iw - (c - 1) * 8) / c, rh = (ih - 8) / 2; q2 = [px + j % c * (cw + 8), py + floor(j / c) * (rh + 8), cw, rh] } if (i === 3) { const cw = (iw - 32) / 5, bh = ih * (.35 + .6 * abs(sin(t * 1.300 + j * 1.100))); q2 = [px + j * (cw + 8), py + ih - bh, cw, bh] } set(e, { x: q2[0].toFixed(1), y: q2[1].toFixed(1), width: max(0, q2[2]).toFixed(1), height: max(0, q2[3]).toFixed(1), opacity: q2[1] + q2[3] <= y + h - 4 && q2[3] > 2 ? .55 : 0 }) })
     })
-    say(r.count, found ? found + (lang === 'pt' ? (found > 1 ? ' resultados' : ' resultado') : found > 1 ? ' results' : ' result') : '')
-    say(r.cap, lang === 'pt' ? 'Pesquisa em pastas e no conteúdo dos arquivos' : 'Search in folders and in file contents')
+    const ex = D[0] + 8 + (split + pull) * (D[2] - 16), ey = D[1] + 8 + (cut + pull) * (D[3] - 16), wide = a[1][0] + a[1][2] / 2
+    set(r.edge, tall ? { x: D[0] + 8 + a[1][0] * (D[2] - 16) + 8, y: ey - 3, width: a[1][2] * (D[2] - 16) - 16, height: 6 } : { x: ex - 3, y: D[1] + 16, width: 6, height: D[3] - 32 }); set(r.edge, { opacity: held ? 1 : 0 }); set(r.tip, tall ? { cx: D[0] + 8 + wide * (D[2] - 16), cy: ey } : { cx: ex, cy: 196 }); set(r.tip, { opacity: held ? 1 : 0 })
+    say(r.cap, held ? (lang === 'pt' ? 'Puxe a borda: as janelas vizinhas acompanham' : 'Pull the border: the windows beside it follow') : (lang === 'pt' ? 'Troque o modelo com todas as janelas' : 'Change the layout with every window in it'))
   }
 }
 
-/* TuxFiles, copy: files run along a curve from this computer to the server, with the progress going around. */
-function filesCopy(svg) {
-  const n = 9, T = TAU * 46, curve = q => { const m = 1 - q; return [m * m * 130 + 2 * m * q * 310 + q * q * 490, m * m * 190 + 2 * m * q * 20 + q * q * 190] }
-  svg.innerHTML = '<path d="M130 190Q310 20 490 190" class="ring" style="stroke-dasharray:2 11;stroke-linecap:round"/><path d="M130 250Q310 400 490 250" class="ring2" style="stroke-dasharray:2 11;stroke-linecap:round"/>'
-    + box(52, 170, 156, 104, 14, 'scene') + '<rect x="52" y="170" width="156" height="104" rx="14" class="ring" style="stroke:var(--hl)"/>' + box(108, 274, 44, 18, 0, 'mid') + box(84, 290, 92, 9, 4.5, 'mid') + range(3).map(i => box(70, 190 + i * 24, [96, 70, 112][i], 10, 5, 'soft')).join('')
-    + range(3).map(i => box(418, 150 + i * 50, 144, 42, 11, 'scene') + `<rect x="418" y="${150 + i * 50}" width="144" height="42" rx="11" class="ring" style="stroke:var(--hl)"/><circle data-l="${i}" cx="440" cy="${171 + i * 50}" r="6" class="hl"/>` + box(456, 167 + i * 50, 84, 8, 4, 'soft') + `<rect data-b="${i}" x="456" y="${167 + i * 50}" height="8" rx="4" class="ac"/>`).join('')
-    + range(n).map(i => `<g data-f="${i}"><rect x="-17" y="-21" width="34" height="42" rx="7" class="paper" style="stroke:var(--hl)" stroke-width="2"/>${box(-9, -10, 18, 4, 2, 'mid')}${box(-9, -2, 12, 4, 2, 'mid')}${box(-9, 6, 16, 4, 2, 'hl')}</g>`).join('')
-    + `<circle cx="310" cy="244" r="46" class="ring" style="stroke:var(--soft);stroke-width:9"/><circle data-r="ring" cx="310" cy="244" r="46" class="ring" style="stroke:var(--hl);stroke-width:9;stroke-linecap:round" stroke-dasharray="${T}" transform="rotate(-90 310 244)"/>` + txt(310, 253, 25, '', 'text-anchor="middle" font-weight="700" data-r="pct"') + txt(310, 412, 19, '', 'text-anchor="middle" data-r="cap"')
-  const r = refs(svg), files = [...svg.querySelectorAll('[data-f]')], lights = [...svg.querySelectorAll('[data-l]')], bars = [...svg.querySelectorAll('[data-b]')]
+/* TuxJoy, what can be adjusted: the lights around the sticks, the vibration, and the device turning in space with the gyroscope. */
+function joyLights(svg) {
+  const N = 28, seg = (n, x, y) => range(N).map(i => { const a = i / N * TAU, b = (i + .72) / N * TAU, q = (r, v) => `${(x + cos(v) * r).toFixed(1)} ${(y + sin(v) * r).toFixed(1)}`; return `<path data-g="${n}" d="M${q(48, a)}A48 48 0 0 1 ${q(48, b)}" stroke-width="13" fill="none"/>` }).join('')
+  svg.innerHTML = `${range(4).map(i => `<circle data-v="${i}" fill="none" style="stroke:var(--hl)" stroke-width="4"/>`).join('')}<g data-r="body"><path d="M96 40h64v340h-34q-62 0-68-74l-6-178q0-88 44-88z" class="shell"/><path d="M524 40h-64v340h34q62 0 68-74l6-178q0-88-44-88z" class="shell"/><rect x="160" y="54" width="300" height="312" rx="16" class="shell"/><rect x="176" y="70" width="268" height="280" rx="9" class="scene"/>
+    ${seg(0, 107, 150)}${seg(1, 513, 262)}<circle data-r="s0" r="27" class="ink"/><circle data-r="s1" r="27" class="ink"/>${range(4).map(i => `<circle data-b cx="${513 + cos(i * PI / 2) * 24}" cy="${140 + sin(i * PI / 2) * 24}" r="11"/><rect data-b x="${96 + cos(i * PI / 2) * 24}" y="${268 + sin(i * PI / 2) * 24}" width="22" height="22" rx="6"/>`).join('')}
+    <g data-r="p0"><circle cx="310" cy="190" r="74" fill="none" stroke="var(--mid)" stroke-width="2"/>${range(36).map(i => `<path d="M310 122v-14" stroke="hsl(${i * 10} 85% 58%)" stroke-width="11" transform="rotate(${i * 10} 310 190)"/>`).join('')}<circle data-r="pin" r="11" fill="#fff" stroke="var(--ink)" stroke-width="4"/><circle data-r="pick" cx="310" cy="190" r="42"/></g>
+    <g data-r="p1"><path data-r="wave" class="curve"/><path data-r="wave2" class="curve" opacity=".45"/></g><g data-r="p2"><path data-r="cube" class="ring" style="stroke:var(--hl);stroke-linejoin:round;stroke-width:4"/><path data-r="cubeb" class="ring2"/></g>${txt(310, 328, 21, '', 'data-r="cap" text-anchor="middle" font-weight="700"')}</g>`
+  const r = refs(svg), G = [0, 1].map(n => [...svg.querySelectorAll(`[data-g="${n}"]`)]), V = [...svg.querySelectorAll('[data-v]')], B = [...svg.querySelectorAll('[data-b]')]
   return (t, p, lang) => {
-    const s = t % 6.4, all = ease(s / 5), live = s < 5.1 ? 1 : 1 - ease((s - 5.1) / .3)
-    files.forEach((e, i) => { const q = (t * .42 + i / n) % 1, [x, y] = curve(q), near = p && hypot(p.x * 620 - x, p.y * 420 - y) < 40 ? .5 : 0; set(e, { transform: `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${((q - .5) * 44).toFixed(1)}) scale(${(.55 + sin(PI * q) * .6 + near).toFixed(3)})`, opacity: live * min(1, sin(PI * q) * 3) }) })
-    set(r.ring, { 'stroke-dashoffset': (T * (1 - all)).toFixed(1) }); say(r.pct, all >= .999 ? '✓' : floor(all * 100) + '%')
-    bars.forEach((e, i) => set(e, { width: (84 * clamp(all * 3 - i)).toFixed(1) })); lights.forEach((e, i) => set(e, { opacity: all * 3 > i + 1 ? 1 : .3 + .7 * (floor(t * 8 + i * 3) % 2) }))
-    say(r.cap, lang === 'pt' ? 'Fila de cópias com pausa e desfazer' : 'Copy queue with pause and undo')
+    const L = 4.200, act = floor(t / L) % 3, s = t % L, in_ = ease(s / .4) * (1 - ease((s - L + .35) / .35)); range(3).forEach(i => { set(r['p' + i], { display: i === act ? '' : 'none', opacity: in_, transform: `translate(310 190) scale(${mix(.6, 1, in_).toFixed(3)}) translate(-310 -190)` }) })
+    const hue = p ? (Math.atan2(p.y * 420 - 190, p.x * 620 - 310) / TAU * 360 + 450) % 360 : t * 70 % 360, way = floor(s / 1.400) % 3, shake = act === 1 ? abs(sin(s * 2.250)) ** .6 : 0
+    // four effects of light: rainbow, one color breathing, a comet that runs, and the strength of the vibration
+    G.forEach((g, n) => g.forEach((e, i) => { let c, o = 1; if (act === 0) { if (way === 0) c = `hsl(${(i / N * 360 + t * 200) % 360} 90% 58%)`; else if (way === 1) { c = `hsl(${hue} 90% 58%)`; o = .25 + .75 * abs(sin(t * 2.600)) } else { c = `hsl(${hue} 90% 58%)`; o = max(.12, 1 - ((n ? i : N - i) / N + t * 1.100) % 1 * 1.600) } } else if (act === 1) { c = 'var(--hl)'; o = i / N < shake ? 1 : .14 } else { c = `hsl(${200 + sin(t + i / 4) * 60} 85% 58%)`; o = .9 } e.style.stroke = c; e.style.opacity = o }))
+    set(r.pin, { cx: 310 + sin(hue / 360 * TAU) * 75, cy: 190 - cos(hue / 360 * TAU) * 75 }); r.pick.style.fill = `hsl(${hue} 90% 58%)`
+    const wave = (f, h, d) => line(range(61).map(i => [196 + i * 3.800, 190 + sin(i * f + t * d) * h * shake * sin(i / 60 * PI)])); if (act === 1) { r.wave.setAttribute('d', wave(.7, 62, 26)); r.wave2.setAttribute('d', wave(.45, 44, -19)) }
+    V.forEach((e, i) => { const q = (t * 1.600 + i / 4) % 1; set(e, { cx: i % 2 ? 513 : 107, cy: i % 2 ? 262 : 150, r: 50 + q * 130, opacity: act === 1 ? (1 - q) * shake * .7 : 0 }) })
+    // turning in space: the whole device leans, and a cube on its screen turns with it
+    const gy = act === 2 ? in_ : 0, yaw = (p ? (p.x - .5) * 2 : sin(t * 1.700)) * .75 * gy, pitch = (p ? (p.y - .5) * 2 : cos(t * 1.300)) * .5 * gy, roll = sin(t * 1.100) * 11 * gy + (p && act < 2 ? (p.x - .5) * 6 : 0), jx = shake * sin(t * 95) * 5, jy = shake * cos(t * 83) * 4
+    r.body.setAttribute('transform', `translate(${(310 + jx).toFixed(1)} ${(210 + jy).toFixed(1)}) rotate(${roll.toFixed(2)}) skewY(${(yaw * 13).toFixed(2)}) scale(${cos(yaw).toFixed(3)} ${cos(pitch).toFixed(3)}) translate(-310 -210)`)
+    if (act === 2) { const v = range(8).map(i => { let x = i & 1 ? 1 : -1, y = i & 2 ? 1 : -1, z = i & 4 ? 1 : -1; const a = yaw * 2.400 + t * .5, b = pitch * 2.400 + .5; [x, z] = [x * cos(a) - z * sin(a), x * sin(a) + z * cos(a)]; [y, z] = [y * cos(b) - z * sin(b), y * sin(b) + z * cos(b)]; const k = 190 / (4 - z); return [310 + x * k, 186 + y * k] }); r.cube.setAttribute('d', [[0, 1, 3, 2, 0], [4, 5, 7, 6, 4], [0, 4], [1, 5], [2, 6], [3, 7]].map(q => line(q.map(i => v[i]))).join('')); r.cubeb.setAttribute('d', line([[196, 190 + yaw * 60], [424, 190 - yaw * 60]])) }
+    B.forEach((e, i) => { e.style.fill = act === 0 ? `hsl(${(hue + i * 45) % 360} 85% 58%)` : floor(t * 6) % 8 === i ? 'var(--hl)' : 'var(--mid)' })
+    ;[0, 1].forEach(n => { const a = t * (n ? -2.300 : 2); set(r['s' + n], { cx: (n ? 513 : 107) + cos(a) * 11, cy: (n ? 262 : 150) + sin(a) * 11 }) })
+    say(r.cap, lang === 'pt' ? [['Arco-íris', 'Respiração', 'Cometa'][way], 'Vibração', 'Giroscópio'][act] : [['Rainbow', 'Breathing', 'Comet'][way], 'Vibration', 'Gyroscope'][act])
+  }
+}
+
+/* Vrumbi, the route: the city is built block by block, the route is calculated through its streets, and at a closed street it is made again. */
+function route(svg) {
+  const C = 7, R = 6, S = 54, TONES = [['#ffd9a8', '#e8a765', '#c98445'], ['#f7b5c4', '#d9849a', '#b7647b'], ['#bfe3f2', '#86bcd4', '#5f98b3'], ['#fff3dd', '#dccbab', '#b9a583'], ['#cfe6b8', '#9fc281', '#7a9e5e']], iso = (x, y, z = 0) => [310 + (x - y) * S * .72, 88 + (x + y) * S * .37 - z], blocks = []
+  for (let j = 0; j < R; j++) for (let i = 0; i < C; i++) blocks.push({ i, j, h: 10 + (i * 31 + j * 47 + i * j * 13) % 34, tone: TONES[(i * 3 + j * 7 + i * j) % 5], tree: [2, 9, 18, 25, 33, 40].includes(j * C + i) })
+  const a = [[0, 6], [2, 6], [2, 3], [4, 3], [4, 1], [7, 1], [7, 0]].map(([x, y]) => [x, min(y, R)]), b = [[2, 3], [2, 2], [5, 2], [5, 1], [7, 1], [7, 0]], full = [[0, 6], [2, 6], [2, 3], [2, 2], [5, 2], [5, 1], [7, 1], [7, 0]]
+  const along = list => { const steps = []; let total = 0; for (let i = 1; i < list.length; i++) { const d = abs(list[i][0] - list[i - 1][0]) + abs(list[i][1] - list[i - 1][1]); steps.push([total, d]); total += d } return { total, at: q => { const v = clamp(q) * total, i = max(0, steps.findIndex(([o, d]) => v <= o + d)), k = (v - steps[i][0]) / steps[i][1]; return [mix(list[i][0], list[i + 1][0], k), mix(list[i][1], list[i + 1][1], k)] } } }, F = along(full)
+  const d = l => line(l.map(q => iso(...q))), quad = (i, j, h, k) => { const m = .19, p = [[i + m, j + m], [i + 1 - m, j + m], [i + 1 - m, j + 1 - m], [i + m, j + 1 - m]]; return k === 0 ? p.map(q => iso(...q, h)) : k === 1 ? [iso(...p[3], h), iso(...p[2], h), iso(...p[2]), iso(...p[3])] : [iso(...p[2], h), iso(...p[1], h), iso(...p[1]), iso(...p[2])] }
+  svg.innerHTML = `<g data-r="map"><path d="${d([[0, 0], [C, 0], [C, R], [0, R]])}Z" class="road"/><path data-r="old" d="${d(a)}" class="ring" pathLength="1" style="stroke:var(--mid);stroke-width:9;stroke-linejoin:round"/><path data-r="way" d="${d(full)}" pathLength="1" class="ring" style="stroke:var(--hl);stroke-width:10;stroke-linejoin:round;stroke-linecap:round"/><g data-r="car0"><ellipse rx="17" ry="9" class="shade"/></g>${blocks.map((q, n) => `<g data-k="${n}">${q.tree ? `<path data-q class="wall"/><circle data-q r="13" fill="#3f9d57"/><circle data-q r="9" fill="#5cbb70"/>` : [2, 1, 0].map(k => `<path data-q fill="${q.tone[k]}"/>`).join('')}</g>`).join('')}<path data-r="over" d="${d(full)}" pathLength="1" class="ring" style="stroke:var(--hl);stroke-width:5;stroke-linejoin:round;stroke-linecap:round;opacity:.8"/><circle data-r="ping" fill="none" style="stroke:var(--hl)" stroke-width="4"/><g data-r="stop"><path d="M-20-8h40v14h-40z" fill="#fff" stroke="#d2361f" stroke-width="3"/><path d="M-12-8l-7 14M2-8l-7 14M16-8l-7 14" stroke="#d2361f" stroke-width="5"/></g><g data-r="end"><path d="M0 0C-24-26-20-50 0-50S24-26 0 0z" class="ac"/><circle cy="-31" r="8" fill="#fff"/></g><image data-r="car" href="icones/vrumbi-nav.svg" width="68" height="47" x="-34" y="-38"/></g><g data-r="tag">${box(20, 20, 290, 74, 16, 'ac')}${txt(40, 52, 25, '', 'data-r="big" class="on" font-weight="800"')}${txt(40, 79, 18, '', 'data-r="small" class="on"')}</g>`
+  const r = refs(svg), K = [...svg.querySelectorAll('[data-k]')].map(g => [...g.children])
+  return (t, p, lang) => {
+    const s = t % 12, pt = lang === 'pt', close = ease((s - 11.300) / .6), built = i => { const q = clamp((s - .1 - i * .07) / .7); return q <= 0 ? 0 : q >= 1 ? 1 : 1 - Math.exp(-6 * q) * cos(q * 9) }
+    blocks.forEach((b, n) => { const h = b.h * built(b.i + b.j) * (1 - close); if (b.tree) { const c = iso(b.i + .5, b.j + .5); K[n][0].setAttribute('d', line([c, [c[0], c[1] - h * .4]])); set(K[n][1], { cx: c[0], cy: c[1] - 14, r: max(0, 15 * built(b.i + b.j) * (1 - close)) }); set(K[n][2], { cx: c[0] - 11, cy: c[1] - 4 + sin(t * 2 + n), r: max(0, 10 * built(b.i + b.j) * (1 - close)) }) } else range(3).forEach(k => K[n][k].setAttribute('d', line(quad(b.i, b.j, h, [2, 1, 0][k])) + 'Z')) })
+    const drawn = ease((s - 1.500) / 1.200), blocked = s > 5.200, again = ease((s - 5.500) / .9), run = s < 5.200 ? ease((s - 3) / 2.200) * .33 : mix(.33, 1, ease((s - 6.300) / 4.300)), at = F.at(run), xy = iso(...at)
+    set(r.old, { 'stroke-dasharray': `${drawn} 2`, opacity: s > 1.500 ? 1 : 0 }); r.old.style.stroke = blocked ? 'var(--mid)' : 'var(--hl)'; set(r.way, { 'stroke-dasharray': `${mix(7 / F.total, 1, again)} 2`, opacity: blocked ? 1 - close : 0 })
+    r.over.setAttribute('d', blocked ? d(full) : d(a)); set(r.over, { 'stroke-dasharray': `${blocked ? mix(7 / F.total, 1, again) : drawn} 2` }); r.over.style.opacity = s > 1.500 ? .85 * (1 - close) : 0; const ring = t * 1.100 % 1; set(r.ping, { cx: xy[0], cy: xy[1] - 8, r: 12 + ring * 34, opacity: s > 2.800 ? (1 - ring) * .8 * (1 - close) : 0 })
+    set(r.car, { transform: `translate(${xy[0].toFixed(1)} ${xy[1].toFixed(1)})`, opacity: ease((s - 2.500) / .4) * (1 - close) }); set(r.car0, { transform: `translate(${xy[0].toFixed(1)} ${xy[1].toFixed(1)})`, opacity: s > 2.700 && s < 11.300 ? 1 : 0 })
+    const e = iso(7, 0), hop = s < 2.200 ? (1 - ease((s - 1.800) / .4)) * 120 : abs(sin(t * 2.600)) * 8; set(r.end, { transform: `translate(${e[0]} ${(e[1] - hop).toFixed(1)})`, opacity: ease((s - 1.800) / .2) * (1 - close) })
+    const c = iso(3, 3), z = blocked ? 1 + .5 * (1 - ease((s - 5.200) / .4)) : 0; set(r.stop, { transform: `translate(${c[0]} ${c[1]}) scale(${z.toFixed(2)})`, opacity: blocked ? 1 - close : 0 })
+    const sway = p ? (p.x - .5) * 16 : sin(t * .5) * 5; r.map.setAttribute('transform', `translate(${sway.toFixed(1)} ${(26 + (p ? (p.y - .5) * 10 : 0)).toFixed(1)})`)
+    const left = (18.4 * (1 - run)).toFixed(1); say(r.big, s < 2.800 ? (pt ? 'Calculando a rota' : 'Working out the route') : blocked && s < 6.400 ? (pt ? 'Rua bloqueada' : 'Street closed') : run > .98 ? (pt ? 'Você chegou' : 'You have arrived') : `${pt ? left.replace('.', ',') : left} km`); say(r.small, s < 2.800 ? (pt ? 'No próprio celular, sem internet' : 'On the phone itself, with no internet') : blocked && s < 6.400 ? (pt ? 'Nova rota em instantes' : 'A new route right away') : pt ? 'Mapa offline de 217 países' : 'Offline maps of 217 countries'); set(r.tag, { opacity: ease(s / .4) * (1 - close) })
+  }
+}
+
+/* Vrumbi Treino, the week: the plan fills day by day, the rings of the goals close, and the activity changes. */
+function week(svg) {
+  const days = { pt: 'STQQSSD', en: 'MTWTFSS' }, goal = [.45, .7, .3, .85, .55, 1, .4], T3 = [92, 70, 48], colors = ['var(--hl)', '#ff7a59', '#5ad1ff'], PIC = ['M-6-30a7 7 0 1 0 .1 0M-8-10L6-14 14 0 24-6M6-14L-4 8 12 20 8 36M-4 8L-14 26-28 28M6-14L-10-2-20-8', 'M-24 22a14 14 0 1 0 .1 0M24 22a14 14 0 1 0 .1 0M-24 36L-10 10 12 10 24 36M-10 10L2 34 14 4M-16 6h10M10 2h10M6-26a6 6 0 1 0 .1 0M4-12L-8 6', 'M14-10a8 8 0 1 0 .1 0M-30 12L-8-2 4-14-14-20M-34 24q8-8 16 0t16 0 16 0 16 0M-34 36q8-8 16 0t16 0 16 0 16 0']
+  svg.innerHTML = `<g transform="translate(176 172)">${T3.map((q, i) => `<circle r="${q}" fill="none" stroke="var(--soft)" stroke-width="17"/><circle data-o r="${q}" fill="none" style="stroke:${colors[i]}" stroke-width="17" stroke-linecap="round" pathLength="1" transform="rotate(-90)"/>`).join('')}<path data-r="act" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>${range(7).map(i => `<rect x="${330 + i * 38}" y="60" width="24" height="210" rx="12" class="soft"/><rect data-d x="${330 + i * 38}" width="24" rx="12"/><path data-k d="M${336 + i * 38} 0l5 6 8-11" fill="none" stroke="var(--bg)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>${txt(342 + i * 38, 300, 19, '', 'data-l text-anchor="middle" font-weight="700"')}`).join('')}${range(24).map(() => '<rect data-c width="9" height="14" rx="3"/>').join('')}${txt(310, 384, 46, '', 'data-r="km" text-anchor="middle" font-weight="800"')}${txt(310, 412, 18, '', 'data-r="cap" text-anchor="middle"')}`
+  const r = refs(svg), q = s => [...svg.querySelectorAll(s)], O = q('[data-o]'), D = q('[data-d]'), K = q('[data-k]'), L = q('[data-l]'), P = q('[data-c]')
+  return (t, p, lang) => {
+    const s = t % 8.500, spring = v => v <= 0 ? 0 : v >= 1 ? 1 : 1 - Math.exp(-6 * v) * cos(v * 9), pt = lang === 'pt'; let done = 0
+    D.forEach((e, i) => { const v = spring((s - .3 - i * .48) / .8), h = max(0, 210 * goal[i] * v), n = p && abs(p.x * 620 - 342 - i * 38) < 19 ? 8 : 0; done += clamp(v) * goal[i]; set(e, { y: 270 - h - n, height: h + n }); e.style.fill = i === 5 ? 'var(--hl)' : 'var(--ink)'; set(K[i], { transform: `translate(0 ${(290 - h - n).toFixed(1)})`, opacity: h > 34 ? 1 : 0 }); say(L[i], days[lang][i]) })
+    const all = done / goal.reduce((a, b) => a + b); O.forEach((e, i) => set(e, { 'stroke-dasharray': `${max(.001, clamp(all * [1, .86, .94][i])).toFixed(3)} 2` }))
+    const k = floor(t / 1.700) % 3, a = t % 1.700 / 1.700, z = spring(a * 2.200) * (1 - ease((a - .88) / .12)); set(r.act, { d: PIC[k], transform: `scale(${max(0, z * .82).toFixed(3)}) rotate(${((1 - z) * 60).toFixed(1)}) translate(0 ${(sin(t * 9) * 2).toFixed(1)})` })
+    P.forEach((e, i) => { const v = (s - 4.100 - i % 4 * .05) / 2, x = 532 + cos(i * 2.400) * 190 * v, y = 70 - (100 + i * 37 % 90) * v + 330 * v * v; set(e, { transform: `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(i * 40 + t * 300).toFixed(0)}) scale(1 ${cos(t * 9 + i).toFixed(2)})`, opacity: v > 0 && v < 1 ? 1 - v * v : 0 }); e.style.fill = [...colors, 'var(--ink)'][i % 4] })
+    const km = (42.2 * all).toFixed(1); say(r.km, `${pt ? km.replace('.', ',') : km} km`); say(r.cap, pt ? '45 atividades, plano de corrida e metas' : '45 activities, a running plan and goals')
+  }
+}
+
+/* Urnapad, the countries: a globe of points turns, a place lights up, and the word of its language goes by. */
+function globe(svg) {
+  const N = 460, points = range(N).map(i => { const y = 1 - 2 * (i + .5) / N, a = i * 2.39996, q = Math.sqrt(1 - y * y); return [cos(a) * q, y, sin(a) * q] }).filter(([x, y, z]) => sin(x * 3.1 + 1) + sin(y * 4.3 + z * 2) + cos(z * 3.7 - x) > -.35), words = ['Voto', 'Vote', 'Stimme', '投票', 'Oy', 'Głos', 'Ψήφος', 'Голос', 'Suara', 'Röst', 'वोट', 'Hlas'], spots = words.map((_, i) => { const a = i * 2.1, y = sin(i * 1.7) * .62, q = Math.sqrt(1 - y * y); return [cos(a) * q, y, sin(a) * q] }), R = 158
+  svg.innerHTML = `<circle cx="310" cy="190" r="${R + 14}" class="soft"/><g data-r="dots">${points.map(() => '<circle class="ink"/>').join('')}</g><path data-r="arc" class="ring" style="stroke:var(--hl);stroke-width:4;stroke-linecap:round" pathLength="1"/>${words.map(w => `<g data-w><circle r="8" class="hl"/><g><rect y="-47" height="36" rx="12" class="ac"/>${txt(0, -22, 21, w, 'text-anchor="middle" class="on" font-weight="700"')}</g></g>`).join('')}${txt(310, 408, 24, '', 'data-r="cap" text-anchor="middle" font-weight="700"')}`
+  const r = refs(svg), dots = [...r.dots.children], G = [...svg.querySelectorAll('[data-w]')]; let turn = 0, last = 0, sized = false
+  return (t, p, lang) => {
+    if (!sized) { sized = true; G.forEach(g => { const w = max(54, g.querySelector('text').getComputedTextLength() + 28); set(g.querySelector('rect'), { x: -w / 2, width: w }) }) }
+    turn += clamp(t - last, 0, .1) * (p ? (p.x - .5) * 5 : .75); last = t; const s = t % 6.500, grow = ease(s / .9), c = cos(turn), d = sin(turn), lean = p ? (p.y - .5) * .8 : .3, u = cos(lean), v = sin(lean), see = ([x, y, z]) => { const X = x * c - z * d, Z = x * d + z * c; return [310 + X * R, 190 + (y * u - Z * v) * R, y * v + Z * u] }
+    points.forEach((q, i) => { const [x, y, z] = see(q), k = clamp(grow * 1.600 - (q[1] + 1) * .3); set(dots[i], { cx: x.toFixed(1), cy: mix(y - 200, y, k).toFixed(1), r: (max(0, 2.200 + z * 1.900) * k).toFixed(2), opacity: (.3 + .6 * clamp(z)).toFixed(2) }) })
+    let from = null, to = null; const now = floor(t / 1.100)
+    G.forEach((g, i) => { const [x, y, z] = see(spots[i]), on = clamp((z - .28) * 4) * ease((s - .7) / .4); set(g, { transform: `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(on * (.8 + z * .4)).toFixed(3)})`, opacity: on }); if (z > .3) { if (!from) from = [x, y]; else if (!to || i === now % 12) to = [x, y] } })
+    if (from && to) { const q = t % 1.100 / 1.100, m = [(from[0] + to[0]) / 2, min(from[1], to[1]) - 90]; set(r.arc, { d: `M${from.map(v => v.toFixed(1)).join(' ')}Q${m.map(v => v.toFixed(1)).join(' ')} ${to.map(v => v.toFixed(1)).join(' ')}`, 'stroke-dasharray': '.25 2', 'stroke-dashoffset': (.25 - q * 1.300).toFixed(3), opacity: s > 1 ? 1 : 0 }) }
+    const n = ease((s - .5) / 1.600); say(r.cap, lang === 'pt' ? `${Math.round(79 * n)} países, ${Math.round(73 * n)} idiomas` : `${Math.round(79 * n)} countries, ${Math.round(73 * n)} languages`)
   }
 }
 
 const refs = svg => Object.fromEntries([...svg.querySelectorAll('[data-r]')].map(e => [e.dataset.r, e]))
-export const scenes = { tuxkeys: series([[tuxkeys, 5.6], [gamepad, 8], [voice, 5.6]]), vrumbi, tuxjoy, wakedrim: series([[wakedrim, 12], [world, 6.6], [timers, 6.5]]), urnapad, tuxvolt, tuxstyle, 'vrumbi-clima': series([[clima, 20], [radar, 6.5]]), 'vrumbi-treino': treino, tuxgrid, tuxfiles: series([[filesFolder, 7], [filesSearch, 6], [filesCopy, 6.4]]), missions, layers, network }
+export const scenes = { tuxkeys: series([[tuxkeys, 5.6], [gamepad, 8], [voice, 5.6]]), vrumbi: series([[route, 12], [vrumbi, 10]]), tuxjoy: series([[joyLights, 12.6], [tuxjoy, 7]]), wakedrim: series([[wakedrim, 12], [world, 6.6], [timers, 6.5]]), urnapad: series([[globe, 6.5], [urnapad, 19.2]]), tuxvolt, tuxstyle, 'vrumbi-clima': series([[clima, 20], [radar, 6.5]]), 'vrumbi-treino': series([[treino, 14], [week, 8.5]]), tuxgrid: series([[tuxgrid, 10.4], [gridBorders, 13.6]]), tuxfiles: filesVisit, missions, layers, network }

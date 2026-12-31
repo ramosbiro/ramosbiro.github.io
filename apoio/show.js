@@ -73,26 +73,37 @@ function moment() {
   const next = spans[i + 1], m = next ? hold((now - spans[i][1]) / Math.max(1, next[0] - spans[i][1])) : 0
   return { i, m, inside: hold((now - spans[i][0]) / (spans[i][1] - spans[i][0])) }
 }
+// in a cycle: a shape rests, goes to the next one and tells the page; jump() asks for one by its place in the list
+let at = 0, now_ = 0, next = 1, since = 0, tell = () => {}
+const gap = s => { const r = s.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight / 2) }
+const round = t => {
+  if (calm || scenes.length < 2) return { i: 0, m: 0, inside: .5 }
+  if (t - since > 6) since = t - 2.4
+  let m = hold((t - since - 2.4) / 1.5); if (m >= 1) { now_ = next; next = (now_ + 1) % scenes.length; since = t; m = 0; eased = 0 } else if (m > 0 && round.told !== next) { round.told = next; tell(next) }
+  return { i: now_, m, inside: .5 }
+}
+export const jump = n => { const t = performance.now() / 1000; if (scenes[n] && n !== now_ && t - since < 2.5) { next = n; since = t - 2.4; go() } }
+export const onshape = f => { tell = f }
 function frame(ms) {
-  running = 0; const t = calm ? 0 : ms / 1000, turn = loop && scenes.length > 1 ? t / 4.4 : 0, { i, m, inside } = loop ? { i: Math.floor(turn) % scenes.length, m: hold((turn % 1 - .66) / .34), inside: .5 } : moment(), j = loop ? (i + 1) % scenes.length : Math.min(i + 1, scenes.length - 1)
+  running = 0; const t = calm ? 0 : ms / 1000, { i, m, inside } = loop ? round(t) : moment(), j = loop ? next : Math.min(i + 1, scenes.length - 1)
   if (!scenes[i] || !scenes[j]) return
-  if (loop) { const b = spots[0].getBoundingClientRect(), out = b.bottom < -200 || b.top > innerHeight + 200; if (out || quiet()) { gl.clearColor(0, 0, 0, 0); if (out) { gl.clear(gl.COLOR_BUFFER_BIT); return } } }
-  if (pair !== i) { pair = i; send('a', scenes[i].at); send('ca', scenes[i].color); send('b', scenes[j].at); send('cb', scenes[j].color) }
-  const see = n => { const r = spots[loop ? 0 : n].getBoundingClientRect(); return [(r.x + r.width / 2) / innerWidth * 2 - 1, 1 - (r.y + r.height / 2) / canvas.clientHeight * 2, Math.min(r.width, r.height) / 2 * .84] }, A = see(i), B = see(j), k = ease(m)
+  if (loop) { at = spots.reduce((a, s, n) => gap(s) < gap(spots[a]) ? n : a, 0); const b = spots[at].getBoundingClientRect(), out = b.bottom < -200 || b.top > innerHeight + 200; if (out || quiet()) { gl.clearColor(0, 0, 0, 0); if (out) { gl.clear(gl.COLOR_BUFFER_BIT); return } } }
+  if (pair !== i * 100 + j) { pair = i * 100 + j; send('a', scenes[i].at); send('ca', scenes[i].color); send('b', scenes[j].at); send('cb', scenes[j].color) }
+  const see = n => { const r = spots[loop ? at : n].getBoundingClientRect(); return [(r.x + r.width / 2) / innerWidth * 2 - 1, 1 - (r.y + r.height / 2) / canvas.clientHeight * 2, Math.min(r.width, r.height) / 2 * .84] }, A = see(i), B = see(j), k = ease(m)
   const beat = scenes[i].beats && m < .5 || scenes[j].beats && m >= .5 ? Math.max(0, Math.sin(t * 2.6)) ** 6 * .05 : 0, unit = mix(A[2], B[2], k) * (1 + beat), W = innerWidth, H = canvas.clientHeight
   eased = eased === null || calm ? m : eased + (m - eased) * (Math.abs(m - eased) > .6 ? 1 : .16); burst *= .955; pointer = pointer.map((v, n) => v + (aim[n] - v) * .16)
   press += ((grip ? 1 : 0) - press) * (grip ? .1 : .07)
   if (!grip) { for (const n of [0, 1]) { const home = n ? 0 : Math.round(spin[0] / TAU) * TAU; speed[n] = (speed[n] + (home - spin[n]) * .010) * .93; spin[n] += speed[n] } }
   const w = ways[i] || ways[0], sway = spin[0] + Math.sin(t * .5) * .32 + (inside - .5) * w.spin + (aim[0] < 5 ? pointer[0] * .16 : 0)
   gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT)
-  gl.uniform1f(U.m, eased); gl.uniform1f(U.time, t); gl.uniform1f(U.ratio, W / H); gl.uniform1f(U.size, hold(unit / 74, 2.1, 3.9) * canvas.d); gl.uniform1f(U.dark, night ? 1 : mix(bright(i), bright(j), k)); gl.uniform1f(U.burst, burst); gl.uniform1f(U.press, press)
+  gl.uniform1f(U.m, eased); gl.uniform1f(U.time, t); gl.uniform1f(U.ratio, W / H); gl.uniform1f(U.size, hold(unit / 60, 2.1, 4.6) * canvas.d); gl.uniform1f(U.dark, night ? 1 : mix(bright(i), bright(j), k)); gl.uniform1f(U.burst, burst); gl.uniform1f(U.press, press)
   gl.uniform2f(U.turn, sway + ease(eased) * w.laps * TAU, spin[1] + Math.sin(t * .37) * .1 + Math.sin(eased * Math.PI) * w.lean); gl.uniform2f(U.place, mix(A[0], B[0], k), mix(A[1], B[1], k)); gl.uniform2f(U.scale, unit / W * 2, unit / H * 2); gl.uniform2f(U.mouse, ...pointer); gl.uniform4f(U.way, w.flow, w.blow, Math.cos(w.side), Math.sin(w.side))
   gl.drawArrays(gl.POINTS, 0, N)
   if (!calm && !document.hidden && !quiet()) running = requestAnimationFrame(frame)
 }
 const go = () => { running ||= requestAnimationFrame(frame) }
 // the hearts are on the page itself, the programs on cards of a strong color
-const bright = n => spots[loop ? 0 : n].closest('.act,[data-bright]') ? 1 : 0
+const bright = n => spots[loop ? at : n].closest('.act,[data-bright]') ? 1 : 0
 let loop = false, quiet = () => false, press = 0, grip = null, spin = [0, 0], speed = [0, 0], night = false
 export const tone = v => { night = v; go() }
 /** names: the programs, in the order of the page. */
