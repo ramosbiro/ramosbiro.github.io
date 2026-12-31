@@ -165,9 +165,30 @@ export async function palco(items, options = {}) {
               else{float x=b.x/(size.x-.04)*9.,y=1.-b.y/(size.y-.074);on=step(fract(x),.68)*step(y,.2+.75*abs(sin(floor(x)*1.7+time*1.6)));}}
             col+=c*on*.85;}
           col=mix(col,c,smoothstep(-.004,-.001,e));gl_FragColor=vec4(col,1.-smoothstep(-aa,aa,e));}` }), face = new T.Mesh(new T.PlaneGeometry(1, 1), m); face.renderOrder = 4; g.add(face); g.face = face; d.face.add(g); g.at = [0, 0, .3, .3]; return g })
+      // The hand: it takes a window by its title, carries it to the top, where the layouts come down, and lets go on a place.
+      const flat = (c, o = 1) => new T.MeshBasicMaterial({ color: new T.Color(c), transparent: true, opacity: o, toneMapped: false, depthTest: false, side: T.DoubleSide })
+      const arrow = new T.Shape(); [[0, 0], [0, -.09], [.021, -.07], [.036, -.103], [.05, -.097], [.036, -.064], [.064, -.064]].forEach(([x, y], i) => i ? arrow.lineTo(x, y) : arrow.moveTo(x, y))
+      const hand = new T.Group(), inside = new T.Mesh(new T.ShapeGeometry(arrow), flat('#ffffff')), rimmed = new T.Mesh(new T.ShapeGeometry(arrow), flat('#05070c')), wave = new T.Mesh(new T.RingGeometry(.86, 1, 48), flat('#ffffff', 0)); rimmed.scale.setScalar(1.24); rimmed.position.set(-.006, .009, 0); inside.renderOrder = 12; rimmed.renderOrder = 11; wave.renderOrder = 10; hand.add(rimmed, inside, wave); d.face.add(hand)
+      const bar = new T.Group(), bw = d.W * .66, bh = d.H * .2, plate = new T.Mesh(new T.ShapeGeometry(rr(bw, bh, .022)), flat('#10141d', .96)); plate.renderOrder = 6; bar.add(plate); d.face.add(bar)
+      const cw = bw / 4 - .022, ch = bh - .036, mid = n => (n - 1.5) * (bw / 4 - .003), cells = lay.map((l, n) => l.map(v => { const c = new T.Mesh(new T.PlaneGeometry(v[2] * cw - .006, v[3] * ch - .006), flat('#5b6679')); c.renderOrder = 7; bar.add(put(c, mid(n) + (v[0] + v[2] / 2 - .5) * cw, (.5 - v[1] - v[3] / 2) * ch, .004)); return c }))
+      const ghost = new T.Mesh(new T.PlaneGeometry(1, 1), flat('#ffffff', 0)); ghost.renderOrder = 3; d.face.add(ghost); const plain = new T.Color('#5b6679'), tints = colors.map(c => new T.Color(c)), AUTO = 3.4, DRAG = 5.8
       return { d, act(t, k) {
-        d.open(out(k * 1.05)); point(d, own, .1 + sin(t * .4) * .06, sin(t * .34) * .5); const L = 3.6, n = floor(t / L), s = t % L, a = lay[n % 4], b = lay[(n + 1) % 4]
-        wins.forEach((g, i) => { const q = clamp((s - 1.7 - i * .12) / 1.3), e = back(q), v = a[i].map((x, j) => mix(x, b[i][j], e)), air = sin(q * PI), W = d.W * .97, H = d.H * .95, w = max(.05, v[2] * W - .012), h = max(.05, v[3] * H - .012); g.visible = k > .97; put(g, (v[0] + v[2] / 2 - .5) * W, (.5 - v[1] - v[3] / 2) * H, .02 + air * (.3 + i * .05) + .03 * soft(1 - q) * abs(sin(t * 1.2 + i))); g.rotation.set(air * (i % 2 ? .7 : -.7), air * (i < 2 ? -1 : 1), 0); g.scale.set(w, h, 1); g.face.material.uniforms.size.value.set(w, h) })
+        d.open(out(k * 1.05)); const W = d.W * .97, H = d.H * .95, lap = floor(t / (AUTO + DRAG)), r = t % (AUTO + DRAG), drag = r < DRAG, s = drag ? r : r - DRAG, n = lap * 2 + (drag ? 0 : 1), a = lay[n % 4], b = lay[(n + 1) % 4], on = drag && k > .97, j = lap % 4
+        const near = drag ? soft(s / .8) * (1 - soft((s - 4.6) / .8)) : 0; point(d, own, mix(.1 + sin(t * .4) * .06, .04, near), mix(sin(t * .34) * .5, sin(t * .34) * .16, near))
+        const box = v => [(v[0] + v[2] / 2 - .5) * W, (.5 - v[1] - v[3] / 2) * H, max(.05, v[2] * W - .012), max(.05, v[3] * H - .012)], A = box(a[j]), B = box(b[j]), top = H / 2 - bh / 2 - .012, goal = [mid((n + 1) % 4) + (b[j][0] + b[j][2] / 2 - .5) * cw, top + (.5 - b[j][1] - b[j][3] / 2) * ch]
+        const grip = [A[0], A[1] + A[3] / 2 - .018], go = soft((s - .1) / .85), lift = soft((s - 1.05) / 1.05), aim = soft((s - 2.3) / .8), free = drag ? clamp((s - 3.5) / 1) : 0, held = on && s > 1 && s < 3.5, small_ = drag ? soft((s - 1.05) / .7) : 0
+        let px = mix(W * .36, grip[0], go), py = mix(-H * .36, grip[1], go); px = mix(px, 0, lift); py = mix(py, top - bh * .75, lift) + sin(lift * PI) * .05; px = mix(px, goal[0], aim); py = mix(py, goal[1], aim)
+        const press = held ? 1 : 0, ring = clamp((s - 1) / .5), last = clamp((s - 3.5) / .5), w2 = ring < 1 ? ring : last; hand.visible = on && s < 4.7; put(hand, px, py, .34); hand.scale.setScalar(press ? .88 : 1); for (const m of [inside, rimmed]) m.material.opacity = soft(s / .3) * (1 - soft((s - 4.1) / .5)); wave.scale.setScalar(.012 + w2 * .075); wave.material.opacity = w2 > 0 && w2 < 1 ? (1 - w2) * .9 : 0
+        const shown = on ? back(clamp((s - 1.55) / .5)) * (1 - soft((s - 3.55) / .35)) : 0; bar.visible = shown > .01; put(bar, 0, top + (1 - min(1, shown)) * .09, .2); bar.scale.set(mix(.7, 1, shown), max(.01, shown), 1)
+        const hot = soft((s - 2.75) / .25); cells.forEach((l, q) => l.forEach((c, i) => { const it = on && q === (n + 1) % 4 && i === j ? hot : 0; c.material.color.copy(plain).lerp(tints[j], it); c.position.z = .004 + it * .02 }))
+        ghost.visible = on && hot > 0 && free < 1; put(ghost, B[0], B[1], .012); ghost.scale.set(B[2], B[3], 1); ghost.material.color.copy(tints[j]); ghost.material.opacity = .28 * hot * (1 - free)
+        wins.forEach((g, i) => {
+          const f = box(a[i]), e = box(b[i]), q = drag ? clamp((s - 3.5 - (i === j ? 0 : .08 + i * .07)) / .95) : clamp((s - 1 - i * .12) / 1.3), z = back(q), air = sin(q * PI), v = f.map((x, y) => mix(x, e[y], z)); g.visible = k > .97
+          let depth = .02 + air * (.3 + i * .05) * (drag ? .4 : 1) + .03 * soft(1 - q) * abs(sin(t * 1.2 + i)), rx = air * (i % 2 ? .7 : -.7) * (drag ? .3 : 1), ry = air * (i < 2 ? -1 : 1) * (drag ? .3 : 1)
+          if (drag && i === j && s > 1) { // it hangs from the hand
+            const w = mix(f[2], W * .3, small_), h = mix(f[3], H * .36, small_), x = px, y = py - h / 2 + .018, lean = sin(clamp((s - 1.05) / 1.05) * PI) * .35; const m = soft(free * 1.15)
+            v[0] = mix(x, e[0], m); v[1] = mix(y, e[1], m); v[2] = mix(w, e[2], m); v[3] = mix(h, e[3], m); depth = mix(.02 + small_ * .14, .02, m) + sin(free * PI) * .08; rx = -lean * .6; ry = lean * (A[0] > 0 ? -1 : 1) }
+          put(g, v[0], v[1], depth); g.rotation.set(rx, ry, 0); g.scale.set(max(.05, v[2]), max(.05, v[3]), 1); g.face.material.uniforms.size.value.set(max(.05, v[2]), max(.05, v[3])); g.face.renderOrder = i === j && on ? 5 : 4 })
       } }
     },
     vrumbi(own) {
@@ -213,6 +234,7 @@ export async function palco(items, options = {}) {
   function fetch_(own) {
     if (own.asked) return; own.asked = true
     if (own.video) { const v = own.video, x = new T.VideoTexture(v); x.colorSpace = T.NoColorSpace; own.film = v; load('tuxstyle-0').then(p => { own.A.value = own.B.value = p }).catch(() => {}); v.addEventListener('playing', () => { own.A.value = own.B.value = x }, { once: true }); return }
+    if (!own.count) return
     load(own.id + '-0').then(x => { own.A.value = own.B.value = x; own.pictures = [x]; range(own.count - 1).reduce((p, i) => p.then(() => load(`${own.id}-${i + 1}`)).then(y => own.pictures.push(y)), Promise.resolve()).catch(() => {}) }).catch(() => {})
   }
   let W = 0, H = 0, ratio = 1, empty = false; const size = () => { if (innerWidth === W && abs(innerHeight - H) < 130 && W) return; W = innerWidth; H = innerHeight; const r = min(devicePixelRatio || 1, small ? 2 : 1.75) * ratio; gl.setPixelRatio(r); gl.setSize(W, H, false); canvas.style.height = H + 'px'; camera.aspect = W / H; camera.position.z = H / 2 / Math.tan(15 * PI / 180); camera.updateProjectionMatrix() }

@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* a file that did not arrive is asked for again, and the page never stays bare */addEventListener('error',e=>{const t=e.target,u=t&&(t.href||t.src);if(!u||!/^(LINK|SCRIPT)$/.test(t.tagName))return;if(t.tagName==='LINK'){if(t.rel!=='stylesheet')return;const n=+(t.dataset.n||0)+1;if(n<5)setTimeout(()=>{const l=t.cloneNode();l.dataset.n=n;l.href=u.replace(/[?&]again=\d+/,'')+(u.replace(/[?&]again=\d+/,'').includes('?')?'&':'?')+'again='+n;t.replaceWith(l)},500*n)}else{try{const k='again'+location.pathname,n=+(sessionStorage[k]||0);if(n<2){sessionStorage[k]=n+1;setTimeout(()=>location.reload(),900*(n+1))}}catch{}}},true)</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Leandro Ramos, full stack developer</title>
 <meta name="description" content="Projects by Leandro Ramos, senior full stack developer: Linux tools, Android apps and mission-critical web systems.">
@@ -14,7 +15,7 @@
 <link rel="icon" href="icones/lr.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light dark">
 <script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
-<link rel="stylesheet" href="style.css?v=86ccd5d1">
+<link rel="stylesheet" href="style.css?v=9ef82c0d">
 <link rel="preload" href="fonte.woff2" as="font" type="font/woff2" crossorigin>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Leandro Ramos","url":"https://ramosbiro.github.io/","jobTitle":"Senior Full Stack Developer","sameAs":["https://github.com/ramosbiro","https://www.linkedin.com/in/ramosbiro"]}</script>
 </head>
@@ -224,6 +225,6 @@
   <button type="button" id="theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/><g class="sun"><circle cx="12" cy="12" r="4.500"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10l2 2M19 5l-2 2M7 17l-2 2"/></g></svg></button>
   <button type="button" id="motion"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M8.500 5v14M15.500 5v14"/><path class="play" d="M8 5l11 7-11 7z"/></svg></button>
 </div>
-<script type="module" src="page.js?v=86ccd5d1"></script>
+<script type="module" src="page.js?v=97b6466a"></script>
 </body>
 </html>
