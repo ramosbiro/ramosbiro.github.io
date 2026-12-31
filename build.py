@@ -105,13 +105,13 @@ def project(entry):
     {built}
     <p class="links">{links}</p>
   </div>
-  {FILM if key == "tuxstyle" else ART.format(key=key)}
+  <div class="art">{FILM if key == "tuxstyle" else ART.format(key=key)}</div>
 </div></article>'''
 
 
 with open("page.html", encoding="utf-8") as file:
     page = file.read()
 # a new address for each change, so that nobody gets a new page with an old style
-page = re.sub(r'(?<=")(style\.css|page\.js)(?=")', lambda m: m[1] + "?v=" + hashlib.sha256(b"".join(pathlib.Path(n).read_bytes() for n in ("style.css", "page.js", "scenes.js", "vrumbi.js", "animacao.js", "pilha.js"))).hexdigest()[:8], page)
+page = re.sub(r'(?<=")(style\.css|page\.js)(?=")', lambda m: m[1] + "?v=" + hashlib.sha256(b"".join(pathlib.Path(n).read_bytes() for n in ("style.css", "page.js", "scenes.js", "vrumbi.js", "animacao.js", "pilha.js", "palco.js"))).hexdigest()[:8], page)
 with open("index.html", "w", encoding="utf-8") as file:
     file.write(page.replace("<!-- projects -->", "\n".join(map(project, PROJECTS)).replace('<article class="card" id="vrumbi-clima"', '<div class="pair"><article class="card" id="vrumbi-clima"').replace('<article class="card" id="wakedrim"', '</div><article class="card" id="wakedrim"')))

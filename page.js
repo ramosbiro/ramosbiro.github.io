@@ -1,7 +1,7 @@
 import { scenes } from './scenes.js?v=17'
 import { write } from './animacao.js?v=2'
 import { start, tone, jump, onshape } from './apoio/show.js?v=9'
-import { arrive } from './pilha.js?v=2'
+import { arrive } from './pilha.js?v=3'
 import { vrumbi, vrumbiShow } from './vrumbi.js?v=1'
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], root = document.documentElement, cards = $$('.card')
 const keep = (k, v) => { try { localStorage.setItem(k, v) } catch {} }, kept = k => { try { return localStorage.getItem(k) } catch { return null } }
@@ -32,9 +32,10 @@ function label() {
 $('#lang').onclick = () => { lang = tongue = lang === 'pt' ? 'en' : 'pt'; speak(); drawAll(); history.replaceState(null, '', '?lang=' + lang + location.hash) }
 
 /* Theme: the one of the system until the visitor picks one */
+let world = null
 const system = matchMedia('(prefers-color-scheme: dark)'), calm = matchMedia('(prefers-reduced-motion: reduce)')
 const dark = () => root.dataset.theme ? root.dataset.theme === 'dark' : system.matches
-const paint = () => { root.classList.toggle('dark', dark()); tone(dark()); label() }
+const paint = () => { root.classList.toggle('dark', dark()); tone(dark()); world?.style(); label() }
 system.onchange = paint
 $('#theme').onclick = e => {
   const next = dark() ? 'light' : 'dark', change = () => { root.dataset.theme = next; keep('theme', next); paint() }
@@ -47,7 +48,7 @@ $('#theme').onclick = e => {
 let moving = kept('motion') ? kept('motion') === 'on' : !calm.matches
 const rest_ = f => (window.requestIdleCallback || (g => setTimeout(g, 60)))(f, { timeout: 1500 })
 const arts = $$('[data-scene]').map(svg => {
-  const art = { svg, t: 3.200, pointer: null, seen: false, cost: 0, turn: 0 }
+  const art = { svg, card: svg.closest('.card'), t: 3.200, pointer: null, seen: false, cost: 0, turn: 0 }
   const move = e => { const b = svg.getBoundingClientRect(); art.pointer = { x: (e.clientX - b.x) / b.width, y: (e.clientY - b.y) / b.height }; if (!moving) draw(art, true) }
   svg.addEventListener('pointermove', move, { passive: true }); svg.addEventListener('pointerdown', move, { passive: true })
   for (const n of ['pointerleave', 'pointercancel']) svg.addEventListener(n, () => { art.pointer = null })
@@ -62,6 +63,15 @@ arts.forEach(a => watch.observe(a.svg))
 const movie = $('video.scene-art'); let near = false
 const film = () => { if (!movie || !near) return; const src = `estilo-${lang}.mp4`; if (movie.getAttribute('src') !== src) movie.src = src; if (moving && movie.seen) movie.play().catch(() => {}); else movie.pause() }
 if (movie) { new IntersectionObserver(l => { near ||= l.at(-1).isIntersecting; film() }, { rootMargin: '1200px' }).observe(movie); new IntersectionObserver(l => { movie.seen = l.at(-1).isIntersecting; film() }).observe(movie) }
+
+/* The devices in 3D take the place of the drawings where the browser can make them; without them the drawings go on */
+const SHOTS = { tuxkeys: 4, tuxstyle: 0, tuxvolt: 4, tuxfiles: 3, tuxjoy: 1, tuxgrid: 0, vrumbi: 4, 'vrumbi-clima': 4, 'vrumbi-treino': 4, wakedrim: 4, urnapad: 4 }
+async function three() {
+  if (calm.matches || !document.createElement('canvas').getContext('webgl2')) return
+  const { palco } = await import('./palco.js?v=1'); await document.fonts?.ready
+  world = await palco(cards.map(c => ({ id: c.id, spot: c.querySelector('.art'), count: SHOTS[c.id], video: c.querySelector('video') }))); root.classList.add('three'); queue.length = 0
+  const still = () => { if (!moving) world.frame(performance.now(), true) }; addEventListener('scroll', still, { passive: true }); still()
+}
 
 $('#copy').onclick = async e => {
   const word = e.currentTarget.querySelector('span'), say = t => { word.textContent = t }
@@ -81,8 +91,9 @@ rest_(() => start(order, true, () => !moving))
 let last = 0
 function tick(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now
+  world?.frame(now)
   // a drawing that weighs on this device moves at half the pace of the screen
-  arts.forEach(a => { if (!a.seen || !a.draw) return; a.t += dt; if (a.cost > 5 && (a.turn ^= 1)) return; const from = performance.now(); draw(a); a.cost += (performance.now() - from - a.cost) * .1 })
+  arts.forEach(a => { if (!a.seen || !a.draw || world && a.card) return; a.t += dt; if (a.cost > 5 && (a.turn ^= 1)) return; const from = performance.now(); draw(a); a.cost += (performance.now() - from - a.cost) * .1 })
   if (moving) requestAnimationFrame(tick)
 }
 const play = () => { root.classList.toggle('still', !moving); if (moving || !$('.driver').firstChild) perform(true); if (!moving) perform(false); label(); film(); if (moving) requestAnimationFrame(n => { last = n; tick(n) }) }
@@ -92,7 +103,7 @@ speak(); paint(); hello()
 /* The other languages, with the flags; without them the button above goes on */
 const texts = new URL('./textos.js?v=2', import.meta.url).href
 import('/idiomas/pagina.js?v=1').then(m => m.page($('#lang'), texts, (k, say) => { tell = say; if (k === tongue) return; lang = k === 'pt' ? 'pt' : 'en'; tongue = k; speak(); drawAll(); queueMicrotask(hello) })).catch(() => {})
-root.classList.add('js'); next(); play(); document.fonts?.ready.then(() => { if (!moving) drawAll() })
+root.classList.add('js'); next(); play(); rest_(() => three().catch(e => console.warn(e))); document.fonts?.ready.then(() => { if (!moving) drawAll() })
 
 /* A page left open, or kept by the phone, fetches the new version by itself */
 const version = t => t.match(/page\.js\?v=([0-9a-f]+)/)?.[1], mine = version(document.querySelector('script[type=module]').src)

@@ -12,7 +12,7 @@ function letters(e, wait) {
 export function rise(face, wait = 0) {
   face.style.visibility = ''; if (calm) return
   show(face, 'translateY(110px)', wait, 850)
-  const art = face.querySelector(':scope > .scene-art'), side = art && art.offsetLeft < face.offsetWidth * .3 ? -1 : 1; if (art && !face.matches('.job')) show(art, innerWidth > 860 ? `translateX(${side * 90}px)` : 'translateY(30px) scale(.94)', wait + 160, 900)
+  const art = face.querySelector(':scope > .art, :scope > .scene-art'), side = art && art.offsetLeft < face.offsetWidth * .3 ? -1 : 1; if (art && !face.matches('.job')) show(art, innerWidth > 860 ? `translateX(${side * 90}px)` : 'translateY(30px) scale(.94)', wait + 160, 900)
   let at = wait + 260
   for (const e of face.querySelectorAll('h2, .words > :not(h2, ul), .words > ul > li, .job > h3, .job > p, .job > ul > li, .say p, .ways li, .gift p, .gift .help')) {
     if (e.parentElement.closest('.how')) continue
