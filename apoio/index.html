@@ -11,112 +11,170 @@
 <style>
 @font-face{font-family:Hanken;font-weight:400 800;font-display:swap;src:url(../fonte.woff2) format("woff2")}
 :root{color-scheme:light dark;--bg:light-dark(#e4f1f5,#06131a);--ink:light-dark(#0b2a35,#e8f3f6);--card:light-dark(#fbfeff,#0d222c);--line:light-dark(#a9ccd6,#28505f);--act:light-dark(#d5291f,#ff5a4d);--onact:light-dark(#fff,#2b0502);--tint:light-dark(#ffe9e4,#3a1714)}
-*{box-sizing:border-box;margin:0}body{font:400 1.15rem/1.55 Hanken,system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow-x:clip}
-#sky{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;z-index:-1;pointer-events:none}
+*{box-sizing:border-box;margin:0}html{overflow-x:clip}body{font:400 1.15rem/1.55 Hanken,system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow-x:clip}
+#sky{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;z-index:1;pointer-events:none}
 .in,nav,footer{width:min(100% - clamp(2.2rem,8vw,6rem),74rem);margin-inline:auto}a{color:inherit;text-underline-offset:.22em}p{text-wrap:pretty}ul,ol{list-style:none;padding:0}
 :focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:10px}
-nav{display:flex;justify-content:space-between;padding-block:1rem;position:absolute;left:0;right:0;z-index:2}nav a,nav button{min-height:48px;display:inline-flex;align-items:center;font:700 1rem Hanken,system-ui,sans-serif;color:inherit;background:none;border:0;cursor:pointer;text-decoration:none}
-.tools{display:flex;gap:1.3rem}#mode{width:48px;justify-content:center}#mode svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav{display:flex;justify-content:space-between;padding-block:1rem;position:absolute;left:0;right:0;z-index:4}nav a,nav button{min-height:48px;display:inline-flex;align-items:center;font:700 1rem Hanken,system-ui,sans-serif;color:inherit;background:none;border:0;cursor:pointer;text-decoration:none}
+.tools{display:flex;gap:1.3rem}#abroad{margin-top:.8rem}#abroad:empty{display:none}#mode{width:48px;justify-content:center}#mode svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .top{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(1.5rem,5vw,4rem);align-items:center;min-height:100vh;min-height:100svh;padding-block:5.5rem 3rem}.top .spot{aspect-ratio:1}
-h1{font-size:clamp(2.9rem,6.6vw,5.6rem);line-height:.95;letter-spacing:-.05em;font-weight:800;text-wrap:balance}.top p{margin-top:1.2rem;max-width:33em}
+h1{font-size:clamp(2.9rem,6.6vw,5.6rem);line-height:.95;letter-spacing:-.05em;font-weight:800;text-wrap:balance}:is(h1,h2):lang(ar),:is(h1,h2):lang(hi){letter-spacing:0;line-height:1.25}:is(h1,h2):lang(ja),:is(h1,h2):lang(ko),:is(h1,h2):lang(zh){letter-spacing:-.02em;line-height:1.15}.top p{margin-top:1.2rem;max-width:33em}
 h2{font-size:clamp(1.7rem,3vw,2.5rem);line-height:1.1;letter-spacing:-.035em;font-weight:800}
 .go{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:58px;padding:0 1.8rem;margin-top:1.7rem;border:0;border-radius:16px;background:var(--act);color:var(--onact);font:800 1.12rem Hanken,system-ui,sans-serif;text-decoration:none;cursor:pointer;transition:transform .25s cubic-bezier(.2,.9,.3,1)}.go:hover{transform:translateY(-3px)}.go:active{transform:scale(.98)}.go svg{width:22px;fill:currentColor}
-.give{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:clamp(1.3rem,4vw,3.2rem);scroll-margin-top:4vh}
+.give,.kin,.free{position:relative;z-index:2}.give{background:var(--card);border-radius:28px;padding:clamp(1.3rem,4vw,3.2rem);scroll-margin-top:4vh}
 .sums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.8rem;margin-top:1.6rem;border:0;padding:0}.sums label{position:relative;display:grid;place-items:center;min-height:76px;padding:.6rem .4rem;border:1px solid var(--line);border-radius:16px;text-align:center;font-weight:800;font-size:1.35rem;letter-spacing:-.02em;cursor:pointer;transition:transform .25s cubic-bezier(.2,.9,.3,1),background .2s,border-color .2s}
 .sums input{position:absolute;opacity:0}.sums label:hover{transform:translateY(-3px)}.sums label:has(:checked){background:var(--tint);border-color:var(--act);box-shadow:inset 0 0 0 1px var(--act)}.sums label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:3px}.sums label:last-child{font-size:1.1rem}
 .pay{display:grid;grid-template-columns:240px minmax(0,1fr);gap:clamp(1.4rem,4vw,3rem);align-items:center;margin-top:2rem}.pay img{display:block;width:100%;height:auto;border-radius:16px}
 .how{display:grid;gap:.7rem;counter-reset:n}.how li{counter-increment:n;display:grid;grid-template-columns:2rem 1fr;gap:.8rem}.how li::before{content:counter(n);display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:var(--tint);font-weight:800;font-size:1rem}
 .said{min-height:1.6em;margin-top:.8rem;font-weight:700}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline;text-underline-offset:.22em}code{display:block;font-size:.95rem;overflow-wrap:anywhere;user-select:all}
+.w{display:inline-block;white-space:pre}.c{display:inline-block}
 /* each program, made of points, while its part of the page passes */
-.act{height:165vh}.pin{position:sticky;top:0;height:100vh;height:100svh;width:min(100% - clamp(2.2rem,8vw,6rem),74rem);margin-inline:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.5rem,6vw,5rem);align-items:center}.act:nth-of-type(odd) .spot{order:2}.pin .spot{height:min(62vh,100%)}
-.name{font-size:clamp(3rem,7.6vw,6.6rem);line-height:.95;letter-spacing:-.055em}.say p{margin-top:1rem;font-size:clamp(1.15rem,1.7vw,1.5rem);line-height:1.4;max-width:24em}.more{display:inline-flex;min-height:48px;align-items:center;margin-top:.7rem;font-weight:700}
-.end{height:170vh}.end .pin{display:block}.end .pin .spot{position:absolute;inset:14% 0;height:auto}.end h2{position:absolute;left:0;right:0;top:43%;text-align:center;font-size:clamp(2.2rem,7vw,5.6rem);letter-spacing:-.05em;line-height:1}
-.kin{padding-block:12vh 6vh}.kin ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:1.6rem .8rem;margin-top:1.8rem}.kin li a{display:grid;justify-items:center;gap:.55rem;text-align:center;font-weight:600;line-height:1.2;text-decoration:none}.kin img{display:block;width:60px;height:60px;object-fit:contain;transition:transform .3s cubic-bezier(.2,.9,.3,1)}.kin a:hover img{transform:translateY(-6px)}
-.free{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.5rem,5vw,4rem);padding-top:6vh}.free p{margin-top:.8rem}footer{padding-block:4.5rem 3rem}
-@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr);align-content:start;padding-top:4.6rem;gap:1.2rem}.top .spot{order:-1;aspect-ratio:auto;height:min(42svh,92vw)}.sums{grid-template-columns:repeat(2,minmax(0,1fr))}.sums label:last-child{grid-column:1/-1;min-height:62px}.pay{grid-template-columns:minmax(0,1fr)}.pay img{max-width:230px;margin:auto}.pay>div{order:-1}.go{width:100%}.free{grid-template-columns:minmax(0,1fr)}.kin ul{grid-template-columns:repeat(3,minmax(0,1fr))}.pin{grid-template-columns:minmax(0,1fr);align-content:center;gap:2.4rem}.act:nth-of-type(odd) .spot{order:0}.pin .spot{height:min(44svh,84vw)}.say{min-height:13rem}}
+.act{height:165vh}.pin{position:sticky;top:0;height:100vh;height:100svh;width:min(100% - clamp(1.4rem,5vw,6rem),80rem);margin-inline:auto;display:grid;align-items:center;perspective:1800px}
+.act .card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.5rem,5vw,5rem);align-items:center;height:min(82vh,46rem);padding:clamp(1.4rem,4vw,4rem);border-radius:36px;background:var(--own);color:#fff}.act:nth-of-type(odd) .spot{order:2}.act .spot{height:100%}
+[data-k=tuxkeys]{--own:light-dark(#1f56cf,#14275a)}[data-k=tuxstyle]{--own:light-dark(#5a2ad1,#2b1457)}[data-k=tuxvolt]{--own:light-dark(#3c1152,#3a1030)}[data-k=vrumbi]{--own:light-dark(#00695f,#0c3a35)}
+.name{font-size:clamp(2.9rem,6.6vw,5.8rem);line-height:.95;letter-spacing:-.055em}.say p{margin-top:1rem;font-size:clamp(1.15rem,1.7vw,1.5rem);line-height:1.4;max-width:24em}.more{display:inline-flex;min-height:48px;align-items:center;margin-top:.7rem;font-weight:700}
+.end{height:170vh}.end .pin{display:block;z-index:2}.end .pin .spot{position:absolute;inset:14% 0;height:auto}.end h2{position:absolute;left:0;right:0;top:43%;text-align:center;font-size:clamp(2.2rem,7vw,5.6rem);letter-spacing:-.05em;line-height:1}
+.spot{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.spot:active{cursor:grabbing}
+.kin{padding-block:12vh 6vh}.kin ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:.8rem;margin-top:1.8rem}.kin li a{display:grid;justify-items:center;align-content:center;gap:.7rem;min-height:148px;padding:1rem .5rem;border-radius:22px;background:var(--card);text-align:center;font-weight:600;line-height:1.2;text-decoration:none}.kin img{display:block;width:60px;height:60px;object-fit:contain;transition:transform .3s cubic-bezier(.2,.9,.3,1)}.kin a:hover img{transform:translateY(-6px)}
+.free{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.8rem,2vw,1.4rem);padding-top:6vh}.free>div{background:var(--card);border-radius:28px;padding:clamp(1.4rem,3.500vw,2.6rem)}.free p{margin-top:.8rem}footer{padding-block:4.5rem 3rem}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr);align-content:start;padding-top:4.6rem;gap:1.2rem}.top .spot{order:-1;aspect-ratio:auto;height:min(42svh,92vw)}.sums{grid-template-columns:repeat(2,minmax(0,1fr))}.sums label:last-child{grid-column:1/-1;min-height:62px}.pay{grid-template-columns:minmax(0,1fr)}.pay img{max-width:230px;margin:auto}.pay>div{order:-1}.go{width:100%}.free{grid-template-columns:minmax(0,1fr)}.kin ul{grid-template-columns:repeat(3,minmax(0,1fr))}.act .card{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:1.6rem;height:min(80svh,40rem);border-radius:28px}.act:nth-of-type(odd) .spot{order:0}.say{min-height:12.500rem}}
 @media(prefers-reduced-motion:reduce){.act{height:100vh}.end{height:100vh}*{transition:none!important}}
-@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}@supports(animation-timeline:view()){.act .say{animation:pass both;animation-timeline:view()}@keyframes pass{0%,26%{opacity:0;translate:0 90px}40%,62%{opacity:1;translate:0}76%,100%{opacity:0;translate:0 -90px}}.end h2{animation:come both;animation-timeline:view()}@keyframes come{0%,38%{opacity:0;scale:.86}52%,100%{opacity:1;scale:1}}}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 </style>
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
-<nav><a href="../">Leandro Ramos</a><span class="tools"><button type="button" id="mode"></button><button type="button" id="lang"></button></span></nav>
+<nav><a href="../">Leandro Ramos</a><span class="tools"><button type="button" id="mode"></button><span id="lang"></span></span></nav>
 <main>
 <section class="top in">
   <div>
-    <h1 data-pt="Apoie o que você usa">Support what you use</h1>
-    <p data-pt="Cada programa daqui começou com um problema de verdade: um teclado que faltava na tela, um caminho que se perdia sem sinal, um despertador em que fosse possível confiar.">Every program here began with a real problem: a keyboard missing from the screen, a route lost without signal, an alarm clock one could trust.</p>
-    <p data-pt="Eu os desenvolvo sozinho, nas horas livres. São gratuitos, sem anúncios e sem cadastro, porque uma boa ferramenta deve chegar a quem precisa dela.">I develop them alone, in my free time. They are free, with no ads and no accounts, because a good tool should reach those who need it.</p>
-    <p data-pt="Se algum deles facilitou o seu dia, o seu apoio ajuda a manter todos.">If one of them made your day easier, your support helps to keep them all.</p>
-    <a class="go" href="#give"><svg viewBox="0 0 200 184" aria-hidden="true"><path d="M100 176C40 136 8 104 8 62C8 32 30 12 56 12C76 12 92 22 100 40C108 22 124 12 144 12C170 12 192 32 192 62C192 104 160 136 100 176Z"/></svg><span data-pt="Quero apoiar">I want to support</span></a>
+    <h1 data-t="title">Support what you use</h1>
+    <p data-t="why1">Every program here began with a real problem: a keyboard missing from the screen, a route lost without signal, an alarm clock one could trust.</p>
+    <p data-t="why2">I develop them alone, in my free time. They are free, with no ads and no accounts, because a good tool should reach those who need it.</p>
+    <p data-t="why3">If one of them made your day easier, your support helps to keep them all.</p>
+    <a class="go" href="#give"><svg viewBox="0 0 200 184" aria-hidden="true"><path d="M100 176C40 136 8 104 8 62C8 32 30 12 56 12C76 12 92 22 100 40C108 22 124 12 144 12C170 12 192 32 192 62C192 104 160 136 100 176Z"/></svg><span data-t="want">I want to support</span></a>
   </div>
   <div class="spot" data-shape="heart"></div>
 </section>
 
 <section class="give in" id="give">
-  <h2 data-pt="Escolha o valor">Choose the amount</h2>
+  <h2 data-t="amount">Choose the amount</h2>
   <fieldset class="sums" id="sums">
-    <label><input type="radio" name="v" value="5">R$ 5</label><label><input type="radio" name="v" value="10" checked>R$ 10</label><label><input type="radio" name="v" value="20">R$ 20</label><label><input type="radio" name="v" value="50">R$ 50</label><label><input type="radio" name="v" value=""><span data-pt="Outro valor">Other amount</span></label>
+    <label><input type="radio" name="v" value="5">R$ 5</label><label><input type="radio" name="v" value="10" checked>R$ 10</label><label><input type="radio" name="v" value="20">R$ 20</label><label><input type="radio" name="v" value="50">R$ 50</label><label><input type="radio" name="v" value=""><span data-t="other">Other amount</span></label>
   </fieldset>
   <div class="pay">
     <img id="qr" src="pix-10.svg" width="240" height="240" alt="Pix QR code">
     <div>
       <ol class="how">
-        <li data-pt="Copie o código no botão abaixo, ou aponte a câmera do banco para o QR Code.">Copy the code with the button below, or scan the QR code with the app of your bank.</li>
-        <li data-pt="No aplicativo do banco, abra Pix e escolha Copia e cola.">In the app of the bank, open Pix and choose Copia e cola.</li>
-        <li><span data-pt="Confira o nome, <b>Leandro Augusto Ramos de Lima</b>, e confirme.">Check the name, <b>Leandro Augusto Ramos de Lima</b>, and confirm.</span></li>
+        <li><span data-t="how1">Copy the code with the button below, or scan the QR code with the app of your bank.</span></li>
+        <li><span data-t="how2">In the app of the bank, open Pix and choose Copia e cola.</span></li>
+        <li><span data-t="how3">Check the name, <b>Leandro Augusto Ramos de Lima</b>, and confirm.</span></li>
       </ol>
       <button type="button" class="go" id="copy"></button>
       <p class="said" role="status" id="said"></p>
-      <details><summary data-pt="Ver o código Pix">See the Pix code</summary><code id="code"></code></details>
+      <p id="abroad"></p>
+      <details><summary data-t="code">See the Pix code</summary><code id="code"></code></details>
     </div>
   </div>
 </section>
 
-<section class="act"><div class="pin"><div class="spot" data-shape="logo"></div><div class="say"><h2 class="name"></h2><p></p><a class="more"></a></div></div></section>
-<section class="act"><div class="pin"><div class="spot" data-shape="logo"></div><div class="say"><h2 class="name"></h2><p></p><a class="more"></a></div></div></section>
-<section class="act"><div class="pin"><div class="spot" data-shape="logo"></div><div class="say"><h2 class="name"></h2><p></p><a class="more"></a></div></div></section>
-<section class="act"><div class="pin"><div class="spot" data-shape="logo"></div><div class="say"><h2 class="name"></h2><p></p><a class="more"></a></div></div></section>
+<section class="act"><div class="pin"><div class="card"><div class="spot" data-shape="logo"></div><div class="say"><h2 class="name"></h2><p></p><a class="more"></a></div></div></div></section>
+<section class="act"><div class="pin"><div class="card"><div class="spot" data-shape="logo"></div><div class="say"><h2 class="name"></h2><p></p><a class="more"></a></div></div></div></section>
+<section class="act"><div class="pin"><div class="card"><div class="spot" data-shape="logo"></div><div class="say"><h2 class="name"></h2><p></p><a class="more"></a></div></div></div></section>
+<section class="act"><div class="pin"><div class="card"><div class="spot" data-shape="logo"></div><div class="say"><h2 class="name"></h2><p></p><a class="more"></a></div></div></div></section>
 
-<section class="kin in"><h2 data-pt="Todos os projetos">All the projects</h2><ul id="kin"></ul></section>
+<section class="kin in"><h2 data-t="all">All the projects</h2><ul id="kin"></ul></section>
 
-<section class="end"><div class="pin"><div class="spot" data-shape="heart"></div><h2 data-pt="Obrigado">Thank you</h2></div></section>
+<section class="end"><div class="pin"><div class="spot" data-shape="heart"></div><h2 data-t="thanks">Thank you</h2></div></section>
 
 <section class="free in">
-  <div><h2 data-pt="O apoio é voluntário">Support is voluntary</h2><p data-pt="Quem não apoia tem exatamente os mesmos recursos. Use à vontade.">Those who do not support have exactly the same features. Use them freely.</p></div>
-  <div><h2 data-pt="Outras formas de ajudar">Other ways to help</h2><p data-pt="Relate como funcionou no seu aparelho, corrija uma tradução ou deixe uma estrela no <a href='https://github.com/ramosbiro?tab=repositories'>GitHub</a>.">Report how it worked on your device, correct a translation or leave a star on <a href="https://github.com/ramosbiro?tab=repositories">GitHub</a>.</p></div>
+  <div><h2 data-t="free">Support is voluntary</h2><p data-t="free_d">Those who do not support have exactly the same features. Use them freely.</p></div>
+  <div><h2 data-t="ways">Other ways to help</h2><p data-t="ways_d">Report how it worked on your device, correct a translation or leave a star on <a href="https://github.com/ramosbiro?tab=repositories">GitHub</a>.</p></div>
 </section>
 </main>
 <footer><b>Leandro Ramos</b></footer>
 <script type="module">
-import { start, pulse, tone } from './show.js?v=3'
+import { start, pulse, tone } from './show.js?v=6'
+import TEXTS from './textos.js?v=1'
+import { first as language, dress, menu } from '../idiomas/idiomas.js?v=1'
 const codes = {"": "00020126580014br.gov.bcb.pix013664fbd499-7d91-45e9-82cf-2f880d9acab65204000053039865802BR5925LEANDRO AUGUSTO R DE LIMA6006BRASIL62070503***63043867", "5": "00020126580014br.gov.bcb.pix013664fbd499-7d91-45e9-82cf-2f880d9acab652040000530398654045.005802BR5925LEANDRO AUGUSTO R DE LIMA6006BRASIL62070503***63045BC8", "10": "00020126580014br.gov.bcb.pix013664fbd499-7d91-45e9-82cf-2f880d9acab6520400005303986540510.005802BR5925LEANDRO AUGUSTO R DE LIMA6006BRASIL62070503***6304EF70", "20": "00020126580014br.gov.bcb.pix013664fbd499-7d91-45e9-82cf-2f880d9acab6520400005303986540520.005802BR5925LEANDRO AUGUSTO R DE LIMA6006BRASIL62070503***630466A5", "50": "00020126580014br.gov.bcb.pix013664fbd499-7d91-45e9-82cf-2f880d9acab6520400005303986540550.005802BR5925LEANDRO AUGUSTO R DE LIMA6006BRASIL62070503***63041D9D"}
-const APPS = {
-  tuxkeys: ['TuxKeys', 'Um teclado completo na tela do seu Linux.', 'A full keyboard on the screen of your Linux.'],
-  tuxstyle: ['TuxStyle', 'O visual inteiro do Linux, num programa só.', 'The whole look of Linux, in one program.'],
-  tuxvolt: ['TuxVolt', 'A sua máquina em 3D, com temperatura, energia e ventoinhas.', 'Your machine in 3D, with temperature, power and fans.'],
-  tuxgrid: ['TuxGrid', 'Arraste a janela ao topo e ela encaixa no lugar.', 'Drag a window to the top and it snaps into place.'],
-  tuxgrip: ['TuxGrip', 'Teste e ajuste os controles do seu portátil de jogos.', 'Test and adjust the controllers of your gaming handheld.'],
-  tuxfiles: ['TuxFiles', 'Um gerenciador de arquivos igual em todo Linux. Em desenvolvimento.', 'One file manager for every Linux. In development.'],
-  vrumbi: ['Vrumbi', 'O GPS que continua quando a internet acaba.', 'The GPS that keeps going when the internet stops.'],
-  'vrumbi-clima': ['Vrumbi Clima', 'A previsão do tempo em apenas 10 MB.', 'The weather in just 10 MB.'],
-  'vrumbi-treino': ['Vrumbi Treino', 'Seus treinos com GPS, plano e metas.', 'Your workouts with GPS, a plan and goals.'],
-  wakedrim: ['Wakedrim', 'O despertador que toca mesmo depois de reiniciar.', 'The alarm clock that rings even after a restart.'],
-  urnapad: ['Urnapad', 'Listas eleitorais organizadas, no computador e no celular.', 'Voter lists in order, on the computer and on the phone.']
-}
+const APPS = { tuxkeys: 'TuxKeys', tuxstyle: 'TuxStyle', tuxvolt: 'TuxVolt', tuxgrid: 'TuxGrid', tuxgrip: 'TuxGrip', tuxfiles: 'TuxFiles', vrumbi: 'Vrumbi', 'vrumbi-clima': 'Vrumbi Clima', 'vrumbi-treino': 'Vrumbi Treino', wakedrim: 'Wakedrim', urnapad: 'Urnapad' }
 const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, there = k => k === 'tuxfiles' ? 'https://github.com/ramosbiro/tuxfiles' : `../${k}/`
-let pt = (new URLSearchParams(location.search).get('lang') || navigator.language).startsWith('pt'), sum = '10'
-const words = { copy: ['Copy the Pix code', 'Copiar o código Pix'], done: ['Copied. Now paste it in the app of your bank. Thank you!', 'Copiado. Agora é só colar no aplicativo do banco. Obrigado!'], pick: ['The code is selected: copy it.', 'O código está selecionado: copie.'] }, say = k => words[k][+pt]
+let now = language(), sum = '10'
+const say = (k, put = '') => TEXTS[now][k].replace('{}', put)
 // the most important first, always in this order; only the movement and the colors are drawn
 const first = ['tuxkeys', 'tuxstyle', 'tuxvolt', 'vrumbi'], acts = [...document.querySelectorAll('.act')]; acts.forEach((act, i) => act.dataset.k = first[i])
-$('#kin').innerHTML = Object.entries(APPS).map(([k, v]) => `<li><a href="${there(k)}"><img src="../icones/${k}.svg" alt="" width="60" height="60">${v[0]}</a></li>`).join('')
+$('#kin').innerHTML = Object.entries(APPS).map(([k, v]) => `<li><a href="${there(k)}"><img src="../icones/${k}.svg" alt="" width="60" height="60">${v}</a></li>`).join('')
 function choose(v, felt) { sum = v; $('#qr').src = `pix${v && '-' + v}.svg`; $('#code').textContent = codes[v]; $('#said').textContent = ''; if (felt) pulse({ 5: .15, 10: .25, 20: .4, 50: .7, '': .25 }[v]) }
+const GITHUB = '<a href="https://github.com/ramosbiro?tab=repositories">GitHub</a>'
 function speak() {
-  document.documentElement.lang = pt ? 'pt-BR' : 'en'; document.title = pt ? 'Apoie os projetos' : 'Support the projects'; $('#lang').textContent = pt ? 'English' : 'Português'; $('#copy').textContent = say('copy'); $('#said').textContent = ''
-  document.querySelectorAll('[data-pt]').forEach(e => { e.dataset.en ??= e.innerHTML; e.innerHTML = pt ? e.dataset.pt : e.dataset.en })
-  document.querySelectorAll('.act').forEach(act => { const k = act.dataset.k, v = APPS[k], more = act.querySelector('.more'); act.querySelector('.name').textContent = v[0]; act.querySelector('p').textContent = v[pt ? 1 : 2]; more.textContent = (pt ? 'Conhecer o ' : 'Discover ') + v[0]; more.href = there(k) })
-  $('#sums').ariaLabel = pt ? 'Valor' : 'Amount'; $('#qr').alt = pt ? 'QR Code do Pix' : 'Pix QR code'
+  dress(now); document.title = say('title'); $('#copy').textContent = say('copy'); $('#said').textContent = ''; $('#abroad').innerHTML = say('abroad', GITHUB)
+  document.querySelectorAll('[data-t]').forEach(e => { e.innerHTML = say(e.dataset.t, GITHUB).replace('<b></b>', '<b dir="ltr">Leandro Augusto Ramos de Lima</b>') })
+  document.querySelectorAll('.act').forEach(act => { const k = act.dataset.k, more = act.querySelector('.more'); act.querySelector('.name').textContent = APPS[k]; act.querySelector('p').textContent = say(k); more.textContent = say('know', APPS[k]); more.href = there(k) })
+  $('#sums').ariaLabel = say('amount'); $('#qr').alt = 'Pix QR code'
+}
+// the text arrives in pieces: the titles letter by letter where the writing allows it, the rest word by word, in a way drawn each time
+const JOINED = /[\u0600-\u06ff\u0900-\u097f]/
+function pieces(e, letters) {
+  if (!e.dataset.cut || e.dataset.cut !== e.textContent) {
+    const walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), nodes = []; while (walk.nextNode()) nodes.push(walk.currentNode)
+    for (const node of nodes) {
+      const bits = [...new Intl.Segmenter(now, { granularity: 'word' }).segment(node.data)].map(x => x.segment), all = document.createDocumentFragment(); let word = null
+      const close = () => { if (word) all.append(word); word = null }
+      for (const bit of bits) {
+        if (/^\s+$/.test(bit)) { close(); all.append(bit); continue }
+        const wide = /[\u3040-\u9fff]/.test(bit); if (wide && !/^[、。，！？：；」）]/.test(bit)) close()
+        word ||= Object.assign(document.createElement('span'), { className: 'w' })
+        if (letters && !JOINED.test(bit)) for (const c of new Intl.Segmenter(now).segment(bit)) word.append(Object.assign(document.createElement('span'), { className: 'c', textContent: c.segment })); else word.append(bit)
+      }
+      close(); node.replaceWith(all)
+    }
+    e.dataset.cut = e.textContent
+  }
+  const words = [...e.querySelectorAll('.w')]; return letters ? words.flatMap(w => w.children.length ? [...w.children] : [w]) : words
+}
+const any = (a, b) => a + Math.random() * (b - a)
+const TITLES = [
+  () => () => ({ opacity: 0, transform: `translate(${any(-140, 140)}px,${any(-120, 120)}px) rotate(${any(-160, 160)}deg) scale(${any(.2, 2.2)})` }),
+  () => () => ({ opacity: 0, transform: 'translateY(.9em) rotate(14deg)' }),
+  () => () => ({ opacity: 0, transform: 'perspective(500px) rotateX(-100deg) translateY(-.3em)' }),
+  () => () => ({ opacity: 0, transform: 'scale(3.4)', filter: 'blur(14px)' }),
+  () => i => ({ opacity: 0, transform: `translateY(${i % 2 ? 1.1 : -1.1}em)` }),
+  () => () => ({ opacity: 0, transform: 'perspective(500px) rotateY(110deg) translateX(.5em)' })
+]
+const LINES = [() => ({ opacity: 0, transform: 'translateY(1em)' }), () => ({ opacity: 0, filter: 'blur(9px)' }), () => ({ opacity: 0, transform: `translate(${any(-24, 24)}px,${any(-18, 18)}px) rotate(${any(-9, 9)}deg)` }), () => ({ opacity: 0, transform: 'translateX(1.4em)' })]
+function write(e, wait = 0) {
+  if (calm || !e.textContent) return
+  const big = /^H[12]$/.test(e.tagName), way = big ? draw(TITLES)() : draw(LINES), all = pieces(e, big), order = draw(['on', 'on', 'back', 'middle', 'any']), n = all.length, step = Math.min(big ? 38 : 26, 750 / n)
+  all.forEach((x, i) => { const at = order === 'on' ? i : order === 'back' ? n - i : order === 'middle' ? Math.abs(i - n / 2) * 2 : Math.random() * n; x.animate([way(i), { opacity: 1, transform: 'none', filter: 'none' }], { duration: big ? 900 : 560, delay: wait + at * step, easing: big ? SPRING : 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }) })
+}
+// the letters of the titles jump away from the mouse and from the finger
+if (!calm) addEventListener('pointermove', e => { const c = e.target.closest?.('.c'); if (c && !c.up) { c.up = true; c.animate([{ transform: 'none' }, { transform: `translateY(-.22em) rotate(${any(-16, 16)}deg)`, offset: .3 }, { transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.3,.7,.3,1)' }).onfinish = () => { c.up = false } } }, { passive: true })
+// every card comes in a way of its own, drawn each time it enters the screen
+const draw = a => a[Math.floor(Math.random() * a.length)], SPRING = 'linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1)'
+const WAYS = [
+  () => { const s = draw([-1, 1]); return { transform: `translateX(${s * 70}vw) rotateY(${s * -55}deg) rotate(${s * 6}deg)` } },
+  () => ({ transform: `rotateX(${draw([-84, 84])}deg) translateY(${draw([-60, 60])}px) scale(.8)`, opacity: 0 }),
+  () => ({ clipPath: `circle(0% at ${draw([0, 50, 100])}% ${draw([0, 100])}%)`, transform: 'scale(1.06)' }),
+  () => ({ clipPath: draw(['inset(0 50% 0 50% round 36px)', 'inset(50% 0 50% 0 round 36px)', 'inset(0 100% 0 0 round 36px)', 'inset(100% 0 0 0 round 36px)']), transform: 'translateY(60px)' }),
+  () => ({ transform: `translateY(75vh) rotate(${draw([-14, 14])}deg) scale(.7)` }),
+  () => ({ transform: `rotateY(${draw([-180, 180])}deg) scale(.6)`, opacity: 0 })
+]
+let before = -1
+function enter(card, wait = 0) {
+  let n; do n = Math.floor(Math.random() * WAYS.length); while (n === before); before = n
+  const from = WAYS[n](), clip = !!from.clipPath; card.style.visibility = ''
+  card.animate([from, { transform: 'none', opacity: 1, ...(clip && { clipPath: from.clipPath.startsWith('circle') ? from.clipPath.replace('0%', '150%') : 'inset(0 0 0 0 round 28px)' }) }], { duration: clip ? 950 : 1250, delay: wait, easing: clip ? 'cubic-bezier(.7,0,.15,1)' : SPRING, fill: 'backwards' })
+  card.querySelectorAll('h2, .say p, .how li>*, :scope>p').forEach((e, i) => { if (!e.closest('.kin')) write(e, wait + 260 + i * 90) })
+  card.querySelectorAll('.more, .sums label, .go').forEach((e, i) => e.animate([{ opacity: 0, translate: '0 36px' }, { opacity: 1, translate: '0 0' }], { duration: 620, delay: wait + 320 + i * 65, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }))
+}
+if (!calm) {
+  const inside = new WeakSet(), watch = new IntersectionObserver(all => { let i = 0; for (const { target, isIntersecting, intersectionRatio } of all) {
+    const cards = target.matches('.kin') ? [...target.querySelectorAll('li')] : target.matches('.end') ? [] : target.matches('.free') ? [...target.children] : [target.querySelector('.card') || target]
+    if (!isIntersecting) { inside.delete(target); cards.forEach(c => c.style.visibility = 'hidden') } else if (intersectionRatio * target.offsetHeight > Math.min(innerHeight * .22, target.offsetHeight * .5) && !inside.has(target)) { inside.add(target); cards.forEach(c => enter(c, i++ * 70)); if (target.matches('.kin,.end')) write(target.querySelector('h2')) }
+  } }, { threshold: Array.from({ length: 41 }, (_, i) => i / 40) })
+  document.querySelectorAll('.give,.act,.kin,.end,.free').forEach(e => watch.observe(e))
 }
 // light or dark: the one of the device, until the person chooses
 const SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 3v1M12 20v1M3 12h1M20 12h1M5.600 5.600l.7 .7M17.700 17.700l.7 .7M18.400 5.600l-.7 .7M6.300 17.700l-.7 .7"/>', MOON = '<path d="M12 3a6.500 6.500 0 0 0 9 9a9 9 0 1 1 -9 -9"/>', device = matchMedia('(prefers-color-scheme: dark)')
@@ -124,7 +182,7 @@ let kept = ''; try { kept = localStorage.tone || '' } catch { }
 const night = () => kept ? kept === 'dark' : device.matches
 function paint() {
   document.documentElement.style.colorScheme = kept; tone(night())
-  $('#mode').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${night() ? SUN : MOON}</svg>`; $('#mode').title = $('#mode').ariaLabel = night() ? (pt ? 'Modo claro' : 'Light mode') : (pt ? 'Modo escuro' : 'Dark mode')
+  $('#mode').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${night() ? SUN : MOON}</svg>`; $('#mode').title = $('#mode').ariaLabel = say(night() ? 'light' : 'dark')
 }
 device.onchange = paint
 $('#mode').onclick = () => {
@@ -133,13 +191,13 @@ $('#mode').onclick = () => {
   const b = $('#mode').getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2, far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
   document.startViewTransition(paint).ready.then(() => document.documentElement.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] }, { duration: 700, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' })).catch(() => { })
 }
-$('#lang').onclick = () => { pt = !pt; speak(); paint() }
+menu($('#lang'), now, k => { now = k; speak(); paint(); document.querySelectorAll('.top h1,.top p').forEach((e, i) => write(e, i * 120)); document.querySelectorAll('.give,.act').forEach(e => { const r = e.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) e.querySelectorAll('h2,.say p').forEach(x => write(x)) }) })
 $('#sums').onchange = e => choose(e.target.value, true)
 $('#copy').onclick = async () => {
   try { await navigator.clipboard.writeText(codes[sum]); $('#said').textContent = say('done') } catch { $('details').open = true; getSelection().selectAllChildren($('#code')); $('#said').textContent = say('pick') }
   pulse(1)
 }
-speak(); choose('10'); paint(); start(first)
+speak(); choose('10'); paint(); start(first); document.querySelectorAll('.top h1,.top p').forEach((e, i) => write(e, 250 + i * 160))
 </script>
 </body>
 </html>
