@@ -1,4 +1,6 @@
 import { scenes } from './scenes.js?v=14'
+import { write, enter, cards as arrive } from './animacao.js?v=1'
+import { start, tone } from './apoio/show.js?v=7'
 import { vrumbi, vrumbiShow } from './vrumbi.js?v=1'
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], root = document.documentElement, cards = $$('.card')
 const keep = (k, v) => { try { localStorage.setItem(k, v) } catch {} }, kept = k => { try { return localStorage.getItem(k) } catch { return null } }
@@ -31,7 +33,7 @@ $('#lang').onclick = () => { lang = tongue = lang === 'pt' ? 'en' : 'pt'; speak(
 /* Theme: the one of the system until the visitor picks one */
 const system = matchMedia('(prefers-color-scheme: dark)'), calm = matchMedia('(prefers-reduced-motion: reduce)')
 const dark = () => root.dataset.theme ? root.dataset.theme === 'dark' : system.matches
-const paint = () => { root.classList.toggle('dark', dark()); label() }
+const paint = () => { root.classList.toggle('dark', dark()); tone(dark()); label() }
 system.onchange = paint
 $('#theme').onclick = e => {
   const next = dark() ? 'light' : 'dark', change = () => { root.dataset.theme = next; keep('theme', next); paint() }
@@ -59,9 +61,12 @@ $('#copy').onclick = async e => {
   setTimeout(() => say(w('Copiar', 'Copy')), 2000)
 }
 
-/* Cards land while the page scrolls, once each */
-const land = new IntersectionObserver(list => list.forEach(e => { if (e.isIntersecting || e.boundingClientRect.top < 0) { e.target.classList.add('open'); land.unobserve(e.target) } }), { rootMargin: '0px 0px -6% 0px' })
-cards.concat($$('.job')).forEach(c => { c.querySelectorAll('.tech li').forEach((li, k) => li.style.setProperty('--k', k)); land.observe(c) })
+/* Cards and texts come in while the page scrolls, never the same way */
+$$('.apps li').forEach((li, k) => li.style.setProperty('--k', k))
+const come = (e, wait) => enter(e, wait, 'h2, h3, .status, .what, .say p, .job>p', '.tech li, .facts li, .stack li, .links a, .how, .ways li, .gift .help')
+if (moving) { arrive(cards.map(c => c.firstElementChild).concat($$('.job:not(.contact), .gift')), come); arrive($$('.lead'), e => { e.style.visibility = ''; e.querySelectorAll('h2, p').forEach((x, i) => write(x, i * 160)) }) }
+const hello = () => { if (moving) $$('h1, .role').forEach((e, i) => write(e, 150 + i * 220)) }
+start(['tuxkeys', 'tuxstyle', 'tuxvolt', 'vrumbi'], true, () => !moving)
 let last = 0
 function tick(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now
@@ -71,10 +76,10 @@ function tick(now) {
 const play = () => { root.classList.toggle('still', !moving); if (moving || !$('.driver').firstChild) perform(true); if (!moving) perform(false); label(); if (moving) requestAnimationFrame(n => { last = n; tick(n) }) }
 $('#motion').onclick = () => { moving = !moving; keep('motion', moving ? 'on' : 'off'); play() }
 
-speak(); paint()
+speak(); paint(); hello()
 /* The other languages, with the flags; without them the button above goes on */
-const texts = new URL('./textos.js?v=1', import.meta.url).href
-import('/idiomas/pagina.js?v=1').then(m => m.page($('#lang'), texts, (k, say) => { lang = k === 'pt' ? 'pt' : 'en'; tongue = k; tell = say; speak(); drawAll() })).catch(() => {})
+const texts = new URL('./textos.js?v=2', import.meta.url).href
+import('/idiomas/pagina.js?v=1').then(m => m.page($('#lang'), texts, (k, say) => { lang = k === 'pt' ? 'pt' : 'en'; tongue = k; tell = say; speak(); drawAll(); queueMicrotask(hello) })).catch(() => {})
 root.classList.add('js'); drawAll(); play(); document.fonts?.ready.then(() => { if (!moving) drawAll() })
 
 /* A page left open, or kept by the phone, fetches the new version by itself */
