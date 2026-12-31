@@ -364,8 +364,8 @@ function radar(svg) {
   }
 }
 
-/* TuxTiles: a window goes to the top, the panel of layouts comes down, a place lights up and the window snaps into it. */
-function tuxtiles(svg) {
+/* TuxGrid: a window goes to the top, the panel of layouts comes down, a place lights up and the window snaps into it. */
+function tuxgrid(svg) {
   const lay = [[[0, 0, .5, 1], [.5, 0, .5, 1]], [[0, 0, .5, 1], [.5, 0, .5, .5], [.5, .5, .5, .5]], [[0, 0, .5, .5], [.5, 0, .5, .5], [0, .5, .5, .5], [.5, .5, .5, .5]], [[0, 0, 1 / 3, 1], [1 / 3, 0, 1 / 3, 1], [2 / 3, 0, 1 / 3, 1]], [[0, 0, .25, 1], [.25, 0, .5, 1], [.75, 0, .25, 1]]]
   const D = [20, 20, 580, 360], P = [150, 34, 320, 56], cellAt = (d, c) => { const r = lay[d][c], w = 56, x0 = P[0] + 8 + d * 62, y0 = P[1] + 8; return [x0 + r[0] * w + 1.5, y0 + r[1] * 40 + 1.5, r[2] * w - 3, r[3] * 40 - 3] }
   const plan = [[1, 0], [2, 3], [4, 1], [0, 1], [3, 2]]
@@ -393,5 +393,72 @@ function tuxtiles(svg) {
   }
 }
 
+/* TuxFiles, the folder: it opens, the files fly out and stand in an arc; the one under the pointer comes forward. Then all go back in. */
+function filesFolder(svg) {
+  const n = 7, W = 74, H = 92, mark = ['<path d="M12 66l15-18 11 11 9-10 15 17z" class="hl"/><circle cx="25" cy="30" r="7" class="ac"/>', '<path d="M27 32l24 15-24 15z" class="hl"/>', '<path d="M16 28h42M16 42h42M16 56h26" class="ring" style="stroke:var(--ink);opacity:.5"/>', '<path d="M20 64V46M37 64V26M54 64V38" class="ring" style="stroke:var(--hl);stroke-width:9"/>', '<path d="M30 60V30l24-6v30" class="ring" style="stroke:var(--ac);stroke-width:5"/><circle cx="24" cy="60" r="7" class="ac"/><circle cx="48" cy="54" r="7" class="ac"/>', '<path d="M28 32L14 46l14 14M46 32l14 14-14 14" class="ring" style="stroke:var(--hl);stroke-width:5"/>', '<path d="M37 24v8m0 6v8m0 6v14" class="ring" style="stroke:var(--ac);stroke-width:7"/>']
+  svg.innerHTML = '<ellipse cx="310" cy="374" rx="190" ry="14" class="soft"/>' + range(3).map(i => `<circle data-w="${i}" cx="310" cy="280" fill="none" style="stroke:var(--hl)" stroke-width="2"/>`).join('')
+    + '<path d="M200 220a18 18 0 0 1 18-18h52l22 22h110a18 18 0 0 1 18 18v110a18 18 0 0 1-18 18H218a18 18 0 0 1-18-18z" style="fill:color-mix(in srgb,var(--hl) 55%,var(--scene))"/>'
+    + range(n).map(i => `<g data-f="${i}"><rect width="${W}" height="${H}" rx="12" class="paper" style="stroke:var(--hl)" stroke-width="2"/>${mark[i]}</g>`).join('')
+    + '<path data-r="front" style="fill:color-mix(in srgb,var(--hl) 82%,var(--scene))"/><path data-r="edge" class="ring" style="stroke:var(--scene);opacity:.55"/>' + txt(310, 412, 19, '', 'text-anchor="middle" data-r="cap"')
+  const r = refs(svg), files = [...svg.querySelectorAll('[data-f]')], waves = [...svg.querySelectorAll('[data-w]')], grow = files.map(() => 0)
+  const spring = q => q <= 0 ? 0 : q >= 1 ? 1 : 1 - Math.exp(-6 * q) * cos(q * 9)
+  return (t, p, lang) => {
+    const s = t % 7, open = spring((s - .3) / 1.1) * (1 - ease((s - 5.7) / .7)), tilt = 26 * open
+    files.forEach((e, i) => {
+      const out = spring((s - .6 - i * .09) / 1.3) * (1 - ease((s - 5 - (n - i) * .06) / .6)), u = i / (n - 1) * 2 - 1, wave = sin(t * 1.7 + i) * 5 * out
+      const x = mix(310, 310 + u * 246, out), y = mix(300, 104 + u * u * 92, out) - sin(PI * clamp(out)) * 30 + wave, near = p && hypot(p.x * 620 - x, p.y * 420 - y) < 56 ? 1 : 0
+      grow[i] += (near - grow[i]) * .18
+      const z = mix(.5, 1, clamp(out)) * (1 + grow[i] * .32)
+      set(e, { transform: `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(u * 24 * out * (1 - grow[i])).toFixed(1)}) scale(${z.toFixed(3)}) translate(${-W / 2} ${-H / 2})`, opacity: clamp(out * 5) })
+    })
+    const top = (262 + tilt * .9).toFixed(1)
+    set(r.front, { d: `M${(200 - tilt).toFixed(1)} ${top}a16 16 0 0 1 16-16H${(404 + tilt).toFixed(1)}a16 16 0 0 1 16 16L420 352a18 18 0 0 1-18 18H218a18 18 0 0 1-18-18z` }); set(r.edge, { d: `M${(218 - tilt).toFixed(1)} ${top}H${(402 + tilt).toFixed(1)}` })
+    waves.forEach((e, i) => { const q = (s - .5 - i * .22) / 1.5; set(e, { r: 60 + clamp(q) * 250, opacity: q > 0 && q < 1 ? .5 * (1 - q) : 0 }) })
+    say(r.cap, lang === 'pt' ? 'Todos os arquivos em um só lugar' : 'All your files in one place')
+  }
+}
+
+/* TuxFiles, search: a beam crosses the wall of files, and what matches lights up and rises. */
+function filesSearch(svg) {
+  const C = 8, R = 4, hits = [3, 12, 14, 25, 30], word = { pt: 'relatório', en: 'report' }
+  svg.innerHTML = box(110, 14, 400, 46, 23, 'scene') + '<rect x="110" y="14" width="400" height="46" rx="23" class="ring2" style="stroke:var(--hl)"/><circle cx="138" cy="35" r="8" class="ring"/><path d="M144 41l7 7" class="ring"/>' + txt(166, 44, 21, '', 'data-r="word"') + txt(488, 43, 15, '', 'text-anchor="end" data-r="count" opacity=".75"')
+    + '<defs><linearGradient id="fbeam"><stop offset="0" style="stop-color:var(--hl);stop-opacity:0"/><stop offset="1" style="stop-color:var(--hl);stop-opacity:.45"/></linearGradient></defs>'
+    + range(C * R).map(i => `<g data-f="${i}"><rect width="56" height="62" rx="9" class="paper" stroke-width="2"/>${box(10, 14, 36, 5, 2.5, 'mid')}${box(10, 25, 26, 5, 2.5, 'mid')}${box(10, 36, 32, 5, 2.5, 'mid')}</g>`).join('') + '<rect data-r="beam" y="78" width="90" height="300" fill="url(#fbeam)"/>' + txt(310, 412, 19, '', 'text-anchor="middle" data-r="cap"')
+  const r = refs(svg), files = [...svg.querySelectorAll('[data-f]')]
+  hits.forEach(i => r.beam.before(files[i]))   // the ones that rise stand over the others
+  return (t, p, lang) => {
+    const s = t % 6, w = word[lang] || word.en, typed = w.slice(0, clamp(floor((s - .2) / .1), 0, w.length)), q = (s - 1.3) / 1.6, x = mix(-20, 640, clamp(q)), end = ease((s - 5.3) / .5)
+    say(r.word, typed + (floor(t * 2.4) % 2 ? '' : '|')); set(r.beam, { x: x - 90, opacity: q > 0 && q < 1 ? 1 : 0 })
+    let found = 0
+    files.forEach((e, i) => {
+      const cx = 30 + i % C * 72, cy = 84 + floor(i / C) * 74, hit = hits.includes(i), on = clamp((x - cx - 28) / 60) * (1 - end), near = p && abs(p.x * 620 - cx - 28) < 30 && abs(p.y * 420 - cy - 31) < 34 ? 1 : 0
+      if (hit && on > .5) found++
+      const z = hit ? 1 + .3 * ease(on) + sin(t * 3 + i) * .025 * on : 1 - .1 * on + near * .12, lit = hit && on > .3
+      set(e, { transform: `translate(${(cx + 28).toFixed(1)} ${(cy + 31 - (hit ? 6 * on : 0)).toFixed(1)}) scale(${z.toFixed(3)}) translate(-28 -31)`, opacity: hit ? 1 : 1 - .68 * on })
+      e.firstChild.style.stroke = lit ? 'var(--hl)' : 'transparent'; e.firstChild.style.fill = lit ? 'color-mix(in srgb,var(--hl) 40%,var(--scene))' : ''
+    })
+    say(r.count, found ? found + (lang === 'pt' ? (found > 1 ? ' resultados' : ' resultado') : found > 1 ? ' results' : ' result') : '')
+    say(r.cap, lang === 'pt' ? 'Pesquisa em pastas e no conteúdo dos arquivos' : 'Search in folders and in file contents')
+  }
+}
+
+/* TuxFiles, copy: files run along a curve from this computer to the server, with the progress going around. */
+function filesCopy(svg) {
+  const n = 9, T = TAU * 46, curve = q => { const m = 1 - q; return [m * m * 130 + 2 * m * q * 310 + q * q * 490, m * m * 190 + 2 * m * q * 20 + q * q * 190] }
+  svg.innerHTML = '<path d="M130 190Q310 20 490 190" class="ring" style="stroke-dasharray:2 11;stroke-linecap:round"/><path d="M130 250Q310 400 490 250" class="ring2" style="stroke-dasharray:2 11;stroke-linecap:round"/>'
+    + box(52, 170, 156, 104, 14, 'scene') + '<rect x="52" y="170" width="156" height="104" rx="14" class="ring" style="stroke:var(--hl)"/>' + box(108, 274, 44, 18, 0, 'mid') + box(84, 290, 92, 9, 4.5, 'mid') + range(3).map(i => box(70, 190 + i * 24, [96, 70, 112][i], 10, 5, 'soft')).join('')
+    + range(3).map(i => box(418, 150 + i * 50, 144, 42, 11, 'scene') + `<rect x="418" y="${150 + i * 50}" width="144" height="42" rx="11" class="ring" style="stroke:var(--hl)"/><circle data-l="${i}" cx="440" cy="${171 + i * 50}" r="6" class="hl"/>` + box(456, 167 + i * 50, 84, 8, 4, 'soft') + `<rect data-b="${i}" x="456" y="${167 + i * 50}" height="8" rx="4" class="ac"/>`).join('')
+    + range(n).map(i => `<g data-f="${i}"><rect x="-17" y="-21" width="34" height="42" rx="7" class="paper" style="stroke:var(--hl)" stroke-width="2"/>${box(-9, -10, 18, 4, 2, 'mid')}${box(-9, -2, 12, 4, 2, 'mid')}${box(-9, 6, 16, 4, 2, 'hl')}</g>`).join('')
+    + `<circle cx="310" cy="244" r="46" class="ring" style="stroke:var(--soft);stroke-width:9"/><circle data-r="ring" cx="310" cy="244" r="46" class="ring" style="stroke:var(--hl);stroke-width:9;stroke-linecap:round" stroke-dasharray="${T}" transform="rotate(-90 310 244)"/>` + txt(310, 253, 25, '', 'text-anchor="middle" font-weight="700" data-r="pct"') + txt(310, 412, 19, '', 'text-anchor="middle" data-r="cap"')
+  const r = refs(svg), files = [...svg.querySelectorAll('[data-f]')], lights = [...svg.querySelectorAll('[data-l]')], bars = [...svg.querySelectorAll('[data-b]')]
+  return (t, p, lang) => {
+    const s = t % 6.4, all = ease(s / 5), live = s < 5.1 ? 1 : 1 - ease((s - 5.1) / .3)
+    files.forEach((e, i) => { const q = (t * .42 + i / n) % 1, [x, y] = curve(q), near = p && hypot(p.x * 620 - x, p.y * 420 - y) < 40 ? .5 : 0; set(e, { transform: `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${((q - .5) * 44).toFixed(1)}) scale(${(.55 + sin(PI * q) * .6 + near).toFixed(3)})`, opacity: live * min(1, sin(PI * q) * 3) }) })
+    set(r.ring, { 'stroke-dashoffset': (T * (1 - all)).toFixed(1) }); say(r.pct, all >= .999 ? '✓' : floor(all * 100) + '%')
+    bars.forEach((e, i) => set(e, { width: (84 * clamp(all * 3 - i)).toFixed(1) })); lights.forEach((e, i) => set(e, { opacity: all * 3 > i + 1 ? 1 : .3 + .7 * (floor(t * 8 + i * 3) % 2) }))
+    say(r.cap, lang === 'pt' ? 'Fila de cópias com pausa e desfazer' : 'Copy queue with pause and undo')
+  }
+}
+
 const refs = svg => Object.fromEntries([...svg.querySelectorAll('[data-r]')].map(e => [e.dataset.r, e]))
-export const scenes = { tuxkeys: series([[tuxkeys, 5.6], [gamepad, 8], [voice, 5.6]]), vrumbi, tuxgrip, wakedrim: series([[wakedrim, 12], [world, 6.6], [timers, 6.5]]), urnapad, tuxvolt, tuxstyle, 'vrumbi-clima': series([[clima, 20], [radar, 6.5]]), 'vrumbi-treino': treino, tuxtiles, missions, layers, network }
+export const scenes = { tuxkeys: series([[tuxkeys, 5.6], [gamepad, 8], [voice, 5.6]]), vrumbi, tuxgrip, wakedrim: series([[wakedrim, 12], [world, 6.6], [timers, 6.5]]), urnapad, tuxvolt, tuxstyle, 'vrumbi-clima': series([[clima, 20], [radar, 6.5]]), 'vrumbi-treino': treino, tuxgrid, tuxfiles: series([[filesFolder, 7], [filesSearch, 6], [filesCopy, 6.4]]), missions, layers, network }
