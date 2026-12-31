@@ -37,7 +37,7 @@ const APPS = {
   wakedrim: ["Wakedrim", "O despertador que toca mesmo depois de reiniciar.", "The alarm clock that rings even after a restart."],
   urnapad: ["Urnapad", "Listas eleitorais organizadas, no computador e no celular.", "Voter lists in order, on the computer and on the phone."]
 }, HERE = "https://github.com/ramosbiro", NOSITE = ["tuxfiles"]
-const ICON = { site: '<circle cx="12" cy="12" r="9"/><path d="M3.600 9h16.800M3.600 15h16.800M11.500 3a17 17 0 0 0 0 18M12.500 3a17 17 0 0 1 0 18"/>', code: '<path d="M7 8l-4 4l4 4M17 8l4 4l-4 4M14 4l-4 16"/>', love: '<path d="M19.500 12.572l-7.500 7.428l-7.500 -7.428a5 5 0 1 1 7.500 -6.566a5 5 0 1 1 7.500 6.572"/>', work: '<path d="M3 9a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2zM8 7v-2a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v2M3 13a20 20 0 0 0 18 0"/>' }
+const ICON = { photo: '<path d="M4 8a4 4 0 0 1 4 -4h8a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-8a4 4 0 0 1 -4 -4zM9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0M16.500 7.500v.01"/>', site: '<circle cx="12" cy="12" r="9"/><path d="M3.600 9h16.800M3.600 15h16.800M11.500 3a17 17 0 0 0 0 18M12.500 3a17 17 0 0 1 0 18"/>', code: '<path d="M7 8l-4 4l4 4M17 8l4 4l-4 4M14 4l-4 16"/>', love: '<path d="M19.500 12.572l-7.500 7.428l-7.500 -7.428a5 5 0 1 1 7.500 -6.566a5 5 0 1 1 7.500 6.572"/>', work: '<path d="M3 9a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2zM8 7v-2a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v2M3 13a20 20 0 0 0 18 0"/>' }
 const q = new URLSearchParams(location.search), app = Object.hasOwn(APPS, q.get("app")) ? q.get("app") : ""
 let pt = (q.get("lang") || navigator.language).startsWith("pt")
 const el = (tag, set, ...inside) => { const e = Object.assign(document.createElement(tag), set); e.append(...inside); return e }
@@ -47,7 +47,7 @@ function show() {
   document.documentElement.lang = pt ? "pt-BR" : "en"; document.title = one ? one[0] : "Leandro Ramos: links"; lang.textContent = w("English", "Português")
   who.replaceChildren(el("img", { alt: "", src: `../icones/${app || "lr"}.svg` }), el("h1", { textContent: one ? one[0] : w("Programas gratuitos, feitos com cuidado", "Free programs, made with care") }), el("p", { textContent: one ? one[pt ? 1 : 2] : w("Para Linux e Android, sem anúncios.", "For Linux and Android, with no ads.") }))
   go.replaceChildren(...[NOSITE.includes(app) ? "" : button(one ? `../${app}/` : "../", "site", one ? w(`Conhecer o ${one[0]}`, `Discover ${one[0]}`) : w("Conhecer os projetos", "Discover the projects"), "first"),
-    button("../apoio/?" + tongue, "love", w("Apoiar o projeto", "Support the project"), "love"), button(HERE + (one ? "/" + app : ""), "code", w("Ver no GitHub", "See it on GitHub")), button("https://www.linkedin.com/in/ramosbiro/", "work", "LinkedIn")].filter(Boolean))
+    button("../apoio/?" + tongue, "love", w("Apoiar o projeto", "Support the project"), "love"), button(HERE + (one ? "/" + app : ""), "code", w("Ver no GitHub", "See it on GitHub")), button("https://www.linkedin.com/in/ramosbiro/", "work", "LinkedIn"), button("https://www.instagram.com/ramosbiro/", "photo", "Instagram")].filter(Boolean))
   more.textContent = one ? w("Conheça também", "Discover also") : w("Todos os programas", "All the programs")
   kin.replaceChildren(...Object.entries(APPS).filter(([k]) => k !== app).map(([k, v]) => el("li", {}, el("a", { href: `?app=${k}&${tongue}` }, el("img", { alt: "", src: `../icones/${k}.svg` }), v[0]))))
 }
