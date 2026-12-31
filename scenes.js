@@ -244,7 +244,7 @@ function missions(svg) {
   const r = refs(svg), cells = [0, 1].map(k => [...svg.querySelectorAll(`[data-c^="${k},"]`)])
   return (t, p, lang) => {
     const s = (t + 1) % 12
-    range(2).forEach(k => { const v = ease((s - k * 4.600 - .3) / 4.200) * (1 - ease((s - 11.300) / .6)), n = Math.round(v * N); cells[k].forEach((e, i) => { const o = order[i]; e.setAttribute('class', o < n ? 'hl' : o < n + 4 && v > 0 && v < 1 ? 'mid' : 'soft') }); r['bar' + k].setAttribute('width', max(.01, v * 290)); say(r['sum' + k], `${Math.round(v * 100)}%`); say(r['name' + k], (lang === 'pt' ? ['1º turno', '2º turno'] : ['First round', 'Runoff'])[k]) })
+    range(2).forEach(k => { const v = ease((s - k * 4.600 - .3) / 4.200) * (1 - ease((s - 11.300) / .6)), n = Math.round(v * N); cells[k].forEach((e, i) => { const o = order[i]; e.setAttribute('class', o < n ? 'hl' : o < n + 4 && v > 0 && v < 1 ? 'mid' : 'soft') }); r['bar' + k].setAttribute('width', max(.01, v * 290)); say(r['sum' + k], `${Math.round(v * 100)}%`); say(r['name' + k], (lang === 'pt' ? ['Planejado', 'Concluído'] : ['Planned', 'Done'])[k]) })
   }
 }
 
@@ -558,4 +558,19 @@ function globe(svg) {
 }
 
 const refs = svg => Object.fromEntries([...svg.querySelectorAll('[data-r]')].map(e => [e.dataset.r, e]))
-export const scenes = { tuxkeys: series([[tuxkeys, 5.6], [gamepad, 8], [voice, 5.6]]), vrumbi: series([[route, 12], [vrumbi, 10]]), tuxjoy: series([[joyLights, 15], [tuxjoy, 7]]), wakedrim: series([[wakedrim, 12], [world, 6.6], [timers, 6.5]]), urnapad: series([[globe, 6.5], [urnapad, 19.2]]), tuxvolt, tuxstyle, 'vrumbi-clima': series([[clima, 20], [radar, 6.5]]), 'vrumbi-treino': series([[treino, 14], [week, 8.5]]), tuxgrid: series([[gridBorders, 13.6], [tuxgrid, 10.4]]), tuxfiles: filesVisit, missions, layers, network }
+/* Websites: one page in the air, in layers. It turns, closes, and folds itself from the desk to the phone. */
+function site(svg) {
+  // x, y, w, h on the desk, the same on the phone, height over the page, class
+  const parts = [[-270, -165, 540, 330, -95, -185, 190, 370, 0, 'sheet'], [-250, -147, 500, 30, -82, -171, 164, 24, 26, 'mid'], [-238, -139, 60, 14, -74, -165, 40, 12, 44, 'hl'], [120, -138, 34, 12, 30, -164, 10, 10, 40, 'soft'], [162, -138, 34, 12, 44, -164, 10, 10, 40, 'soft'], [204, -138, 34, 12, 58, -164, 10, 10, 40, 'soft'],
+    [-250, -103, 270, 118, -82, -137, 164, 92, 58, 'soft'], [-232, -84, 170, 18, -72, -124, 120, 14, 84, 'ink'], [-232, -56, 215, 9, -72, -101, 140, 7, 78, 'mid'], [-232, -40, 180, 9, -72, -88, 110, 7, 78, 'mid'], [-232, -18, 82, 22, -72, -72, 64, 18, 104, 'hl'], [34, -103, 216, 118, -82, -36, 164, 74, 70, 'mid'],
+    ...range(3).flatMap(i => [[-250 + i * 170, 32, 160, 116, -82, 48 + i * 43, 164, 37, 34 + i * 16, 'soft'], [-238 + i * 170, 44, 34, 34, -75, 55 + i * 43, 23, 23, 62 + i * 16, 'hl'], [-238 + i * 170, 92, 110, 9, -44, 57 + i * 43, 90, 7, 54 + i * 16, 'mid'], [-238 + i * 170, 110, 78, 9, -44, 70 + i * 43, 62, 7, 54 + i * 16, 'mid']])]
+  svg.innerHTML = `<g>${parts.map(p => `<path class="${p[9]}" stroke-linejoin="round"/>`).join('')}<path class="trail" fill="none" stroke="var(--hl)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></g>`
+  const all = [...svg.querySelectorAll('path')], wave = all.pop()
+  return (t, at) => {
+    const s = t % 12, phone = ease((s - 5) / 1.4) * (1 - ease((s - 10.6) / 1.3)), open = .22 + .78 * ease((s - .6) / 1.4) * (1 - ease((s - 4.2) / 1)) + .6 * ease((s - 7) / 1.2) * (1 - ease((s - 9.8) / 1)), yaw = -.4 + sin(t * .45) * .22 + (at ? (at.x - .5) * 1.1 : 0), pitch = .72 + sin(t * .32) * .12 - (at ? (at.y - .5) * .7 : 0)
+    const put = (x, y, z) => { const a = x * cos(yaw) - z * sin(yaw), d = x * sin(yaw) + z * cos(yaw), b = y * cos(pitch) - d * sin(pitch), e = y * sin(pitch) + d * cos(pitch), k = 1150 / (1150 - e) * (.98 + .14 * phone); return [310 + a * k, 212 + b * k] }
+    parts.forEach((p, i) => { const [x, y, w, h] = range(4).map(n => mix(p[n], p[n + 4], clamp(phone * 1.4 - i * .018))), z = p[8] * open * 1.15 + (i ? sin(t * 1.6 + i) * 3 * open : 0); all[i].setAttribute('d', line([put(x, y, z), put(x + w, y, z), put(x + w, y + h, z), put(x, y + h, z)]) + 'Z') })
+    const v = range(4).map(n => mix(parts[11][n], parts[11][n + 4], clamp(phone * 1.4 - .2))), z = 70 * open * 1.15 + 16; wave.setAttribute('d', line(range(33).map(i => put(v[0] + 10 + (v[2] - 20) * i / 32, v[1] + v[3] * (.5 - .3 * sin(i * .34 + t * 2.4) * sin(i / 32 * PI)), z))))
+  }
+}
+export const scenes = { site, tuxkeys: series([[tuxkeys, 5.6], [gamepad, 8], [voice, 5.6]]), vrumbi: series([[route, 12], [vrumbi, 10]]), tuxjoy: series([[joyLights, 15], [tuxjoy, 7]]), wakedrim: series([[wakedrim, 12], [world, 6.6], [timers, 6.5]]), urnapad: series([[globe, 6.5], [urnapad, 19.2]]), tuxvolt, tuxstyle, 'vrumbi-clima': series([[clima, 20], [radar, 6.5]]), 'vrumbi-treino': series([[treino, 14], [week, 8.5]]), tuxgrid: series([[gridBorders, 13.6], [tuxgrid, 10.4]]), tuxfiles: filesVisit, missions, layers, network }

@@ -1,5 +1,5 @@
-import { scenes } from './scenes.js?v=17'
-import { write } from './animacao.js?v=2'
+import { scenes } from './scenes.js?v=18'
+import { write } from './animacao.js?v=3'
 import { start, tone, jump, onshape } from './apoio/show.js?v=9'
 import { arrive } from './pilha.js?v=3'
 import { vrumbi, vrumbiShow } from './vrumbi.js?v=1'
@@ -68,7 +68,7 @@ if (movie) { new IntersectionObserver(l => { near ||= l.at(-1).isIntersecting; f
 const SHOTS = { tuxkeys: 4, tuxstyle: 0, tuxvolt: 4, tuxfiles: 3, tuxjoy: 1, tuxgrid: 0, vrumbi: 4, 'vrumbi-clima': 4, 'vrumbi-treino': 4, wakedrim: 4, urnapad: 4 }
 async function three() {
   if (calm.matches || !document.createElement('canvas').getContext('webgl2')) return
-  const { palco } = await import('./palco.js?v=1'); await document.fonts?.ready
+  const { palco } = await import('./palco.js?v=2'); await document.fonts?.ready
   world = await palco(cards.map(c => ({ id: c.id, spot: c.querySelector('.art'), count: SHOTS[c.id], video: c.querySelector('video') }))); root.classList.add('three'); queue.length = 0
   const still = () => { if (!moving) world.frame(performance.now(), true) }; addEventListener('scroll', still, { passive: true }); still()
 }
@@ -101,7 +101,7 @@ $('#motion').onclick = () => { moving = !moving; keep('motion', moving ? 'on' : 
 
 speak(); paint(); hello()
 /* The other languages, with the flags; without them the button above goes on */
-const texts = new URL('./textos.js?v=2', import.meta.url).href
+const texts = new URL('./textos.js?v=3', import.meta.url).href
 import('/idiomas/pagina.js?v=1').then(m => m.page($('#lang'), texts, (k, say) => { tell = say; if (k === tongue) return; lang = k === 'pt' ? 'pt' : 'en'; tongue = k; speak(); drawAll(); queueMicrotask(hello) })).catch(() => {})
 root.classList.add('js'); next(); play(); rest_(() => three().catch(e => console.warn(e))); document.fonts?.ready.then(() => { if (!moving) drawAll() })
 

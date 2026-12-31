@@ -7,7 +7,7 @@ const back = k => { k = clamp(k) - 1; return 1 + 2.2 * k ** 3 + 1.2 * k ** 2 }
 const HASH = 'float h1(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),mix(mix(h1(i+vec3(0,0,1)),h1(i+vec3(1,0,1)),f.x),mix(h1(i+vec3(0,1,1)),h1(i+vec3(1,1,1)),f.x),f.y),f.z);}'
 
 export async function palco(items, options = {}) {
-  const small = innerWidth < 760, canvas = document.createElement('canvas'); canvas.id = 'palco'
+  const small = innerWidth < 760, canvas = document.createElement('canvas'); canvas.id = options.id || 'palco'
   const gl = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' })
   gl.toneMapping = T.ACESFilmicToneMapping; gl.toneMappingExposure = 1.15; gl.setClearColor(0, 0)
   const camera = new T.PerspectiveCamera(30, 1, 10, 8000), world = new T.Scene()
@@ -203,7 +203,7 @@ export async function palco(items, options = {}) {
   }
 
   // ---- the visit
-  const loader = new T.TextureLoader(), cache = new Map(), load = name => { if (!cache.has(name)) cache.set(name, loader.loadAsync(`telas/${name}.webp`).then(x => { x.colorSpace = T.NoColorSpace; x.generateMipmaps = true; x.minFilter = T.LinearMipmapLinearFilter; x.anisotropy = 4; gl.initTexture(x); return x })); return cache.get(name) }
+  const loader = new T.TextureLoader(), cache = new Map(), load = name => { if (!cache.has(name)) cache.set(name, loader.loadAsync(`${options.base || ''}telas/${name}.webp`).then(x => { x.colorSpace = T.NoColorSpace; x.generateMipmaps = true; x.minFilter = T.LinearMipmapLinearFilter; x.anisotropy = 4; gl.initTexture(x); return x })); return cache.get(name) }
   const blank = new T.DataTexture(new Uint8Array([8, 10, 14, 255]), 1, 1); blank.needsUpdate = true
   const all = items.map(({ id, spot, color, count, video }, n) => ({ id, spot, n, color, count, video, face: spot.closest('.face'), K: { value: 0 }, A: { value: blank }, B: { value: blank }, M: { value: 0 }, way: { value: 0 }, shine: { value: -1 }, time: { value: 0 }, edge: { value: new T.Color() }, look: [0, 0], aim: [0, 0], shown: 0, now: 0, since: 0, load, hold: false }))
   function build(own) {

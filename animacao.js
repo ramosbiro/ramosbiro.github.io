@@ -5,12 +5,12 @@ if (!calm) document.head.append(Object.assign(document.createElement('style'), {
 const JOINED = /[\u0600-\u06ff\u0900-\u097f]/
 function pieces(e, letters) {
   if (!e.dataset.cut || e.dataset.cut !== e.textContent) {
-    const walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), nodes = []; while (walk.nextNode()) nodes.push(walk.currentNode)
+    const rtl = getComputedStyle(e).direction === 'rtl', walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), nodes = []; while (walk.nextNode()) nodes.push(walk.currentNode)
     for (const node of nodes) {
       const bits = [...new Intl.Segmenter(tongue(), { granularity: 'word' }).segment(node.data)].map(x => x.segment), all = document.createDocumentFragment(); let word = null
       const close = () => { if (word) all.append(word); word = null }
-      for (const bit of bits) {
-        if (/^\s+$/.test(bit)) { close(); all.append(bit); continue }
+      for (const [i, bit] of bits.entries()) {
+        if (/^\s+$/.test(bit)) { if (rtl && word?.dir === 'ltr' && /^[\p{Script=Latin}\d]/u.test(bits[i + 1] || '')) { word.append(bit); continue } close(); all.append(bit); continue }  // in a page from right to left, a name in Latin letters stays in one piece
         const wide = /[\u3040-\u9fff]/.test(bit); if (wide && !/^[、。，！？：；」）]/.test(bit)) close()
         word ||= Object.assign(document.createElement('span'), { className: 'w', dir: /[\u0590-\u08ff]/.test(bit) ? 'rtl' : /\p{L}|\d/u.test(bit) ? 'ltr' : '' })
         if (letters && !JOINED.test(bit)) for (const c of new Intl.Segmenter(tongue()).segment(bit)) word.append(Object.assign(document.createElement('span'), { className: 'c', textContent: c.segment })); else word.append(bit)
