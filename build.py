@@ -76,6 +76,10 @@ def both(tag, pair, attributes=""):
 NAMES = ("bg", "ink", "ac", "on", "hl")   # card, text, button, text of the button, highlight of the drawing
 
 
+ART = '<svg class="scene-art" data-scene="{key}" viewBox="0 0 620 420" aria-hidden="true"></svg>'
+FILM = '<video class="scene-art desk" poster="estilo.webp" width="930" height="640" muted loop playsinline preload="none" aria-hidden="true"></video>'
+
+
 def project(entry):
     key, name, light, dark, status, what, tech, code = entry
     colors = "".join(f"--{n}:light-dark({a},{b});" for n, a, b in zip(NAMES, light.split(), dark.split()))
@@ -101,13 +105,13 @@ def project(entry):
     {built}
     <p class="links">{links}</p>
   </div>
-  <svg class="scene-art" data-scene="{key}" viewBox="0 0 620 420" aria-hidden="true"></svg>
+  {FILM if key == "tuxstyle" else ART.format(key=key)}
 </div></article>'''
 
 
 with open("page.html", encoding="utf-8") as file:
     page = file.read()
 # a new address for each change, so that nobody gets a new page with an old style
-page = re.sub(r'(?<=")(style\.css|page\.js)(?=")', lambda m: m[1] + "?v=" + hashlib.sha256(b"".join(pathlib.Path(n).read_bytes() for n in ("style.css", "page.js", "scenes.js", "vrumbi.js", "animacao.js", "estilo.js", "pilha.js"))).hexdigest()[:8], page)
+page = re.sub(r'(?<=")(style\.css|page\.js)(?=")', lambda m: m[1] + "?v=" + hashlib.sha256(b"".join(pathlib.Path(n).read_bytes() for n in ("style.css", "page.js", "scenes.js", "vrumbi.js", "animacao.js", "pilha.js"))).hexdigest()[:8], page)
 with open("index.html", "w", encoding="utf-8") as file:
     file.write(page.replace("<!-- projects -->", "\n".join(map(project, PROJECTS)).replace('<article class="card" id="vrumbi-clima"', '<div class="pair"><article class="card" id="vrumbi-clima"').replace('<article class="card" id="wakedrim"', '</div><article class="card" id="wakedrim"')))

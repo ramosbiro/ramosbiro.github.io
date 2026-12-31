@@ -3,7 +3,7 @@
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 const canvas = document.getElementById('sky'), gl = canvas.getContext('webgl', { antialias: false, alpha: true, premultipliedAlpha: true })
 const TAU = Math.PI * 2, between = (a, b) => a + Math.random() * (b - a), hold = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = p => p * p * (3 - 2 * p), mix = (a, b, p) => a + (b - a) * p
-const N = innerWidth < 760 ? 15000 : 28000
+const N = innerWidth < 760 ? 12000 : 26000
 const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255)
 const PALETTES = [['#ff3b30', '#ff8a3d', '#ffc53d'], ['#ff3b30', '#e0356b', '#ff9f45'], ['#ff4a3d', '#ff7a45', '#8b7cff'], ['#f43f3f', '#ffb347', '#2bb8c9']]
 
@@ -74,7 +74,7 @@ function moment() {
   return { i, m, inside: hold((now - spans[i][0]) / (spans[i][1] - spans[i][0])) }
 }
 // in a cycle: a shape rests, goes to the next one and tells the page; jump() asks for one by its place in the list
-let at = 0, now_ = 0, next = 1, since = 0, tell = () => {}
+let before = 0, at = 0, now_ = 0, next = 1, since = 0, tell = () => {}
 const gap = s => { const r = s.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight / 2) }
 const round = t => {
   if (calm || scenes.length < 2) return { i: 0, m: 0, inside: .5 }
@@ -85,13 +85,14 @@ const round = t => {
 export const jump = n => { const t = performance.now() / 1000; if (scenes[n] && n !== now_ && t - since < 2.5) { next = n; since = t - 2.4; go() } }
 export const onshape = f => { tell = f }
 function frame(ms) {
-  running = 0; const t = calm ? 0 : ms / 1000, { i, m, inside } = loop ? round(t) : moment(), j = loop ? next : Math.min(i + 1, scenes.length - 1)
+  running = 0; if (!scenes.length) return
+  const t = calm ? 0 : ms / 1000, { i, m, inside } = loop ? round(t) : moment(), j = loop ? next : Math.min(i + 1, scenes.length - 1)
   if (!scenes[i] || !scenes[j]) return
   if (loop) { at = spots.reduce((a, s, n) => gap(s) < gap(spots[a]) ? n : a, 0); const b = spots[at].getBoundingClientRect(), out = b.bottom < -200 || b.top > innerHeight + 200; if (out || quiet()) { gl.clearColor(0, 0, 0, 0); if (out) { gl.clear(gl.COLOR_BUFFER_BIT); return } } }
   if (pair !== i * 100 + j) { pair = i * 100 + j; send('a', scenes[i].at); send('ca', scenes[i].color); send('b', scenes[j].at); send('cb', scenes[j].color) }
   const see = n => { const r = spots[loop ? at : n].getBoundingClientRect(); return [(r.x + r.width / 2) / innerWidth * 2 - 1, 1 - (r.y + r.height / 2) / canvas.clientHeight * 2, Math.min(r.width, r.height) / 2 * .84] }, A = see(i), B = see(j), k = ease(m)
   const beat = scenes[i].beats && m < .5 || scenes[j].beats && m >= .5 ? Math.max(0, Math.sin(t * 2.6)) ** 6 * .05 : 0, unit = mix(A[2], B[2], k) * (1 + beat), W = innerWidth, H = canvas.clientHeight
-  eased = eased === null || calm ? m : eased + (m - eased) * (Math.abs(m - eased) > .6 ? 1 : .16); burst *= .955; pointer = pointer.map((v, n) => v + (aim[n] - v) * .16)
+  eased = eased === null || calm ? m : eased + (m - eased) * (Math.abs(m - eased) > .6 ? 1 : .16); burst *= Math.exp(-Math.min(.1, t - before) * 2.8); before = t; pointer = pointer.map((v, n) => v + (aim[n] - v) * .16)
   press += ((grip ? 1 : 0) - press) * (grip ? .1 : .07)
   if (!grip) { for (const n of [0, 1]) { const home = n ? 0 : Math.round(spin[0] / TAU) * TAU; speed[n] = (speed[n] + (home - spin[n]) * .010) * .93; spin[n] += speed[n] } }
   const w = ways[i] || ways[0], sway = spin[0] + Math.sin(t * .5) * .32 + (inside - .5) * w.spin + (aim[0] < 5 ? pointer[0] * .16 : 0)
@@ -114,7 +115,8 @@ export async function start(names, cycle, still) {
     ready(); size(); const colors = PALETTES[Math.floor(Math.random() * PALETTES.length)].map(rgb)
     const first = heart(colors); first.beats = true; scenes = [first]; ways = Array.from({ length: Math.max(spots.length, names.length + 2) },() => ({ flow: between(.12, .42), blow: between(0, .7), side: Math.random() * TAU, laps: Math.random() < .5 ? -1 : 1, lean: between(-.7, .7), spin: between(.7, 1.3) * (Math.random() < .5 ? -1 : 1) }))
     const last = heart(colors); last.beats = true
-    burst = calm ? 0 : 1.6; scenes = loop ? [first, ...await Promise.all(names.map(logo))] : [first, ...await Promise.all(names.map(logo)), last]; pair = -1; go()
+    burst = calm ? 0 : .35; if (loop) { pair = -1; go(); for (const n of names) { scenes.push(await logo(n)); await new Promise(r => (window.requestIdleCallback || setTimeout)(r, window.requestIdleCallback ? { timeout: 700 } : 80)) } return go() }
+    scenes = [first, ...await Promise.all(names.map(logo)), last]; pair = -1; go()
   } catch (e) { console.warn(e); canvas.remove() }
 }
 export const pulse = (power = .5) => { if (!calm) burst = Math.min(1.4, burst + power) }

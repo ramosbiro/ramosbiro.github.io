@@ -1,7 +1,7 @@
-import { scenes } from './scenes.js?v=16'
-import { write, enter, cards as arrive } from './animacao.js?v=2'
-import { start, tone, jump, onshape } from './apoio/show.js?v=8'
-import { count } from './pilha.js?v=1'
+import { scenes } from './scenes.js?v=17'
+import { write } from './animacao.js?v=2'
+import { start, tone, jump, onshape } from './apoio/show.js?v=9'
+import { arrive } from './pilha.js?v=2'
 import { vrumbi, vrumbiShow } from './vrumbi.js?v=1'
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], root = document.documentElement, cards = $$('.card')
 const keep = (k, v) => { try { localStorage.setItem(k, v) } catch {} }, kept = k => { try { return localStorage.getItem(k) } catch { return null } }
@@ -43,21 +43,25 @@ $('#theme').onclick = e => {
   document.startViewTransition(change).ready.then(() => root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px at ${x}px ${y}px)`] }, { duration: 550, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {})
 }
 
-/* Drawings: only the ones on the screen move */
+/* Drawings: made one at a time while the page rests, and only the ones in sight move */
 let moving = kept('motion') ? kept('motion') === 'on' : !calm.matches
+const rest_ = f => (window.requestIdleCallback || (g => setTimeout(g, 60)))(f, { timeout: 1500 })
 const arts = $$('[data-scene]').map(svg => {
-  const art = { svg, draw: scenes[svg.dataset.scene](svg), t: 3.200, pointer: null, seen: false, card: svg.closest('.card') }
+  const art = { svg, t: 3.200, pointer: null, seen: false, cost: 0, turn: 0 }
   const move = e => { const b = svg.getBoundingClientRect(); art.pointer = { x: (e.clientX - b.x) / b.width, y: (e.clientY - b.y) / b.height }; if (!moving) draw(art, true) }
-  svg.addEventListener('pointermove', move); svg.addEventListener('pointerdown', move)
+  svg.addEventListener('pointermove', move, { passive: true }); svg.addEventListener('pointerdown', move, { passive: true })
   for (const n of ['pointerleave', 'pointercancel']) svg.addEventListener(n, () => { art.pointer = null })
   return art
 })
-const draw = (art, still) => art.draw(art.t, art.pointer, lang, still), drawAll = () => arts.forEach(a => draw(a, true))
-const watch = new IntersectionObserver(list => list.forEach(e => { const a = arts.find(a => a.svg === e.target); if (!a) return; a.seen = e.isIntersecting }), { rootMargin: '80px' })
-arts.forEach(a => { a.pile = a.svg.closest('main > *'); watch.observe(a.svg) })
-/* TuxStyle shows itself: its real desktop and effects take the place of the drawing when the card is near */
-const style_ = arts.find(a => a.svg.dataset.scene === 'tuxstyle')
-new IntersectionObserver((all, eye) => { if (!all.some(e => e.isIntersecting)) return; eye.disconnect(); import('./estilo.js?v=1').then(m => m.tuxstyle()).then(({ canvas, draw: paint }) => { watch.unobserve(style_.svg); style_.svg.replaceWith(canvas); Object.assign(style_, { svg: canvas, draw: paint, t: 0 }); watch.observe(canvas); draw(style_, !moving) }).catch(e => console.warn(e)) }, { rootMargin: '900px' }).observe(style_.svg)
+const make = a => { if (!a.draw) { a.draw = scenes[a.svg.dataset.scene](a.svg); draw(a, !moving) } }
+const draw = (art, still) => art.draw?.(art.t, art.pointer, lang, still), drawAll = () => { arts.forEach(a => draw(a, true)); film() }
+const queue = [...arts], next = () => rest_(() => { const a = queue.shift(); if (a) { make(a); next() } })
+const watch = new IntersectionObserver(list => list.forEach(e => { const a = arts.find(a => a.svg === e.target); a.seen = e.isIntersecting; if (a.seen) make(a) }), { threshold: [0, .3], rootMargin: '-6% 0px' })
+arts.forEach(a => watch.observe(a.svg))
+/* TuxStyle is a film of its own desktop, with the real effects of the program */
+const movie = $('video.scene-art'); let near = false
+const film = () => { if (!movie || !near) return; const src = `estilo-${lang}.mp4`; if (movie.getAttribute('src') !== src) movie.src = src; if (moving && movie.seen) movie.play().catch(() => {}); else movie.pause() }
+if (movie) { new IntersectionObserver(l => { near ||= l.at(-1).isIntersecting; film() }, { rootMargin: '1200px' }).observe(movie); new IntersectionObserver(l => { movie.seen = l.at(-1).isIntersecting; film() }).observe(movie) }
 
 $('#copy').onclick = async e => {
   const word = e.currentTarget.querySelector('span'), say = t => { word.textContent = t }
@@ -65,30 +69,30 @@ $('#copy').onclick = async e => {
   setTimeout(() => say(w('Copiar', 'Copy')), 2000)
 }
 
-/* Cards and texts come in while the page scrolls, never the same way */
+/* Cards rise when the reader gets to them, and what they hold follows */
 $$('.apps li').forEach((li, k) => li.style.setProperty('--k', k))
-const come = (e, wait) => { if (e.matches('.face')) e.querySelectorAll('.facts li').forEach((li, i) => count(li, 500 + i * 140)); enter(e, wait, 'h2, h3, .status, .what, .say p, .job>p', '.tech li, .facts li, .stack li, .links a, .how, .ways li, .gift .help') }
-if (moving) { arrive(cards.map(c => c.firstElementChild).concat($$('.job:not(.contact), .gift')), come); arrive($$('.lead'), e => { e.style.visibility = ''; e.querySelectorAll('h2, p').forEach((x, i) => write(x, i * 160)) }) }
-const hello = () => { if (moving) $$('h1, .role').forEach((e, i) => write(e, 150 + i * 220)) }
+if (moving) { arrive(cards.map(c => c.firstElementChild).concat($$('.job:not(.contact), .gift, .contact'))); arrive($$('.lead')) }
+const hello = () => { if (moving) $$('h1, .role').forEach((e, i) => write(e, 100 + i * 220)) }
 /* The points at the top make each program in turn; its icon rises, and an icon that is touched calls its own */
 const order = cards.map(c => c.id), who = $('.who'), tiles = $$('.apps li')
 const present = n => { const c = cards[n - 1]; tiles.forEach((li, i) => li.classList.toggle('up', i === n - 1)); who.classList.toggle('on', !!c); if (c) { who.style.cssText = c.style.cssText; who.href = '#' + c.id; who.textContent = c.querySelector('h2').textContent; if (moving) write(who) } }
 onshape(present); tiles.forEach((li, i) => li.addEventListener('pointerenter', () => jump(i + 1)))
-start(order, true, () => !moving)
+rest_(() => start(order, true, () => !moving))
 let last = 0
 function tick(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now
-  arts.forEach(a => { if (a.seen && !a.pile?.classList.contains('under')) { a.t += dt; draw(a) } })
+  // a drawing that weighs on this device moves at half the pace of the screen
+  arts.forEach(a => { if (!a.seen || !a.draw) return; a.t += dt; if (a.cost > 5 && (a.turn ^= 1)) return; const from = performance.now(); draw(a); a.cost += (performance.now() - from - a.cost) * .1 })
   if (moving) requestAnimationFrame(tick)
 }
-const play = () => { root.classList.toggle('still', !moving); if (moving || !$('.driver').firstChild) perform(true); if (!moving) perform(false); label(); if (moving) requestAnimationFrame(n => { last = n; tick(n) }) }
+const play = () => { root.classList.toggle('still', !moving); if (moving || !$('.driver').firstChild) perform(true); if (!moving) perform(false); label(); film(); if (moving) requestAnimationFrame(n => { last = n; tick(n) }) }
 $('#motion').onclick = () => { moving = !moving; keep('motion', moving ? 'on' : 'off'); play() }
 
 speak(); paint(); hello()
 /* The other languages, with the flags; without them the button above goes on */
 const texts = new URL('./textos.js?v=2', import.meta.url).href
-import('/idiomas/pagina.js?v=1').then(m => m.page($('#lang'), texts, (k, say) => { lang = k === 'pt' ? 'pt' : 'en'; tongue = k; tell = say; speak(); drawAll(); queueMicrotask(hello) })).catch(() => {})
-root.classList.add('js'); drawAll(); play(); document.fonts?.ready.then(() => { if (!moving) drawAll() })
+import('/idiomas/pagina.js?v=1').then(m => m.page($('#lang'), texts, (k, say) => { tell = say; if (k === tongue) return; lang = k === 'pt' ? 'pt' : 'en'; tongue = k; speak(); drawAll(); queueMicrotask(hello) })).catch(() => {})
+root.classList.add('js'); next(); play(); document.fonts?.ready.then(() => { if (!moving) drawAll() })
 
 /* A page left open, or kept by the phone, fetches the new version by itself */
 const version = t => t.match(/page\.js\?v=([0-9a-f]+)/)?.[1], mine = version(document.querySelector('script[type=module]').src)

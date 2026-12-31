@@ -1,53 +1,38 @@
-// What answers to the scroll and to the hand: cards that pile up, light and depth under the pointer, numbers that count.
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, root = document.documentElement, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
-const main = document.querySelector('main'), pile = [...main.children], bottom = 16
-/** A card taller than the screen stops when its end shows; the next one slides over it. */
-const measure = () => pile.forEach(e => e.style.setProperty('--top', Math.min(bottom, innerHeight - e.offsetHeight - bottom) + 'px'))
-let asked = 0, colored = null
-function place() {
-  asked = 0; const H = innerHeight, tops = pile.map(e => e.getBoundingClientRect().top); let now = null
-  pile.forEach((e, i) => {
-    const long = e.offsetHeight, over = i + 1 < pile.length ? clamp((tops[i] + long - tops[i + 1]) / Math.min(long, H)) : 0
-    if (!calm) e.style.setProperty('--gone', over.toFixed(3))
-    e.classList.toggle('under', over > .97)
-    if (tops[i] < H * .55 && tops[i] + long > H * .3) now = e
-  })
-  if (now !== colored) { colored = now; const c = now && (now.matches('.card') ? now : now.querySelector('.card')); root.style.setProperty('--tint', c ? c.style.getPropertyValue('--bg') : 'var(--paper)') }
+// How a card arrives: it rises, the drawing comes from its side and what is written follows, once. Only opacity and position move.
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, OUT = 'cubic-bezier(.16,.84,.3,1)', clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
+const show = (e, from, wait, ms = 700) => e.animate([{ opacity: 0, transform: from }, { opacity: 1, transform: 'none' }], { duration: ms, delay: wait, easing: OUT, fill: 'backwards' })
+/** The letters of a name go up one after the other. */
+function letters(e, wait) {
+  if (/[\u0590-\u08ff\u0900-\u097f]/.test(e.textContent) || e.textContent.length > 26 || e.closest('[dir=rtl]')) return show(e, 'translateY(1em)', wait)
+  const words = e.textContent, all = document.createDocumentFragment(); e.ariaLabel = words
+  words.split(/(\s+)/).forEach(w => { if (/^\s*$/.test(w)) return all.append(w); const s = document.createElement('span'); s.style.cssText = 'display:inline-block;white-space:nowrap'; for (const c of w) { const l = document.createElement('span'); l.style.display = 'inline-block'; l.textContent = c; s.append(l) } all.append(s) })
+  e.replaceChildren(all); const parts = [...e.querySelectorAll('span > span')]
+  parts.forEach((l, i) => show(l, 'translateY(.9em) rotate(12deg)', wait + i * 32, 650)); setTimeout(() => { if (e.textContent === words) { e.textContent = words; e.removeAttribute('aria-label') } }, wait + parts.length * 32 + 700)
 }
-const ask = () => { asked ||= requestAnimationFrame(place) }
-/** Where a card is in the page, not where it is held. */
-export function go(id, smooth = true) {
-  const card = document.getElementById(id), item = pile.find(e => e.contains(card)); if (!item) return false
-  let y = main.getBoundingClientRect().top + scrollY + parseFloat(getComputedStyle(main).paddingTop); const gap = parseFloat(getComputedStyle(main).rowGap) || 0
-  for (const e of pile) { if (e === item) break; y += e.offsetHeight + gap }
-  if (item !== card) y += card.offsetTop
-  scrollTo({ top: y - bottom, behavior: smooth && !calm ? 'smooth' : 'instant' }); return true
-}
-document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a && !e.ctrlKey && !e.metaKey && go(a.hash.slice(1))) { e.preventDefault(); history.replaceState(null, '', a.hash) } })
-addEventListener('hashchange', () => go(location.hash.slice(1)))
-new ResizeObserver(() => { measure(); ask() }).observe(main); addEventListener('resize', () => { measure(); ask() }); addEventListener('scroll', ask, { passive: true }); measure(); place()
-if (location.hash) addEventListener('load', () => setTimeout(() => go(location.hash.slice(1), false), 60))
-
-if (!calm) {
-  let held = null, frame = 0, spot = [0, 0]
-  const lean = () => {
-    frame = 0; if (!held) return
-    const b = held.getBoundingClientRect(), x = clamp((spot[0] - b.x) / b.width), y = clamp((spot[1] - b.y) / b.height), much = Math.min(1, 700 / b.width)
-    held.style.setProperty('--lx', (x * 100).toFixed(1) + '%'); held.style.setProperty('--ly', (y * 100).toFixed(1) + '%'); held.style.setProperty('--px', (x - .5).toFixed(3)); held.style.setProperty('--py', (y - .5).toFixed(3))
-    const ax = (.5 - y) * 5 * much, ay = (x - .5) * 7 * much, a = Math.hypot(ax, ay); held.style.setProperty('--lean', a > .05 ? `${(ax / a).toFixed(3)} ${(ay / a).toFixed(3)} 0 ${a.toFixed(2)}deg` : '0 0 1 0deg')
+export function rise(face, wait = 0) {
+  face.style.visibility = ''; if (calm) return
+  show(face, 'translateY(110px)', wait, 850)
+  const art = face.querySelector(':scope > .scene-art'), side = art && art.offsetLeft < face.offsetWidth * .3 ? -1 : 1; if (art && !face.matches('.job')) show(art, innerWidth > 860 ? `translateX(${side * 90}px)` : 'translateY(30px) scale(.94)', wait + 160, 900)
+  let at = wait + 260
+  for (const e of face.querySelectorAll('h2, .words > :not(h2, ul), .words > ul > li, .job > h3, .job > p, .job > ul > li, .say p, .ways li, .gift p, .gift .help')) {
+    if (e.parentElement.closest('.how')) continue
+    if (e.matches('h2')) { const name = e.querySelector('span'), icon = e.querySelector('img, .vb'); if (icon) show(icon, 'scale(.2) rotate(-40deg)', at, 800); letters(name || e, at + 90); at += 150 }
+    else if (e.matches('li')) { show(e, 'translateY(18px)', at, 520); if (e.parentElement.matches('.facts')) count(e, at); at += 32 }
+    else { show(e, 'translateY(30px)', at); at += 80 }
   }
-  const drop = () => { if (held) { held.classList.remove('lit'); for (const k of ['--lean', '--px', '--py']) held.style.removeProperty(k); held = null } }
-  const see = e => { const at = e.target.closest?.('.face, .job, .contact, .gift'); if (at !== held) { drop(); held = at; at?.classList.add('lit') } spot = [e.clientX, e.clientY]; if (held) frame ||= requestAnimationFrame(lean) }
-  document.addEventListener('pointermove', see, { passive: true }); document.addEventListener('pointerdown', see, { passive: true })
-  for (const n of ['pointerup', 'pointercancel']) document.addEventListener(n, e => { if (e.pointerType !== 'mouse') drop() }); root.addEventListener('pointerleave', drop)
 }
-
+/** Each one waits out of sight and rises when the reader gets to it. */
+export function arrive(list, come = rise) {
+  if (calm) return
+  const watch = new IntersectionObserver(all => { let i = 0; for (const { target: e, isIntersecting: on } of all) if (on) { watch.unobserve(e); come(e, i++ * 110) } }, { rootMargin: '0px 0px -12% 0px' })
+  list.forEach(e => { e.style.visibility = 'hidden'; watch.observe(e) })
+}
 /** The first number of a line goes up from zero, keeping the way it is written. */
 export function count(e, wait = 0) {
   if (calm || e.counting || e.children.length) return
   const whole = e.textContent, m = whole.match(/\d+(?:[.,\u00a0\u202f ]\d{3})*/); if (!m || +m[0].replace(/\D/g, '') < 2) return
   const goal = +m[0].replace(/\D/g, ''), mark = m[0].match(/\D/)?.[0] || '', write = v => whole.slice(0, m.index) + String(v).replace(/\B(?=(\d{3})+$)/g, mark) + whole.slice(m.index + m[0].length)
-  let shown = e.textContent = write(0), from = 0; e.counting = true
-  const step = now => { from ||= now + wait; if (e.textContent !== shown) { e.counting = false; return } const k = clamp((now - from) / 1300); shown = e.textContent = k < 1 ? write(Math.round(goal * (1 - (1 - k) ** 4))) : whole; if (k < 1) requestAnimationFrame(step); else e.counting = false }
+  let shown = whole, from = 0; e.counting = true; e.style.minWidth = e.offsetWidth + 'px'
+  const step = now => { from ||= now + wait; if (e.textContent !== shown) { e.counting = false; return } const k = clamp((now - from) / 900); shown = e.textContent = k < 1 ? write(Math.round(goal * (1 - (1 - k) ** 4))) : whole; if (k < 1) requestAnimationFrame(step); else { e.counting = false; e.style.minWidth = '' } }
   requestAnimationFrame(step)
 }
