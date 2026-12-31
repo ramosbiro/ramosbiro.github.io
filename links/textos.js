@@ -10,7 +10,7 @@ const EN = [
 "The real weather, in just 10 MB.",
 "Your workouts with GPS, made simple.",
 "The alarm clock that rings even after a restart.",
-"Voter lists in order, on the computer and on the phone.",
+"Your votes written down in order, on the computer and on the phone.",
 "Free programs, made with care",
 "For Linux and Android, with no ads.",
 "Discover {}",

@@ -36,7 +36,7 @@ const APPS = {
   "vrumbi-clima": ["Vrumbi Clima", "O tempo de verdade, em apenas 10 MB.", "The real weather, in just 10 MB."],
   "vrumbi-treino": ["Vrumbi Treino", "Seus treinos com GPS, sem complicação.", "Your workouts with GPS, made simple."],
   wakedrim: ["Wakedrim", "O despertador que toca mesmo depois de reiniciar.", "The alarm clock that rings even after a restart."],
-  urnapad: ["Urnapad", "Listas eleitorais organizadas, no computador e no celular.", "Voter lists in order, on the computer and on the phone."]
+  urnapad: ["Urnapad", "Seus votos anotados na ordem da urna, no computador e no celular.", "Your votes written down in order, on the computer and on the phone."]
 }, HERE = "https://github.com/ramosbiro", NOSITE = ["tuxfiles"]
 const ICON = { photo: '<path d="M4 8a4 4 0 0 1 4 -4h8a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-8a4 4 0 0 1 -4 -4zM9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0M16.500 7.500v.01"/>', site: '<circle cx="12" cy="12" r="9"/><path d="M3.600 9h16.800M3.600 15h16.800M11.500 3a17 17 0 0 0 0 18M12.500 3a17 17 0 0 1 0 18"/>', code: '<path d="M7 8l-4 4l4 4M17 8l4 4l-4 4M14 4l-4 16"/>', love: '<path d="M19.500 12.572l-7.500 7.428l-7.500 -7.428a5 5 0 1 1 7.500 -6.566a5 5 0 1 1 7.500 6.572"/>', work: '<path d="M3 9a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2zM8 7v-2a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v2M3 13a20 20 0 0 0 18 0"/>' }
 const q = new URLSearchParams(location.search), app = Object.hasOwn(APPS, q.get("app")) ? q.get("app") : ""
@@ -56,7 +56,7 @@ const [lang, who, go, more, kin] = ["lang", "who", "go", "more", "kin"].map(id =
 lang.onclick = () => { pt = !pt; tongue = pt ? "pt" : "en"; show() }
 show()
 // the other languages, with the flags; without them the button above goes on
-import("/idiomas/pagina.js?v=1").then(m => m.page(lang, new URL("textos.js?v=1", document.baseURI).href, (k, say) => { pt = k === "pt"; tongue = k; tell = say; show() })).catch(() => {})
+import("/idiomas/pagina.js?v=1").then(m => m.page(lang, new URL("textos.js?v=2", document.baseURI).href, (k, say) => { pt = k === "pt"; tongue = k; tell = say; show() })).catch(() => {})
 </script>
 </body>
 </html>

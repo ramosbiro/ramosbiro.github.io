@@ -1,4 +1,4 @@
-import { scenes } from './scenes.js?v=15'
+import { scenes } from './scenes.js?v=16'
 import { write, enter, cards as arrive } from './animacao.js?v=2'
 import { start, tone, jump, onshape } from './apoio/show.js?v=8'
 import { count } from './pilha.js?v=1'
