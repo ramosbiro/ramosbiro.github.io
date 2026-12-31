@@ -11,7 +11,7 @@
 @font-face{font-family:Hanken;font-weight:400 800;font-display:swap;src:url(../fonte.woff2) format("woff2")}
 :root{color-scheme:light dark;--bg:light-dark(#dbf0f6,#0a2530);--ink:light-dark(#0c3340,#e6f5f8);--card:light-dark(#fafeff,#12333f);--line:light-dark(#9ccbd8,#2f6170);--heart:#ff4a3d;--tint:light-dark(#d3eef4,#1b4a59);--act:light-dark(#0a6478,#ffd257);--onact:light-dark(#fff,#2b2000);--ray:light-dark(#ffe08c,#174050);--ground:light-dark(#8fd3b0,#2a6b57)}
 *{box-sizing:border-box;margin:0}body{font:400 1.15rem/1.55 Hanken,system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow-x:clip}
-main,nav,footer{max-width:76rem;margin:auto;padding-inline:clamp(1.1rem,4vw,3rem)}a{color:inherit;text-underline-offset:.22em}p{text-wrap:pretty}ul,ol{list-style:none;padding:0}
+main>section,nav,footer{max-width:76rem;margin-inline:auto}main>section:not(.give),nav,footer{padding-inline:clamp(1.1rem,4vw,3rem)}a{color:inherit;text-underline-offset:.22em}p{text-wrap:pretty}ul,ol{list-style:none;padding:0}
 :focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:10px}
 nav{display:flex;justify-content:space-between;padding-block:1rem}nav a,nav button{min-height:48px;display:inline-flex;align-items:center;font:700 1rem Hanken,system-ui,sans-serif;color:inherit;background:none;border:0;cursor:pointer;text-decoration:none}
 .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(1.5rem,5vw,4.5rem);align-items:center}
@@ -27,16 +27,23 @@ h2{font-size:clamp(1.7rem,3vw,2.4rem);line-height:1.1;letter-spacing:-.035em;fon
 .car{right:-1%;bottom:9.500%;width:40%}.car svg{display:block;width:100%!important;height:auto!important}
 .fly{position:fixed;z-index:9;margin:-13px;fill:var(--c);pointer-events:none}
 .sleep{display:none}
+/* the show between the sections: other colors at each visit */
+.stage{--sky:light-dark(#ffe08c,#2a2358);--land:light-dark(#ffb84d,#43378a);position:relative;height:min(76vh,600px);margin-block:clamp(2.5rem,7vw,5.5rem);background:var(--sky);overflow:clip}.stage[data-sky="1"]{--sky:light-dark(#9fe0d2,#0d3f3f);--land:light-dark(#4fb89f,#17605c)}.stage[data-sky="2"]{--sky:light-dark(#ffc4a3,#4b2417);--land:light-dark(#f58f5c,#7b3b22)}.stage[data-sky="3"]{--sky:light-dark(#b5d4ff,#15305f);--land:light-dark(#6ea6f2,#274d91)}.stage[data-sky="4"]{--sky:light-dark(#cdeb9d,#24421b);--land:light-dark(#8fc750,#3d6a2b)}.stage[data-sky="5"]{--sky:light-dark(#dccbff,#371d52);--land:light-dark(#a98bea,#5a3482)}
+.stage .box,.stage>div>svg{position:absolute;inset:0;width:100%;height:100%}.stage>div>svg{fill:var(--land)}.stage>.hold{position:absolute;inset:0}.actor{position:absolute;left:0;top:0;transform-origin:50% 70%;will-change:transform}.actor img,.actor svg{display:block;width:100%!important;height:auto!important;overflow:visible}.air i{display:block;width:3px;height:44px;margin:-3px auto 0;background:var(--ink);opacity:.45}.air>:last-child{width:74%!important;margin:auto}
+.last{height:230vh;overflow:visible;overflow:clip}.last>.hold{position:sticky;inset:auto;top:0;height:100vh;height:100svh;overflow:clip}.last b{position:absolute;left:0;right:0;top:46%;text-align:center;font-size:clamp(2.1rem,7vw,5.2rem);line-height:1;letter-spacing:-.05em;font-weight:800;opacity:0}
+.tools{display:flex;gap:1.3rem}#mode{width:48px;justify-content:center}#mode svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 /* the choice */
-.give{margin-top:clamp(2.5rem,6vw,5rem);background:var(--card);border:1.500px solid var(--line);border-radius:32px;padding:clamp(1.3rem,4vw,3.2rem);scroll-margin-top:1rem}
+.give{width:min(100% - 2.2rem,71rem);background:var(--card);border:1.500px solid var(--line);border-radius:32px;padding:clamp(1.3rem,4vw,3.2rem);scroll-margin-top:1rem}
 .sums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.8rem;margin-top:1.5rem;border:0;padding:0}.sums label{position:relative;display:grid;justify-items:center;align-content:center;gap:.1rem;min-height:104px;padding:.8rem .4rem;border:1.500px solid var(--line);border-radius:20px;text-align:center;line-height:1.2;cursor:pointer;transition:transform .25s cubic-bezier(.2,1.6,.4,1),background .2s,border-color .2s}
 .sums b{font-size:1.45rem;letter-spacing:-.02em}.sums input{position:absolute;opacity:0}.sums label:hover{transform:translateY(-4px)}.sums label:has(:checked){background:var(--tint);border-color:var(--act);box-shadow:inset 0 0 0 1.500px var(--act)}.sums label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:3px}
 .pay{display:grid;grid-template-columns:240px minmax(0,1fr);gap:clamp(1.4rem,4vw,3rem);align-items:center;margin-top:2rem}.pay img{display:block;width:100%;height:auto;border-radius:18px}
 .how{display:grid;gap:.7rem;counter-reset:n}.how li{counter-increment:n;display:grid;grid-template-columns:2rem 1fr;gap:.8rem}.how li::before{content:counter(n);display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:var(--tint);font-weight:800;font-size:1rem}
 .said{min-height:1.6em;margin-top:.8rem;font-weight:700}.who{margin-top:.2rem}details{margin-top:.6rem}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline;text-underline-offset:.22em}code{display:block;font-size:.95rem;overflow-wrap:anywhere;user-select:all}
-.kin{margin-top:clamp(3rem,7vw,5.5rem)}.kin ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:1.4rem .8rem;margin-top:1.6rem}.kin li a{display:grid;justify-items:center;gap:.5rem;text-align:center;font-weight:600;line-height:1.2;text-decoration:none}.kin i{display:block;transition:transform .3s cubic-bezier(.2,1.7,.4,1)}.kin a:hover i{transform:translateY(-8px) rotate(-5deg)}.kin img{display:block;width:60px;height:60px;object-fit:contain}
-.free{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.5rem,5vw,4rem);margin-top:clamp(3rem,7vw,5.5rem)}.free p{margin-top:.8rem}footer{padding-block:3.5rem 3rem}
+.kin ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:1.4rem .8rem;margin-top:1.6rem}.kin li a{display:grid;justify-items:center;gap:.5rem;text-align:center;font-weight:600;line-height:1.2;text-decoration:none}.kin i{display:block;transition:transform .3s cubic-bezier(.2,1.7,.4,1)}.kin a:hover i{transform:translateY(-8px) rotate(-5deg)}.kin img{display:block;width:60px;height:60px;object-fit:contain}
+.free{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.5rem,5vw,4rem);margin-top:0}.free p{margin-top:.8rem}footer{padding-block:3.5rem 3rem}
 @media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}.scene{order:-1;max-width:380px}.sums{grid-template-columns:repeat(2,minmax(0,1fr))}.sums label:last-of-type{grid-column:1/-1;min-height:72px}.pay{grid-template-columns:minmax(0,1fr)}.pay img{max-width:230px;margin:auto}.pay>div{order:-1}.go{width:100%;justify-content:center}.free{grid-template-columns:minmax(0,1fr)}.kin ul{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.last{height:100svh}.last b{opacity:1!important}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}
 .rays g{transform-origin:200px 200px;animation:turn 70s linear infinite}@keyframes turn{to{rotate:360deg}}
 .beat{transform-origin:100px 100px;animation:beat 1.500s cubic-bezier(.3,0,.3,1) infinite}@keyframes beat{0%,38%,100%{scale:1}10%{scale:1.070}20%{scale:.985}29%{scale:1.040}}
@@ -46,7 +53,7 @@ h2{font-size:clamp(1.7rem,3vw,2.4rem);line-height:1.1;letter-spacing:-.035em;fon
 </style>
 </head>
 <body>
-<nav><a href="../">Leandro Ramos</a><button type="button" id="lang"></button></nav>
+<nav><a href="../">Leandro Ramos</a><span class="tools"><button type="button" id="mode"></button><button type="button" id="lang"></button></span></nav>
 <main>
 <section class="top">
   <div>
@@ -68,6 +75,8 @@ h2{font-size:clamp(1.7rem,3vw,2.4rem);line-height:1.1;letter-spacing:-.035em;fon
     <div class="car" id="car"></div>
   </div>
 </section>
+
+<div class="stage" aria-hidden="true"><div class="hold"><svg preserveAspectRatio="none"></svg><div class="box"></div></div></div>
 
 <section class="give" id="give">
   <h2 data-pt="Escolha o tamanho do carinho">Choose the size of your kindness</h2>
@@ -93,16 +102,21 @@ h2{font-size:clamp(1.7rem,3vw,2.4rem);line-height:1.1;letter-spacing:-.035em;fon
   </div>
 </section>
 
+<div class="stage" aria-hidden="true"><div class="hold"><svg preserveAspectRatio="none"></svg><div class="box"></div></div></div>
+
 <section class="kin"><h2 data-pt="Quem você ajuda a crescer">Who you help to grow</h2><ul><li><a href="../tuxkeys/"><i><img src="../icones/tuxkeys.svg" alt="" width="60" height="60"></i>TuxKeys</a></li><li><a href="../tuxstyle/"><i><img src="../icones/tuxstyle.svg" alt="" width="60" height="60"></i>TuxStyle</a></li><li><a href="../tuxvolt/"><i><img src="../icones/tuxvolt.svg" alt="" width="60" height="60"></i>TuxVolt</a></li><li><a href="https://github.com/ramosbiro/tuxfiles"><i><img src="../icones/tuxfiles.svg" alt="" width="60" height="60"></i>TuxFiles</a></li><li><a href="../tuxgrip/"><i><img src="../icones/tuxgrip.svg" alt="" width="60" height="60"></i>TuxGrip</a></li><li><a href="../tuxgrid/"><i><img src="../icones/tuxgrid.svg" alt="" width="60" height="60"></i>TuxGrid</a></li><li><a href="../vrumbi/"><i><img src="../icones/vrumbi.svg" alt="" width="60" height="60"></i>Vrumbi</a></li><li><a href="../vrumbi-clima/"><i><img src="../icones/vrumbi-clima.svg" alt="" width="60" height="60"></i>Vrumbi Clima</a></li><li><a href="../vrumbi-treino/"><i><img src="../icones/vrumbi-treino.svg" alt="" width="60" height="60"></i>Vrumbi Treino</a></li><li><a href="../wakedrim/"><i><img src="../icones/wakedrim.svg" alt="" width="60" height="60"></i>Wakedrim</a></li><li><a href="../urnapad/"><i><img src="../icones/urnapad.svg" alt="" width="60" height="60"></i>Urnapad</a></li></ul></section>
+
+<div class="stage last"><div class="hold"><svg preserveAspectRatio="none"></svg><div class="box"></div><b data-pt="Obrigado!">Thank you!</b></div></div>
 
 <section class="free">
   <div><h2 data-pt="Hoje não dá? Tudo bem">Not today? That is fine</h2><p data-pt="Use à vontade. O apoio é voluntário, e quem não apoia tem exatamente os mesmos recursos.">Use them freely. Support is voluntary, and those who do not support have exactly the same features.</p></div>
   <div><h2 data-pt="Um recado também vale muito">A word is worth a lot too</h2><p data-pt="Conte que funcionou no seu aparelho, corrija uma tradução ou deixe uma estrela no <a href='https://github.com/ramosbiro?tab=repositories'>GitHub</a>.">Tell that it works on your device, correct a translation or leave a star on <a href="https://github.com/ramosbiro?tab=repositories">GitHub</a>.</p></div>
 </section>
 </main>
-<footer><p data-pt="De coração, muito obrigado.<br><b>Leandro Ramos</b>">From the heart, thank you.<br><b>Leandro Ramos</b></p></footer>
+<footer><p data-pt="De coração, muito obrigado.<br><b>Leandro Ramos</b>">From the heart, thank you.<br><b>Leandro Ramos</b></p><button type="button" class="go" id="again" data-pt="Ver outra animação">See another animation</button></footer>
 <script type="module">
 import { vrumbi, vrumbiShow } from '../vrumbi.js?v=1'
+import { again } from './show.js?v=1'
 const codes = {"": "00020126580014br.gov.bcb.pix013664fbd499-7d91-45e9-82cf-2f880d9acab65204000053039865802BR5925LEANDRO AUGUSTO R DE LIMA6006BRASIL62070503***63043867", "5": "00020126580014br.gov.bcb.pix013664fbd499-7d91-45e9-82cf-2f880d9acab652040000530398654045.005802BR5925LEANDRO AUGUSTO R DE LIMA6006BRASIL62070503***63045BC8", "10": "00020126580014br.gov.bcb.pix013664fbd499-7d91-45e9-82cf-2f880d9acab6520400005303986540510.005802BR5925LEANDRO AUGUSTO R DE LIMA6006BRASIL62070503***6304EF70", "20": "00020126580014br.gov.bcb.pix013664fbd499-7d91-45e9-82cf-2f880d9acab6520400005303986540520.005802BR5925LEANDRO AUGUSTO R DE LIMA6006BRASIL62070503***630466A5", "50": "00020126580014br.gov.bcb.pix013664fbd499-7d91-45e9-82cf-2f880d9acab6520400005303986540550.005802BR5925LEANDRO AUGUSTO R DE LIMA6006BRASIL62070503***63041D9D"}
 const $ = s => document.querySelector(s), calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 let pt = (new URLSearchParams(location.search).get('lang') || navigator.language).startsWith('pt'), sum = '10', rest = null, later = 0
@@ -135,7 +149,24 @@ function speak() {
   document.querySelectorAll('[data-pt]').forEach(e => { e.dataset.en ??= e.innerHTML; e.innerHTML = pt ? e.dataset.pt : e.dataset.en })
   $('#heart').ariaLabel = pt ? 'Coração' : 'Heart'; $('#sums').ariaLabel = pt ? 'Valor' : 'Amount'; $('#qr').alt = pt ? 'QR Code do Pix' : 'Pix QR code'
 }
-$('#lang').onclick = () => { pt = !pt; speak() }
+// light or dark: the one of the device, until the person chooses
+const SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 3v1M12 20v1M3 12h1M20 12h1M5.600 5.600l.7 .7M17.700 17.700l.7 .7M18.400 5.600l-.7 .7M6.300 17.700l-.7 .7"/>', MOON = '<path d="M12 3a6.500 6.500 0 0 0 9 9a9 9 0 1 1 -9 -9"/>', kept = { get: () => { try { return localStorage.tone } catch { } }, set: v => { try { localStorage.tone = v } catch { } } }
+let tone = kept.get() || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+function paint(asked) {
+  if (asked || kept.get()) document.documentElement.style.colorScheme = tone
+  $('#mode').innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${tone === 'dark' ? SUN : MOON}</svg>`; $('#mode').title = $('#mode').ariaLabel = tone === 'dark' ? (pt ? 'Modo claro' : 'Light mode') : (pt ? 'Modo escuro' : 'Dark mode')
+}
+$('#mode').onclick = () => {
+  tone = tone === 'dark' ? 'light' : 'dark'; kept.set(tone)
+  if (calm || !document.startViewTransition) return paint(true)
+  const b = $('#mode').getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2, far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
+  document.startViewTransition(() => paint(true)).ready.then(() => document.documentElement.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] }, { duration: 650, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' })).catch(() => { })
+}
+// the first scene leaves with the scroll, each time to a different side
+const side = Math.random() < .5 ? -1 : 1
+if (!calm) addEventListener('scroll', () => { const y = Math.min(1, scrollY / innerHeight); $('#heart').style.translate = `${side * y * 60}px ${y * 90}px`; $('#heart').style.rotate = side * y * 24 + 'deg'; $('#car').style.translate = `${y * y * 420}px 0`; $('.tux').style.scale = 1 + y * .25 }, { passive: true })
+$('#again').onclick = () => { again(); scrollTo({ top: document.querySelector('.stage').offsetTop - innerHeight * .1, behavior: calm ? 'auto' : 'smooth' }) }
+$('#lang').onclick = () => { pt = !pt; speak(); paint() }
 $('#sums').onchange = e => choose(e.target.value, e.target.parentNode)
 $('#heart').onclick = () => joy(18, 'rindo')
 $('#copy').onclick = async () => {
@@ -143,7 +174,7 @@ $('#copy').onclick = async () => {
   catch { $('details').open = true; getSelection().selectAllChildren($('#code')); $('#said').textContent = say('pick') }
   joy(40, 'chegou', $('#copy'))
 }
-speak(); choose('10'); alive()
+speak(); paint(); choose('10'); alive()
 </script>
 </body>
 </html>
