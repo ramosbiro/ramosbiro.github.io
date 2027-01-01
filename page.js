@@ -68,7 +68,7 @@ if (movie) { new IntersectionObserver(l => { near ||= l.at(-1).isIntersecting; f
 const SHOTS = { tuxkeys: 4, tuxstyle: 0, tuxvolt: 4, tuxfiles: 3, tuxjoy: 1, tuxgrid: 0, vrumbi: 4, 'vrumbi-clima': 4, 'vrumbi-treino': 4, wakedrim: 4, urnapad: 4 }
 async function three() {
   if (calm.matches || !document.createElement('canvas').getContext('webgl2')) return
-  const { palco } = await import('./palco.js?v=3'); await document.fonts?.ready
+  const { palco } = await import('./palco.js?v=4'); await document.fonts?.ready
   world = await palco(cards.map(c => ({ id: c.id, spot: c.querySelector('.art'), count: SHOTS[c.id], video: c.querySelector('video') }))); root.classList.add('three'); queue.length = 0
   const still = () => { if (!moving) world.frame(performance.now(), true) }; addEventListener('scroll', still, { passive: true }); still()
 }
