@@ -58,5 +58,6 @@ show()
 // the other languages, with the flags; without them the button above goes on
 import("/idiomas/pagina.js?v=ce6eb4b1").then(m => m.page(lang, new URL("textos.js?v=4bf620cd", document.baseURI).href, (k, say) => { pt = k === "pt"; tongue = k; tell = say; show() })).catch(() => {})
 </script>
+<script>import('/medir.js?v=73f05d27').catch(() => {})</script>
 </body>
 </html>
