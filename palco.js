@@ -34,10 +34,11 @@ export async function palco(items, options = {}) {
         void main(){
           vec2 q=(v-.5)*size.xy,c=abs(q)-size.xy*.5+size.z;float edge=length(max(c,0.))+min(max(c.x,c.y),0.)-size.z,aa=fwidth(edge);if(edge>aa)discard;
           float cut=n3(vAt*23.)*.7+n3(vAt*61.)*.3;if(cut>uK*1.02)discard;
-          vec2 p=rect.xy+v*rect.zw;float k=m,air=sin(k*3.14159);vec3 col;
-          if(way<.5){float s=floor(p.y*26.),d=h1(vec3(s,2.,7.)),g=smoothstep(d*.6,d*.6+.4,k);vec2 o=vec2(air*(d-.5)*.5,0.);col=mix(vec3(pic(a,p+o).r,pic(a,p+o*1.15).g,pic(a,p+o*1.3).b),vec3(pic(b,p+o).r,pic(b,p+o*1.15).g,pic(b,p+o*1.3).b),g);}
-          else if(way<1.5){vec2 z=p-.5;float w=length(z*vec2(size.x/size.y,1.)),R=k*1.35,l=exp(-pow((w-R)*11.,2.));vec2 o=normalize(z+1e-4)*l*.07;col=mix(pic(a,p-o),pic(b,p-o),smoothstep(R+.01,R-.01,w))+uEdge*l*air*1.3;}
-          else{vec2 g=vec2(28.,28.*size.y/size.x),i=floor(p*g);float d=h1(vec3(i,3.))*.45+i.x/g.x*.4,t=clamp((k-d)/.15,0.,1.);vec2 f=fract(p*g)-.5;float s=abs(cos(t*3.14159));vec2 u=(i+.5+f*vec2(1./max(s,.08),1.))/g;col=(abs(f.x)>.5*s?vec3(.02):(t<.5?pic(a,u):pic(b,u)))+uEdge*sin(t*3.14159)*.5;}
+          vec2 p=rect.xy+v*rect.zw;float k=m*m*(3.-2.*m),air=sin(k*3.14159);vec3 col;
+          if(m<=0.)col=pic(a,p);
+          else if(way<.5){float x=p.x+k;col=x<1.?pic(a,vec2(x,p.y))*(1.-.45*k):pic(b,vec2(x-1.,p.y));col+=uEdge*air*exp(-abs(x-1.)*90.);}
+          else if(way<1.5){float y=1.-p.y-k*1.04+.02;col=y<0.?pic(b,p):pic(a,p);col+=uEdge*air*(exp(-abs(y)*160.)+.28*exp(-max(-y,0.)*14.)*step(y,0.));}
+          else{float y=(p.x*.5+1.-p.y)/1.5,d=floor(y*9.)/9.,t=clamp((k-d*.6)/.4,0.,1.);col=mix(pic(a,p),pic(b,p),t*t*(3.-2.*t));}
           float sweep=dot(v,vec2(.8,.6))-shine;col+=vec3(.16)*exp(-sweep*sweep*60.)*(1.-smoothstep(.1,.6,dot(col,vec3(.3,.6,.1))));
           col=mix(col,uEdge*1.6,smoothstep(.09,0.,uK-cut)*step(uK,.985));
           col=mix(col,uEdge,lift*smoothstep(-.006,-.001,edge));
@@ -213,14 +214,31 @@ export async function palco(items, options = {}) {
       const n = 170, rain = many(new T.BoxGeometry(.0022, .05, .0022), glow(own, { opacity: .75 }), n), seed = range(n).map(() => [Math.random() * 1.1 - .55, Math.random(), Math.random() * .8 - .45, .7 + Math.random() * .6]); d.root.add(rain); const up = lifts(own, d.face, d.W, d.H, [[.14, null, [62, 284, 354, 60], [16, 231, 401, 197], [14, 186, 404, 148]], [.2, null, [16, 354, 401, 99], [16, 447, 401, 160], [14, 340, 404, 158]], [.12, null, [16, 459, 401, 99], [16, 653, 196, 55], [14, 503, 404, 157]]])
       return { d, act(t, k) { point(d, own, -.05, sin(t * .5) * .55); const e = soft(sin(t * .7) * 1.6 + .1); raise(own, up, own.now === 0 ? 0 : e); const w = soft(sin(t * .35 + 1) * 1.6 + .5) * (k > .9 ? 1 : 0); seed.forEach(([x, y, z, v], i) => place(rain, i, x + (1 - (y + t * v) % 1) * .1, .68 - (y + t * v) % 1 * 1.15, z, i < n * w ? 1 : 0, 1, 1, 0, 0, -.09)) } }
     },
-    // the way of a run, as the hills of a map around the phone: they stand still, and who runs goes slowly over them
+    // a running track around the phone: who runs goes slowly over it and leaves behind the line of the heart
     'vrumbi-treino'(own) {
-      const d = phone(own), n = 96, bars = many(new T.BoxGeometry(.021, 1, .016), metal(own, 0xffffff, { metalness: 0, roughness: .8, envMapIntensity: .3 }), n), dim = new T.Color(0x343946), lit = new T.Color(), full = new T.Color(), run = new T.Mesh(new T.SphereGeometry(.024, 32, 20), metal(own, 0xffffff, { metalness: .1, roughness: .35, envMapIntensity: .6 })), ring = new T.Group(); d.root = new T.Group(); ring.add(bars, run); ring.rotation.x = .36; d.root.add(put(ring, 0, -.24, 0)); const up = lifts(own, d.face, d.W, d.H, [[.15, [17, 499, 398, 84], [16, 169, 401, 168], [16, 155, 401, 60], [16, 131, 197, 148]], [.1, [17, 588, 398, 84], [16, 349, 401, 90], [16, 349, 401, 72], [221, 131, 196, 148]]])
-      const hue = {}, hill = a => .105 + .045 * sin(a * 2 + 2.4) + .03 * sin(a * 3 + .6) + .012 * sin(a * 5) - .035 * sin(a)
+      const d = phone(own), L = .215, R = .285, B = .15, LAP = 4 * L + TAU * R, BEATS = 12, TALL = .17, lap = { value: 0 }, beat = { value: 0 }
+      const at = (u, r = R) => { let v = (u % 1 + 1) % 1 * LAP; const h = PI * R; if (v < 2 * L) return [v - L, r]; v -= 2 * L; if (v < h) return [L + r * sin(v / R), r * cos(v / R)]; v -= h; if (v < 2 * L) return [L - v, -r]; v -= 2 * L; return [-L - r * sin(v / R), -r * cos(v / R)] }
+      const oval = (p, r) => { p.moveTo(-L, -r); p.lineTo(L, -r); p.absarc(L, 0, r, -PI / 2, PI / 2); p.lineTo(-L, r); p.absarc(-L, 0, r, PI / 2, PI * 1.5); return p }, shape = oval(new T.Shape(), R + B / 2); shape.holes.push(oval(new T.Path(), R - B / 2))
+      const base = slab(shape, .03, metal(own, 0x2a2f3c, { metalness: .4, roughness: .5 }), .004), uniforms = { uK: own.K, c: own.edge, lap, beat }, lie = m => { m.rotation.x = -PI / 2; return m }
+      const top = new T.Mesh(new T.ShapeGeometry(shape, 40), new T.ShaderMaterial({ transparent: true, toneMapped: false, uniforms, vertexShader: 'varying vec2 q;void main(){q=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `precision highp float;varying vec2 q;uniform float uK,lap,beat;uniform vec3 c;const float L=${L},R=${R},B=${B},P=3.14159265;
+        void main(){float d=length(vec2(max(abs(q.x)-L,0.),q.y))-R,s;if(abs(q.x)<=L)s=q.y<0.?q.x+L:2.*L+P*R+L-q.x;else if(q.x>0.)s=2.*L+R*(atan(q.y,q.x-L)+P*.5);else s=4.*L+P*R+R*mod(atan(q.y,q.x+L)-P*.5,2.*P);
+          float n=d/B*4.+2.,w=fwidth(n),line=1.-smoothstep(.045,.045+w*1.3,abs(n-floor(n+.5))),past=fract(lap-s/${LAP.toFixed(5)}),trail=exp(-past*5.)*smoothstep(0.,.004,past),lane=exp(-d*d*900.);
+          vec3 k=mix(vec3(.13,.145,.19),vec3(.17,.19,.245),mod(floor(n),2.));k=mix(k,vec3(.93,.95,1.),line*.8);k=mix(k,c,lane*trail*(.55+.25*beat));
+          float f=s-.06;if(abs(f)<.014)k=mod(floor(f/.007)+floor(n*2.),2.)<.5?vec3(.96):vec3(.06);gl_FragColor=vec4(k,uK);}` }))
+      const N = 260, pos = new Float32Array((N + 1) * 6), uv = new Float32Array((N + 1) * 4), idx = []; range(N + 1).forEach(i => { const [x, z] = at(i / N === 1 ? .999999 : i / N); pos.set([x, 0, z, x, TALL, z], i * 6); uv.set([i / N, 0, i / N, 1], i * 4); if (i < N) idx.push(2 * i, 2 * i + 2, 2 * i + 1, 2 * i + 1, 2 * i + 2, 2 * i + 3) })
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('uv', new T.BufferAttribute(uv, 2)); g.setIndex(idx)
+      // the corners of one heartbeat: moment and height
+      const BEAT = [[0, .14], [.2, .14], [.27, .22], [.34, .14], [.42, .14], [.455, .04], [.5, .94], [.555, .01], [.6, .14], [.7, .14], [.79, .27], [.88, .14], [1, .14]], PEAK = .5
+      const heart = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, toneMapped: false, uniforms, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `precision highp float;varying vec2 v;uniform float uK,lap;uniform vec3 c;const vec2 Z=vec2(${(LAP / BEATS).toFixed(5)},${TALL});
+        float seg(vec2 p,vec2 a,vec2 b){p-=a;b-=a;return length(p-b*clamp(dot(p,b)/dot(b,b),0.,1.));}
+        void main(){vec2 p=vec2(fract(v.x*${BEATS}.),v.y);float e=9.,h=0.;${BEAT.slice(1).map((b, i) => { const a = BEAT[i], f = q => `vec2(${q[0].toFixed(3)},${q[1].toFixed(3)})`; return `e=min(e,seg(p*Z,${f(a)}*Z,${f(b)}*Z));if(p.x>=${a[0].toFixed(3)})h=mix(${a[1].toFixed(3)},${b[1].toFixed(3)},(p.x-${a[0].toFixed(3)})/${(b[0] - a[0]).toFixed(3)});` }).join('')}
+          float past=fract(lap-v.x),on=smoothstep(0.,.004,past)*(1.-smoothstep(.45,.8,past)),aa=fwidth(v.y)*Z.y,line=1.-smoothstep(.0032,.0032+aa*1.4,e);
+          float fill=step(p.y,h)*.2*p.y/max(h,.05);gl_FragColor=vec4(mix(c,vec3(1.),line*.25*exp(-past*9.)),max(line,fill+.22*exp(-e*90.))*on*uK);}` })); heart.renderOrder = 4
+      const run = new T.Mesh(new T.SphereGeometry(.021, 32, 20), metal(own, 0xffffff, { metalness: .1, roughness: .35, envMapIntensity: .6 })), ring = new T.Group(); d.root = new T.Group(); ring.add(put(lie(base), 0, -.0155, 0), put(lie(top), 0, .002, 0), put(heart, 0, .006, 0), run); ring.rotation.x = .8; d.root.add(put(ring, 0, -.06, -.46))
+      const up = lifts(own, d.face, d.W, d.H, [[.15, [17, 499, 398, 84], [16, 169, 401, 168], [16, 155, 401, 60], [16, 131, 197, 148]], [.1, [17, 588, 398, 84], [16, 349, 401, 90], [16, 349, 401, 72], [221, 131, 196, 148]]])
       return { d, act(t, k) {
-        point(d, own, -.03, sin(t * .4) * .42); raise(own, up, soft(sin(t * .55) * 1.6 + .2)); const at = t * .04 % 1; own.edge.value.getHSL(hue); full.setHSL(hue.h - .012, 1, .5)
-        range(n).forEach(i => { const u = i / n, a = u * TAU, past = ((at - u) % 1 + 1) % 1, on = (1 - soft((past - .5) / .3)) * soft(past / .03), h = hill(a) * (.55 + .45 * on) * k; place(bars, i, cos(a) * .54, h / 2 - .1, sin(a) * .44, k > .01 ? 1 : 0, h, 1, 0, PI / 2 - a); bars.setColorAt(i, lit.copy(dim).lerp(full, on)) })
-        bars.instanceColor.needsUpdate = true; const a = at * TAU; run.scale.setScalar(max(.001, k)); put(run, cos(a) * .54, hill(a) * .6 - .1 + .045, sin(a) * .44)
+        point(d, own, -.03, sin(t * .4) * .42); raise(own, up, soft(sin(t * .55) * 1.6 + .2)); const u = lap.value = t / 22 % 1, since = ((u * BEATS - PEAK) % 1 + 1) % 1; beat.value = exp(-since * 5)
+        const [x, z] = at(u); put(run, x, .024, z); run.scale.setScalar(max(.001, k)); ring.rotation.y = own.look[0] * .25; ring.scale.setScalar(.8 + .2 * out(k))
       } }
     },
     wakedrim(own) {

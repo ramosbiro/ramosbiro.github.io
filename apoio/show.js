@@ -9,7 +9,7 @@ const PALETTES = [['#ff3b30', '#ff8a3d', '#ffc53d'], ['#ff3b30', '#e0356b', '#ff
 
 const VERTEX = `
 attribute vec3 a, b, ca, cb; attribute vec4 r;
-uniform float m, time, ratio, size, dark, burst, press; uniform vec2 turn, place, scale, mouse; uniform vec4 way; varying vec4 color;
+uniform float m, time, ratio, size, dark, burst, press, reach; uniform vec2 turn, place, scale, mouse; uniform vec4 way; varying vec4 color;
 mat3 rot(float y, float x) { float c = cos(y), s = sin(y), d = cos(x), e = sin(x); return mat3(c, 0., -s, 0., 1., 0., s, 0., c) * mat3(1., 0., 0., 0., d, e, 0., -e, d); }
 void main() {
   float late = mix(r.x, clamp(dot(mix(a, b, .5).xy, way.zw) * .5 + .5, 0., 1.), .6), k = clamp(m * 1.7 - late * .7, 0., 1.); k = k * k * (3. - 2. * k);
@@ -20,7 +20,7 @@ void main() {
   p *= 1. + burst * (.25 + r.x * 1.5); p += flow * burst * .35;
   p = rot(turn.x, turn.y) * p;
   float z = 3.4 / (3.4 - p.z); vec2 at = place + p.xy * z * scale;
-  vec2 d = (at - mouse) * vec2(ratio, 1.); float near = exp(-dot(d, d) * mix(12., 7.5, press)); vec2 out_ = normalize(d + .0001); at += (out_ * near * (.16 + .22 * press * (.6 + r.x)) + vec2(-out_.y, out_.x) * near * press * .30 * r.y) / vec2(ratio, 1.);
+  vec2 d = (at - mouse) * vec2(ratio, 1.); float near = reach * exp(-dot(d, d) * mix(12., 7.5, press)); vec2 out_ = normalize(d + .0001); at += (out_ * near * (.16 + .22 * press * (.6 + r.x)) + vec2(-out_.y, out_.x) * near * press * .30 * r.y) / vec2(ratio, 1.);
   gl_Position = vec4(at, 0., 1.); gl_PointSize = size * (.55 + r.y * .5 + .5) * z * (1. - air * .25);
   vec3 c = mix(ca, cb, k); float light = dot(c, vec3(.3, .59, .11));
   c = mix(mix(c * .94, vec3(.10, .34, .42), smoothstep(.72, 1., light) * .7), mix(c, vec3(.42, .66, .84), smoothstep(.34, .04, light) * .62), dark);
@@ -54,12 +54,12 @@ function logo(name) {
 }
 
 // ---- the stage ----
-let program, U = {}, scenes = [], pair = -1, ways = [], burst = 0, buffers = {}, running = 0, pointer = [9, 9], aim = [9, 9], eased = null
+let program, U = {}, scenes = [], pair = -1, ways = [], burst = 0, buffers = {}, running = 0, pointer = [0, 0], aim = [0, 0], eased = null
 const spots = [...document.querySelectorAll('[data-shape]')]
 function ready() {
   const shader = (type, code) => { const s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s)); return s }
   program = gl.createProgram(); gl.attachShader(program, shader(gl.VERTEX_SHADER, VERTEX)); gl.attachShader(program, shader(gl.FRAGMENT_SHADER, FRAGMENT)); gl.linkProgram(program); gl.useProgram(program)
-  for (const n of ['m', 'time', 'ratio', 'size', 'dark', 'burst', 'press', 'turn', 'place', 'scale', 'mouse', 'way']) U[n] = gl.getUniformLocation(program, n)
+  for (const n of ['m', 'time', 'ratio', 'size', 'dark', 'burst', 'press', 'reach', 'turn', 'place', 'scale', 'mouse', 'way']) U[n] = gl.getUniformLocation(program, n)
   for (const [n, k] of [['a', 3], ['b', 3], ['ca', 3], ['cb', 3], ['r', 4]]) { const at = gl.getAttribLocation(program, n); buffers[n] = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buffers[n]); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, k, gl.FLOAT, false, 0, 0) }
   gl.bindBuffer(gl.ARRAY_BUFFER, buffers.r); gl.bufferData(gl.ARRAY_BUFFER, Float32Array.from({ length: N * 4 }, (_, i) => i % 4 ? between(-1, 1) : Math.random()), gl.STATIC_DRAW)
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); pair = -1
@@ -93,11 +93,13 @@ function frame(ms) {
   const see = n => { const r = spots[loop ? at : n].getBoundingClientRect(); return [(r.x + r.width / 2) / innerWidth * 2 - 1, 1 - (r.y + r.height / 2) / canvas.clientHeight * 2, Math.min(r.width, r.height) / 2 * .84] }, A = see(i), B = see(j), k = ease(m)
   const beat = scenes[i].beats && m < .5 || scenes[j].beats && m >= .5 ? Math.max(0, Math.sin(t * 2.6)) ** 6 * .05 : 0, unit = mix(A[2], B[2], k) * (1 + beat), W = innerWidth, H = canvas.clientHeight
   eased = eased === null || calm ? m : eased + (m - eased) * (Math.abs(m - eased) > .6 ? 1 : .16); burst *= Math.exp(-Math.min(.1, t - before) * 2.8); before = t; pointer = pointer.map((v, n) => v + (aim[n] - v) * .16)
+  // the points open only for who is there now, and come back together by themselves
+  reach += ((grip || performance.now() - moved < 1600 ? 1 : 0) - reach) * (calm ? 1 : .08)
   press += ((grip ? 1 : 0) - press) * (grip ? .1 : .07)
   if (!grip) { for (const n of [0, 1]) { const home = n ? 0 : Math.round(spin[0] / TAU) * TAU; speed[n] = (speed[n] + (home - spin[n]) * .010) * .93; spin[n] += speed[n] } }
-  const w = ways[i] || ways[0], sway = spin[0] + Math.sin(t * .5) * .32 + (inside - .5) * w.spin + (aim[0] < 5 ? pointer[0] * .16 : 0)
+  const w = ways[i] || ways[0], sway = spin[0] + Math.sin(t * .5) * .32 + (inside - .5) * w.spin + pointer[0] * .16 * reach
   gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT)
-  gl.uniform1f(U.m, eased); gl.uniform1f(U.time, t); gl.uniform1f(U.ratio, W / H); gl.uniform1f(U.size, hold(unit / 60, 2.1, 4.6) * canvas.d); gl.uniform1f(U.dark, night ? 1 : mix(bright(i), bright(j), k)); gl.uniform1f(U.burst, burst); gl.uniform1f(U.press, press)
+  gl.uniform1f(U.m, eased); gl.uniform1f(U.time, t); gl.uniform1f(U.ratio, W / H); gl.uniform1f(U.size, hold(unit / 60, 2.1, 4.6) * canvas.d); gl.uniform1f(U.dark, night ? 1 : mix(bright(i), bright(j), k)); gl.uniform1f(U.burst, burst); gl.uniform1f(U.press, press); gl.uniform1f(U.reach, reach)
   gl.uniform2f(U.turn, sway + ease(eased) * w.laps * TAU, spin[1] + Math.sin(t * .37) * .1 + Math.sin(eased * Math.PI) * w.lean); gl.uniform2f(U.place, mix(A[0], B[0], k), mix(A[1], B[1], k)); gl.uniform2f(U.scale, unit / W * 2, unit / H * 2); gl.uniform2f(U.mouse, ...pointer); gl.uniform4f(U.way, w.flow, w.blow, Math.cos(w.side), Math.sin(w.side))
   gl.drawArrays(gl.POINTS, 0, N)
   if (!calm && !document.hidden && !quiet()) running = requestAnimationFrame(frame)
@@ -105,7 +107,7 @@ function frame(ms) {
 const go = () => { running ||= requestAnimationFrame(frame) }
 // the hearts are on the page itself, the programs on cards of a strong color
 const bright = n => spots[loop ? at : n].closest('.act,[data-bright]') ? 1 : 0
-let loop = false, quiet = () => false, press = 0, grip = null, spin = [0, 0], speed = [0, 0], night = false
+let loop = false, quiet = () => false, press = 0, reach = 0, moved = -1e5, touched = -1e5, grip = null, spin = [0, 0], speed = [0, 0], night = false
 export const tone = v => { night = v; go() }
 /** names: the programs, in the order of the page. */
 export async function start(names, cycle, still) {
@@ -123,11 +125,13 @@ export const pulse = (power = .5) => { if (!calm) burst = Math.min(1.4, burst + 
 if (gl) {
   addEventListener('scroll', go, { passive: true }); addEventListener('resize', () => { size(); go() }); document.addEventListener('visibilitychange', go)
   // the points run from the mouse and from the finger; held on a shape, they open wide, and dragging turns it
-  const see = (x, y) => { aim = [x / innerWidth * 2 - 1, 1 - y / canvas.clientHeight * 2]; if (pointer[0] > 5) pointer = [...aim] }, away = () => { aim = [9, 9]; pointer = [9, 9]; grip = null }
+  const see = (x, y) => { aim = [x / innerWidth * 2 - 1, 1 - y / canvas.clientHeight * 2]; if (reach < .05) pointer = [...aim]; moved = performance.now() }, away = () => { moved = -1e5; grip = null }
   const hold_ = (x, y) => { grip = [x, y]; speed = [0, 0]; see(x, y); go() }, drag = (x, y) => { if (grip) { speed = [(x - grip[0]) * .009, (y - grip[1]) * .006]; spin[0] += speed[0]; spin[1] = hold(spin[1] + speed[1], -1.1, 1.1); grip = [x, y] } see(x, y) }
-  addEventListener('mousemove', e => drag(e.clientX, e.clientY), { passive: true }); addEventListener('mouseup', () => { grip = null }); document.documentElement.addEventListener('mouseleave', away)
+  // after a touch the browser makes up a mouse in the same place: nobody is there
+  const made = e => e.sourceCapabilities?.firesTouchEvents || performance.now() - touched < 1200; for (const n of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) addEventListener(n, () => { touched = performance.now() }, { passive: true, capture: true })
+  addEventListener('mousemove', e => { if (!made(e)) drag(e.clientX, e.clientY) }, { passive: true }); addEventListener('mouseup', () => { grip = null }); document.documentElement.addEventListener('mouseleave', away)
   for (const s of spots) {
-    s.addEventListener('contextmenu', e => e.preventDefault()); s.addEventListener('mousedown', e => { if (e.button === 0) { e.preventDefault(); hold_(e.clientX, e.clientY) } })
+    s.addEventListener('contextmenu', e => e.preventDefault()); s.addEventListener('mousedown', e => { if (e.button === 0) { e.preventDefault(); if (!made(e)) hold_(e.clientX, e.clientY) } })
     // a finger that goes up or down at once is scrolling; one that waits a moment, or goes sideways, is playing
     let from = null, play = false, since = 0
     s.addEventListener('touchstart', e => { const t = e.touches[0]; if (e.touches.length > 1) return; from = [t.clientX, t.clientY]; play = false; since = e.timeStamp; hold_(...from) }, { passive: true })
