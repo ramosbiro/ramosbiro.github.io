@@ -31,7 +31,7 @@ const APPS = {
   tuxvolt: ["TuxVolt", "Veja sua máquina em 3D e controle o que ela permite.", "See your machine in 3D and control what it allows."],
   tuxgrid: ["TuxGrid", "Arraste a janela ao topo e ela encaixa no lugar.", "Drag a window to the top and it snaps into place."],
   tuxjoy: ["TuxJoy", "Teste e ajuste os controles do seu portátil de jogos.", "Test and adjust the controllers of your gaming handheld."],
-  tuxfiles: ["TuxFiles", "Um gerenciador de arquivos igual em todo Linux. Em desenvolvimento.", "One file manager for every Linux. In development."],
+  tuxfiles: ["TuxFiles", "Um gerenciador de arquivos igual em todo Linux. Em beta.", "One file manager for every Linux. In beta."],
   vrumbi: ["Vrumbi", "O GPS que continua quando a internet acaba.", "The GPS that keeps going when the internet stops."],
   "vrumbi-clima": ["Vrumbi Clima", "O tempo de verdade, em apenas 10 MB.", "The real weather, in just 10 MB."],
   "vrumbi-treino": ["Vrumbi Treino", "Seus treinos com GPS, sem complicação.", "Your workouts with GPS, made simple."],
@@ -56,7 +56,7 @@ const [lang, who, go, more, kin] = ["lang", "who", "go", "more", "kin"].map(id =
 lang.onclick = () => { pt = !pt; tongue = pt ? "pt" : "en"; show() }
 show()
 // the other languages, with the flags; without them the button above goes on
-import("/idiomas/pagina.js?v=1").then(m => m.page(lang, new URL("textos.js?v=2", document.baseURI).href, (k, say) => { pt = k === "pt"; tongue = k; tell = say; show() })).catch(() => {})
+import("/idiomas/pagina.js?v=1").then(m => m.page(lang, new URL("textos.js?v=3", document.baseURI).href, (k, say) => { pt = k === "pt"; tongue = k; tell = say; show() })).catch(() => {})
 </script>
 </body>
 </html>

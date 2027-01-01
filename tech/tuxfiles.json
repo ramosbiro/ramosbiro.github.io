@@ -16,8 +16,8 @@
  ],
  "notes": [
   [
-   "In development: a C++ core library, apart from the QML interface, is tested with real files without opening a window.",
-   "Em desenvolvimento: o núcleo em C++, separado da interface QML, é testado com arquivos reais sem abrir janela."
+   "A C++ core library, apart from the QML interface, is tested with real files without opening a window.",
+   "O núcleo em C++, separado da interface QML, é testado com arquivos reais sem abrir janela."
   ],
   [
    "Each copy is made under a temporary name and renamed at the end, so half a file never has the final name.",
@@ -38,12 +38,12 @@
    "17 funções de teste"
   ],
   [
-   "3,433 lines of C++",
-   "3.433 linhas de C++"
+   "3,514 lines of C++",
+   "3.514 linhas de C++"
   ],
   [
-   "No release yet",
-   "Ainda sem release"
+   "Version 0.4.0 to download",
+   "Versão 0.4.0 para baixar"
   ]
  ]
 }

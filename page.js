@@ -1,4 +1,4 @@
-import { scenes } from './scenes.js?v=20'
+import { scenes } from './scenes.js?v=21'
 import { write } from './animacao.js?v=3'
 import { start, tone, jump, onshape } from './apoio/show.js?v=9'
 import { arrive } from './pilha.js?v=3'
@@ -101,7 +101,7 @@ $('#motion').onclick = () => { moving = !moving; keep('motion', moving ? 'on' : 
 
 speak(); paint(); hello()
 /* The other languages, with the flags; without them the button above goes on */
-const texts = new URL('./textos.js?v=4', import.meta.url).href
+const texts = new URL('./textos.js?v=5', import.meta.url).href
 import('/idiomas/pagina.js?v=1').then(m => m.page($('#lang'), texts, (k, say) => { tell = say; if (k === tongue) return; lang = k === 'pt' ? 'pt' : 'en'; tongue = k; speak(); drawAll(); queueMicrotask(hello) })).catch(() => {})
 root.classList.add('js'); next(); play(); rest_(() => three().catch(e => console.warn(e))); document.fonts?.ready.then(() => { if (!moving) drawAll() })
 
