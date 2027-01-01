@@ -1,6 +1,6 @@
 // For a page written in English with data-pt beside each text: the menu with the flags in the place of its button, and the other languages from the textos.js of the page.
 // If this file does not arrive, the page goes on with its own button, in English and Portuguese.
-import { first, dress, menu } from './idiomas.js?v=1'
+import { first, dress, menu } from './idiomas.js?v=8da3d4f2'
 const KINDS = [['pt', 'en', e => e.innerHTML, (e, t) => { e.innerHTML = t }], ['ptTitle', 'enTitle', e => e.title, (e, t) => { e.title = t }], ...['Label', 'Alt'].map(n => { const a = n === 'Alt' ? 'alt' : 'aria-label'; return ['pt' + n, 'en' + n, e => e.getAttribute(a), (e, t) => e.setAttribute(a, t)] })]
 const CSS = `:lang(ar){letter-spacing:0!important}[dir=rtl] :is(pre,code,.cmd){direction:ltr;text-align:left}[dir=rtl] svg{direction:ltr}:is(h1,h2,h3):is(:lang(hi),:lang(ar),:lang(vi)){line-height:1.25!important}:is(h1,h2,h3):is(:lang(de),:lang(nl),:lang(ru),:lang(uk),:lang(pl),:lang(tr),:lang(id)){overflow-wrap:break-word;hyphens:auto}:is(h1,h2,h3):is(:lang(ja),:lang(zh),:lang(ko)){letter-spacing:0!important;line-height:1.2!important}:lang(ko){word-break:keep-all}:is(h1,h2,h3):lang(ja){word-break:auto-phrase}`
 /** button: the one of two languages; texts: address of textos.js; speak(k, say): the page in the language k, say(english) for what it writes by itself. */

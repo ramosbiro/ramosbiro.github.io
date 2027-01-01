@@ -1,8 +1,8 @@
-import { scenes } from './scenes.js?v=21'
-import { write } from './animacao.js?v=3'
-import { start, tone, jump, onshape } from './apoio/show.js?v=10'
-import { arrive } from './pilha.js?v=3'
-import { vrumbi, vrumbiShow } from './vrumbi.js?v=1'
+import { scenes } from './scenes.js?v=142293ff'
+import { write } from './animacao.js?v=2e52c890'
+import { start, tone, jump, onshape } from './apoio/show.js?v=6e73bb99'
+import { arrive } from './pilha.js?v=e646fdd5'
+import { vrumbi, vrumbiShow } from './vrumbi.js?v=e7edb25b'
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], root = document.documentElement, cards = $$('.card')
 const keep = (k, v) => { try { localStorage.setItem(k, v) } catch {} }, kept = k => { try { return localStorage.getItem(k) } catch { return null } }
 
@@ -54,7 +54,9 @@ const arts = $$('[data-scene]').map(svg => {
   for (const n of ['pointerleave', 'pointercancel']) svg.addEventListener(n, () => { art.pointer = null })
   return art
 })
-const make = a => { if (!a.draw) { a.draw = scenes[a.svg.dataset.scene](a.svg); draw(a, !moving) } }
+// where the devices in 3D are on the way, no other drawing comes before them
+const able = !calm.matches && !!document.createElement('canvas').getContext('webgl2'); let waiting = able; root.classList.toggle('wait', waiting)
+const make = a => { if (!a.draw && !(waiting && a.card)) { a.draw = scenes[a.svg.dataset.scene](a.svg); draw(a, !moving) } }
 const draw = (art, still) => art.draw?.(art.t, art.pointer, lang, still), drawAll = () => { arts.forEach(a => draw(a, true)); film() }
 const queue = [...arts], next = () => rest_(() => { const a = queue.shift(); if (a) { make(a); next() } })
 const watch = new IntersectionObserver(list => list.forEach(e => { const a = arts.find(a => a.svg === e.target); a.seen = e.isIntersecting; if (a.seen) make(a) }), { threshold: [0, .3], rootMargin: '-6% 0px' })
@@ -67,9 +69,9 @@ if (movie) { new IntersectionObserver(l => { near ||= l.at(-1).isIntersecting; f
 /* The devices in 3D take the place of the drawings where the browser can make them; without them the drawings go on */
 const SHOTS = { tuxkeys: 4, tuxstyle: 0, tuxvolt: 4, tuxfiles: 3, tuxjoy: 1, tuxgrid: 0, vrumbi: 4, 'vrumbi-clima': 4, 'vrumbi-treino': 4, wakedrim: 4, urnapad: 4 }
 async function three() {
-  if (calm.matches || !document.createElement('canvas').getContext('webgl2')) return
-  const { palco } = await import('./palco.js?v=6'); await document.fonts?.ready
-  world = await palco(cards.map(c => ({ id: c.id, spot: c.querySelector('.art'), count: SHOTS[c.id], video: c.querySelector('video') }))); root.classList.add('three'); queue.length = 0
+  if (!able) return
+  const { palco } = await import('./palco.js?v=39b6ecbb'); await document.fonts?.ready
+  world = await palco(cards.map(c => ({ id: c.id, spot: c.querySelector('.art'), count: SHOTS[c.id], video: c.querySelector('video') }))); root.classList.add('three'); root.classList.remove('wait'); queue.length = 0
   const still = () => { if (!moving) world.frame(performance.now(), true) }; addEventListener('scroll', still, { passive: true }); still()
 }
 
@@ -101,9 +103,9 @@ $('#motion').onclick = () => { moving = !moving; keep('motion', moving ? 'on' : 
 
 speak(); paint(); hello()
 /* The other languages, with the flags; without them the button above goes on */
-const texts = new URL('./textos.js?v=5', import.meta.url).href
-import('/idiomas/pagina.js?v=1').then(m => m.page($('#lang'), texts, (k, say) => { tell = say; if (k === tongue) return; lang = k === 'pt' ? 'pt' : 'en'; tongue = k; speak(); drawAll(); queueMicrotask(hello) })).catch(() => {})
-root.classList.add('js'); next(); play(); rest_(() => three().catch(e => console.warn(e))); document.fonts?.ready.then(() => { if (!moving) drawAll() })
+const texts = new URL('./textos.js?v=de6afaec', import.meta.url).href
+import('/idiomas/pagina.js?v=ce6eb4b1').then(m => m.page($('#lang'), texts, (k, say) => { tell = say; if (k === tongue) return; lang = k === 'pt' ? 'pt' : 'en'; tongue = k; speak(); drawAll(); queueMicrotask(hello) })).catch(() => {})
+root.classList.add('js'); next(); play(); three().catch(e => { console.warn(e); world = null; waiting = false; root.classList.remove('wait'); arts.forEach(a => a.seen && make(a)); queue.push(...arts); next() }); document.fonts?.ready.then(() => { if (!moving) drawAll() })
 
 /* A page left open, or kept by the phone, fetches the new version by itself */
 const version = t => t.match(/page\.js\?v=([0-9a-f]+)/)?.[1], mine = version(document.querySelector('script[type=module]').src)

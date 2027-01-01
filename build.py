@@ -109,6 +109,8 @@ def project(entry):
 </div></article>'''
 
 
+import selar
+selar.pages()
 with open("page.html", encoding="utf-8") as file:
     page = file.read()
 # a new address for each change, so that nobody gets a new page with an old style

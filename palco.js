@@ -216,7 +216,7 @@ export async function palco(items, options = {}) {
     },
     // the track of the page of the program, seen from above: the ground goes by behind the phone, and who runs leaves the line of the heart in the lane
     'vrumbi-treino'(own) {
-      const d = phone(own), W = 1.24, H = 1.12, LONG = 2.48, LANE = .17, EDGE = .535, RX = EDGE - LANE / 2, RY = .1, S = .155, go = { value: 0 }, beat = { value: 0 }
+      const d = phone(own), W = 1.24, H = 1.12, LONG = 2.48, LANE = .17, EDGE = .535, RX = EDGE - LANE / 2, RY = -.1, S = .155, go = { value: 0 }, beat = { value: 0 }
       // the painted ground, once: rubber, lanes, the line of each kilometer and the grass
       const ground = document.createElement('canvas'), U = (small ? 620 : 820) / W, g = ground.getContext('2d'); ground.width = W * U; ground.height = LONG * U
       const X = x => (x + W / 2) * U, paint = () => {
@@ -230,16 +230,16 @@ export async function palco(items, options = {}) {
       const BEAT = [[0, .14], [.2, .14], [.27, .22], [.34, .14], [.42, .14], [.455, .04], [.5, .94], [.555, .01], [.6, .14], [.7, .14], [.79, .27], [.88, .14], [1, .14]], f = q => `vec2(${q[0].toFixed(3)},${q[1].toFixed(3)})`
       const top = new T.Mesh(new T.ShapeGeometry(rr(W, H, .06), 10), new T.ShaderMaterial({ transparent: true, toneMapped: false, uniforms: { uK: own.K, c: own.edge, go, beat, map: { value: map } }, vertexShader: 'varying vec2 q;void main(){q=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `precision highp float;varying vec2 q;uniform float uK,go,beat;uniform vec3 c;uniform sampler2D map;const vec2 Z=vec2(.34,.125);const vec3 gold=vec3(1.,.8,.16);${HASH}
         float seg(vec2 p,vec2 a,vec2 b){p-=a;b-=a;return length(p-b*clamp(dot(p,b)/dot(b,b),0.,1.));}
-        void main(){float cut=n3(vec3(q*9.,1.));if(cut>uK*1.02)discard;vec3 k=texture2D(map,vec2(q.x/${W}+.5,(q.y+go)/${LONG})).rgb;float back=${RY.toFixed(3)}-q.y;
-          if(back>0.&&abs(q.x-${RX})<.085){vec2 p=vec2(fract((q.y+go)/Z.x),(${(RX + .048).toFixed(4)}-q.x)/Z.y+.14);float e=9.;${BEAT.slice(1).map((v, i) => `e=min(e,seg(p*Z,${f(BEAT[i])}*Z,${f(v)}*Z));`).join('')}
+        void main(){float cut=n3(vec3(q*9.,1.));if(cut>uK*1.02)discard;vec3 k=texture2D(map,vec2(q.x/${W}+.5,(q.y-go)/${LONG})).rgb;float back=q.y-(${RY.toFixed(3)});
+          if(back>0.&&abs(q.x-${RX})<.085){vec2 p=vec2(fract((go-q.y)/Z.x),(${(RX + .048).toFixed(4)}-q.x)/Z.y+.14);float e=9.;${BEAT.slice(1).map((v, i) => `e=min(e,seg(p*Z,${f(BEAT[i])}*Z,${f(v)}*Z));`).join('')}
             float aa=fwidth(q.x),on=smoothstep(.0,.08,back)*(1.-smoothstep(.38,.64,back));k=mix(k,vec3(.16,.03,.015),exp(-e*70.)*.5*on);k=mix(k,gold,(1.-smoothstep(.0045,.0045+aa*1.5,e))*on);k+=gold*exp(-e*60.)*.3*beat*on;}
           gl_FragColor=vec4(mix(c,k,smoothstep(0.,.09,uK-cut+step(.985,uK))),1.);}` }))
       // who runs: the same drawing of the page, a skeleton seen from above and the shadow it casts
       const SIDE = small ? 224 : 288, R = 1.7, body = document.createElement('canvas'), shade = document.createElement('canvas'), q = body.getContext('2d'), so = shade.getContext('2d'); body.width = body.height = shade.width = shade.height = SIDE; const film = new T.CanvasTexture(body); film.premultiplyAlpha = true; film.generateMipmaps = false; film.minFilter = T.LinearFilter
-      const limb = (o, pts, w, color) => { if (color) o.strokeStyle = color; o.lineWidth = w; o.beginPath(); pts.forEach(v => o.lineTo(...v)); o.stroke() }, clean = o => { o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, SIDE, SIDE); o.setTransform(-SIDE / 2 / R, 0, 0, -SIDE / 2 / R, SIDE / 2, SIDE / 2); o.lineCap = o.lineJoin = 'round' }
+      const limb = (o, pts, w, color) => { if (color) o.strokeStyle = color; o.lineWidth = w; o.beginPath(); pts.forEach(v => o.lineTo(...v)); o.stroke() }, clean = o => { o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, SIDE, SIDE); o.setTransform(SIDE / 2 / R, 0, 0, SIDE / 2 / R, SIDE / 2, SIDE / 2); o.lineCap = o.lineJoin = 'round' }
       const leg = a => { const thigh = .78 * sin(a) + .06, bend = .4 + .95 * max(0, cos(a)), x = .46 * sin(thigh), h = .94 - .46 * cos(thigh); return [[0, .94], [x, h], [x + .46 * sin(thigh - bend), max(.03, h - .46 * cos(thigh - bend))]] }, arm = a => { const b = .75 * sin(a), x = .12 + .3 * sin(b), h = 1.46 - .3 * cos(b), e = b + 1.5; return [[.1, 1.46], [x, h], [x + .27 * sin(e), h - .27 * cos(e)]] }
       const draw = a => {
-        clean(q); clean(so); so.strokeStyle = so.fillStyle = '#3d0f07'; const hop = .05 * abs(sin(a)), fall = (v, lat = 0) => [lat - (v[1] + hop) * .46, v[0] - (v[1] + hop) * .52], from = (v, lat) => [lat, v[0]], legs = [[leg(a), .1], [leg(a + PI), -.1]], arms = [[arm(a + PI), .27], [arm(a), -.27]]
+        clean(q); clean(so); so.strokeStyle = so.fillStyle = '#3d0f07'; const hop = .05 * abs(sin(a)), fall = (v, lat = 0) => [lat + (v[1] + hop) * .46, v[0] + (v[1] + hop) * .52], from = (v, lat) => [lat, v[0]], legs = [[leg(a), .1], [leg(a + PI), -.1]], arms = [[arm(a + PI), .27], [arm(a), -.27]]
         for (const [m, lat] of legs) { limb(so, m.map(v => fall(v, lat)), .14); limb(so, [fall(m[2], lat), fall([m[2][0] + .17, m[2][1]], lat)], .09) } for (const [m, lat] of arms) limb(so, m.map(v => fall(v, lat * .75)), .09); limb(so, [fall([0, .96]), fall([.07, 1.42])], .31); const head = fall([.15, 1.72]); so.beginPath(); so.arc(...head, .135, 0, 7); so.fill(); limb(so, [fall([.08, 1.45]), head], .1)
         q.globalAlpha = .55; q.save(); q.setTransform(1, 0, 0, 1, 0, 0); q.drawImage(shade, 0, 0); q.restore(); q.globalAlpha = 1
         for (const [m, lat] of legs) { limb(q, m.map(v => from(v, lat)), .13, '#8d5a3c'); limb(q, [from(m[2], lat), [lat, m[2][0] + .17]], .13, '#ffc22e'); limb(q, [from(m[0], lat), [lat, m[1][0] * .6]], .18, '#14201b') } for (const [m, lat] of arms) limb(q, [from(m[0], lat * .85), from(m[1], lat * 1.12), from(m[2], lat * .85)], .1, '#8d5a3c')
@@ -267,7 +267,7 @@ export async function palco(items, options = {}) {
   }
 
   // ---- the visit
-  const loader = new T.TextureLoader(), cache = new Map(), load = name => { if (!cache.has(name)) cache.set(name, loader.loadAsync(`${options.base || ''}telas/${name}.webp`).then(x => { x.colorSpace = T.NoColorSpace; x.generateMipmaps = true; x.minFilter = T.LinearMipmapLinearFilter; x.anisotropy = 4; gl.initTexture(x); return x })); return cache.get(name) }
+  const loader = new T.TextureLoader(), cache = new Map(), load = name => { if (!cache.has(name)) cache.set(name, loader.loadAsync(`${options.base || ''}telas/${name}.webp?v=bcce5c65`).then(x => { x.colorSpace = T.NoColorSpace; x.generateMipmaps = true; x.minFilter = T.LinearMipmapLinearFilter; x.anisotropy = 4; gl.initTexture(x); return x })); return cache.get(name) }
   const blank = new T.DataTexture(new Uint8Array([8, 10, 14, 255]), 1, 1); blank.needsUpdate = true
   const all = items.map(({ id, spot, color, count, video }, n) => ({ id, spot, n, color, count, video, face: spot.closest('.face'), K: { value: 0 }, A: { value: blank }, B: { value: blank }, M: { value: 0 }, way: { value: 0 }, shine: { value: -1 }, time: { value: 0 }, edge: { value: new T.Color() }, look: [0, 0], aim: [0, 0], shown: 0, now: 0, since: 0, load, hold: false }))
   function build(own) {

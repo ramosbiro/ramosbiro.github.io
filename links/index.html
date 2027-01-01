@@ -56,7 +56,7 @@ const [lang, who, go, more, kin] = ["lang", "who", "go", "more", "kin"].map(id =
 lang.onclick = () => { pt = !pt; tongue = pt ? "pt" : "en"; show() }
 show()
 // the other languages, with the flags; without them the button above goes on
-import("/idiomas/pagina.js?v=1").then(m => m.page(lang, new URL("textos.js?v=3", document.baseURI).href, (k, say) => { pt = k === "pt"; tongue = k; tell = say; show() })).catch(() => {})
+import("/idiomas/pagina.js?v=ce6eb4b1").then(m => m.page(lang, new URL("textos.js?v=4bf620cd", document.baseURI).href, (k, say) => { pt = k === "pt"; tongue = k; tell = say; show() })).catch(() => {})
 </script>
 </body>
 </html>

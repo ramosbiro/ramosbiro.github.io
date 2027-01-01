@@ -1,5 +1,5 @@
-import HISTORY from './historico.js?v=2'
-import { vrumbi as character } from './vrumbi.js?v=1'
+import HISTORY from './historico.js?v=5b26f5e8'
+import { vrumbi as character } from './vrumbi.js?v=e7edb25b'
 // One small living drawing for each project. draw(t, pointer, lang): t in seconds, pointer {x, y} in 0..1 or null.
 // The drawings are simulations: names and numbers in them are made up.
 const { sin, cos, PI, min, max, floor, abs, hypot } = Math, TAU = PI * 2
