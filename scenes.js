@@ -1,4 +1,4 @@
-import HISTORY from './historico.js?v=5b26f5e8'
+import HISTORY from './historico.js?v=c9c57537'
 import { vrumbi as character } from './vrumbi.js?v=e7edb25b'
 // One small living drawing for each project. draw(t, pointer, lang): t in seconds, pointer {x, y} in 0..1 or null.
 // The drawings are simulations: names and numbers in them are made up.
@@ -238,28 +238,28 @@ function treino(svg) {
   }
 }
 
-/* Software updates: a tower for each day of commits of each program, with the real numbers of the repositories; a version jumps out on the day it was released. */
+/* Software updates: a tower for each week of commits of each program, with the real numbers of the repositories; a version jumps out in the week it was released. */
 function updates(svg) {
-  const D = HISTORY.days, R = HISTORY.rows, COL = [29, 4.4], ROW = [-9.6, 8.6], X = 116, Y = 112, at = (c, r) => [X + c * COL[0] + r * ROW[0], Y + c * COL[1] + r * ROW[1]], S = .8
+  const D = HISTORY.weeks, R = HISTORY.rows, TOP = max(...R.flatMap(row => row.c)), COL = [27.4, 4.1], ROW = [-9.6, 8.6], X = 116, Y = 112, at = (c, r) => [X + c * COL[0] + r * ROW[0], Y + c * COL[1] + r * ROW[1]], S = .8
   const quad = (c, r, h, s = S) => [[c, r], [c + s, r], [c + s, r + s], [c, r + s]].map(([a, b]) => { const [x, y] = at(a, b); return [x, y - h] })
-  const towers = []; R.forEach((row, r) => row.c.forEach((n, c) => { if (n) towers.push({ r, c, h: 9 + 62 * Math.sqrt(n / 40), n, v: row.v.filter(x => x[0] === c).at(-1)?.[1], k: row.k }) })); towers.sort((a, b) => a.r - b.r || a.c - b.c)
+  const towers = []; R.forEach((row, r) => row.c.forEach((n, c) => { if (n) towers.push({ r, c, h: 9 + 82 * Math.sqrt(n / TOP), n, v: row.v.find(x => x[0] === c)?.[1] || (Array.isArray(row.n) ? row.n : ''), k: row.k }) })); towers.sort((a, b) => a.r - b.r || a.c - b.c)
   svg.innerHTML = `${R.map((row, r) => range(D).map(c => `<path d="${line(quad(c, r, 0))}Z" class="soft"/>`).join('')).join('')}<path data-r="scan" class="hl" opacity=".22"/>${towers.map(q => `<g data-t style="--k:${q.k}"><path fill="color-mix(in srgb,var(--k) 62%,#000)"/><path fill="color-mix(in srgb,var(--k) 82%,#000)"/><path fill="var(--k)"/></g>`).join('')}
-    ${txt(500, 30, 30, '', 'data-r="commits" text-anchor="end" font-weight="800" letter-spacing="-.6"')}${txt(500, 54, 18, 'commits', 'text-anchor="end"')}${txt(618, 30, 30, '', 'data-r="versions" text-anchor="end" font-weight="800" letter-spacing="-.6"')}${txt(618, 54, 18, '', 'data-r="word" text-anchor="end"')}${txt(0, 292, 19, '', 'data-r="day" font-weight="700"')}
+    ${txt(500, 42, 30, '', 'data-r="commits" text-anchor="end" font-weight="800" letter-spacing="-.6"')}${txt(500, 66, 18, 'commits', 'text-anchor="end"')}${txt(618, 42, 30, '', 'data-r="versions" text-anchor="end" font-weight="800" letter-spacing="-.6"')}${txt(618, 66, 18, '', 'data-r="word" text-anchor="end"')}${txt(0, 292, 19, '', 'data-r="day" font-weight="700"')}
     <g data-r="chip"><path data-r="stem" fill="none" stroke-width="2"/><rect data-r="plate" height="36" rx="10" y="-18"/>${txt(0, 7, 20, '', 'data-r="name" font-weight="700" text-anchor="middle" style="fill:#fff"')}</g>`
   const r = refs(svg), g = [...svg.querySelectorAll('[data-t]')].map(e => [...e.children]), first = new Date(HISTORY.first + 'T12:00'), out = towers.filter(q => q.v).sort((a, b) => a.c - b.c || a.r - b.r), size = towers.map(() => -1)
   // the days with more releases last longer: each version has its moment
   const step = range(D).map(c => .3 + out.filter(q => q.c === c).length * .34), start = step.map((_, c) => step.slice(0, c).reduce((a, b) => a + b, .3)), end = start[D - 1] + step[D - 1]
   return (t, p, lang) => {
     const s = (t + 2) % (end + 5), leave = 1 - ease((s - end - 3.8) / 1), day = max(0, start.findLastIndex(v => s >= v)), into = (s - start[day]) / step[day]
-    let sum = 0, done = 0; for (const row of R) { row.c.forEach((n, c) => { if (c < day) sum += n; else if (c === day) sum += Math.round(n * clamp(into * 1.3)) }); done += row.v.filter(v => v[0] < day || v[0] === day && into > .5).length }
+    let sum = 0, done = 0; for (const row of R) { row.c.forEach((n, c) => { if (c < day) sum += n; else if (c === day) sum += Math.round(n * clamp(into * 1.3)) }); for (const v of row.v) done += v[0] < day ? v[2] : v[0] === day ? Math.round(v[2] * clamp(into * 1.3)) : 0 }
     towers.forEach((q, i) => { const x = clamp((s - start[q.c] - q.r * .03) / .7), h = q.h * (1 - (1 - x) ** 3 * cos(x * 7)) * leave, near = p ? max(0, 1 - hypot(p.x * 620 - at(q.c, q.r)[0], p.y * 300 - at(q.c, q.r)[1]) / 70) * 16 * leave : 0, z = max(0, x > 0 ? h + near : 0); if (abs(z - size[i]) < .05) return; size[i] = z
       const a = quad(q.c, q.r, 0), b = quad(q.c, q.r, z); g[i][0].parentNode.setAttribute('visibility', z > .3 ? 'visible' : 'hidden'); g[i][0].setAttribute('d', line([a[1], a[2], b[2], b[1]]) + 'Z'); g[i][1].setAttribute('d', line([a[3], a[2], b[2], b[3]]) + 'Z'); g[i][2].setAttribute('d', line(b) + 'Z') })
     const c = min(D - S, day + clamp(into)); r.scan.setAttribute('d', line([at(c, -.2), at(c + S, -.2), at(c + S, R.length), at(c, R.length)]) + 'Z'); r.scan.setAttribute('visibility', s < end ? 'visible' : 'hidden')
-    say(r.commits, String(sum)); say(r.versions, String(done)); say(r.word, lang === 'pt' ? 'versões' : 'releases'); const d = new Date(first); d.setDate(d.getDate() + day); say(r.day, d.toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' }))
+    say(r.commits, String(sum)); say(r.versions, String(done)); say(r.word, lang === 'pt' ? 'versões' : 'releases'); const d = new Date(first); d.setDate(d.getDate() + day * 7); say(r.day, d.toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' }))
     // the version of the moment, tied to its tower; at rest, the last ones take turns
     const today = out.filter(q => q.c === day), q = s < end ? today[min(today.length - 1, floor((s - start[day]) / .34))] : null, w = s < end ? (s - start[day]) % .34 / .34 : 1
     const last = out.filter(q => q.c === out.at(-1).c), show = q || (s >= end ? last[floor((s - end) / 1.3) % last.length] : null); r.chip.setAttribute('visibility', show && leave > .9 ? 'visible' : 'hidden')
-    if (show) { const [x, y] = at(show.c + S / 2, show.r + S / 2), top = y - show.h, label = `${R[show.r].n} ${show.v}`, wide = label.length * 10.6 + 26, cx = clamp(x, wide / 2 + 2, 618 - wide / 2), cy = max(cx + wide / 2 > 420 ? 82 : 20, top - 46 - 8 * ease(w)); say(r.name, label); r.name.setAttribute('x', cx); r.name.setAttribute('y', cy + 7); set(r.plate, { x: cx - wide / 2, y: cy - 18, width: wide, fill: `color-mix(in srgb,${show.k} 78%,#000)` }); r.stem.setAttribute('d', line([[x, top], [x, cy + 18]])); r.stem.setAttribute('stroke', show.k) }
+    if (show) { const [x, y] = at(show.c + S / 2, show.r + S / 2), top = y - show.h, label = Array.isArray(show.v) ? show.v[lang === 'pt' ? 0 : 1] : `${R[show.r].n} ${show.v}`, wide = label.length * 10.6 + 26, cx = clamp(x, wide / 2 + 2, 618 - wide / 2), cy = max(cx + wide / 2 > 420 ? 96 : 20, top - 46 - 8 * ease(w)); say(r.name, label); r.name.setAttribute('x', cx); r.name.setAttribute('y', cy + 7); set(r.plate, { x: cx - wide / 2, y: cy - 18, width: wide, fill: `color-mix(in srgb,${show.k} 78%,#000)` }); r.stem.setAttribute('d', line([[x, top], [x, cy + 18]])); r.stem.setAttribute('stroke', show.k) }
   }
 }
 

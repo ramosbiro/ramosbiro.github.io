@@ -121,10 +121,21 @@ export async function palco(items, options = {}) {
   const LED = (d, f) => d.hands.forEach((q, n) => q.led.forEach((m, i) => f(m.color, i / 20, n)))
   const ACTS = {
     tuxkeys(own) {
-      const d = tablet(own), up = lifts(own, d.face, d.W, d.H, [[.0, .5, 1, .45, .13]]), n = 48, keys = many(slab(rr(.066, .066, .012), .02, 0).geometry, metal(own, 0x1b2236, { metalness: .5, roughness: .3 }), n), tips = many(slab(rr(.05, .05, .01), .004, 0).geometry, glow(own), n); d.body.add(keys, tips)
-      return { d, act(t, k, h) {
-        const e = soft(sin(t * .55) * 1.4 + .5); point(d, own, -.42 + sin(t * .4) * .06, sin(t * .33) * .42); raise(own, up, e * .9)
-        range(n).forEach(i => { const c = i % 12, r = floor(i / 12), x = (c - 5.5) * .079, y = -.02 - r * .077, w = max(0, sin(t * 2.6 - c * .5 - r * .9)) ** 6, s = back(clamp(e * 2 - (c + r) * .06)) * (k > .97 ? 1 : 0), z = .2 + .035 * w + own.near(x, y) * .06; place(keys, i, x, y, z, s); place(tips, i, x, y, z + .012, s * (w > .25 ? 1 : 0)) })
+      // the real keys of each picture rise and light up as a word is typed. Each key: its center, in a picture of 1000 x 625
+      const K0 = { t: [371, 481], u: [495, 481], x: [214, 562], k: [573, 521], e: [252, 481], y: [433, 481], s: [200, 521] }, K1 = { s: [200, 493], u: [495, 456], n: [462, 531], y: [433, 456] }, K2 = { w: [157, 433], a: [95, 487], s: [157, 487], d: [218, 487] }, K3 = { y: [899, 234], x: [846, 287], b: [952, 287], a: [899, 339] }
+      const WORDS = [['tuxkeys', K0, 58, 37], ['sunny', K1, 58, 33], ['wwasdd', K2, 58, 50], ['abxyab', K3, 55, 55, 1]], PACE = .62
+      const d = tablet(own), caps = range(4).map(() => { const top = screen(own, 1, 1, .01), light = new T.Mesh(top.geometry, new T.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, blending: T.AdditiveBlending, uniforms: { c: own.edge, k: { value: 0 }, size: top.material.uniforms.size }, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'precision highp float;varying vec2 v;uniform vec3 c,size;uniform float k;void main(){vec2 q=abs(v-.5)*size.xy-size.xy*.5+size.z;float e=length(max(q,0.))+min(max(q.x,q.y),0.)-size.z;if(e>0.)discard;gl_FragColor=vec4(c*k*(.13+.6*smoothstep(-.012,0.,e)),1.);}' })), side = slab(rr(1, 1, .16), 1, metal(own, 0x10131c, { metalness: .5, roughness: .35 }), .001); top.renderOrder = 4; light.renderOrder = 5; top.material.uniforms.lift.value = 1; d.face.add(top, light, side); return { top, light, side } }); let from = 0
+      return { d, act(t, k) {
+        point(d, own, -.34 + sin(t * .4) * .05, sin(t * .33) * .34)
+        const [word, keys, kw, kh, round] = WORDS[own.now] || WORDS[0], on = own.M.value === 0 && own.K.value > .97 && k > .97; if (!on) from = t + .4
+        const beat = (t - from) / PACE, n = floor(beat); own.stay = true; own.hold = on && beat < word.length + 1.8
+        caps.forEach((q, i) => {
+          // four keys take turns: one goes down while the next one comes up
+          const turn = n - ((n - i) % 4 + 4) % 4, age = beat - turn, c = word[turn], e = on && c ? soft(age / .55) * (1 - soft((age - 1.1) / 1.5)) : 0, show = e > .004
+          q.top.visible = q.light.visible = show; q.side.visible = show && !round; if (!show) return
+          const [x, y] = keys[c], w = kw / 1000 * d.W, h = kh / 625 * d.H, z = .003 + .05 * e, big = 1 + .32 * e, thick = .014 * e + .001, px = (x / 1000 - .5) * d.W, py = (.5 - y / 625) * d.H, u = q.top.material.uniforms; u.rect.value.set((x - kw / 2) / 1000, 1 - (y + kh / 2) / 625, kw / 1000, kh / 625); u.size.value.set(w, h, round ? w / 2 : .012)
+          for (const m of [q.top, q.light]) m.scale.set(w * big, h * big, 1); put(q.top, px, py, z); put(q.light, px, py, z + .001); q.light.material.uniforms.k.value = e; q.side.scale.set(w * big * .98, h * big * .98, thick); put(q.side, px, py, z - thick / 2 - .0005)
+        })
       } }
     },
     tuxstyle(own) {
